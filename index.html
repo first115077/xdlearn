@@ -67,6 +67,9 @@ a{color:var(--blue)}
 .row:last-child{border-bottom:0}
 .row .t{flex:1}.row .t b{display:block;font-weight:600;overflow-wrap:anywhere}.row .t small{color:var(--mute);font-size:13px;display:block}
 .row .amt{font:600 16px Prompt;white-space:nowrap}
+.setg{font-size:13px;font-weight:600;color:var(--mute);margin:18px 8px 6px}.row .val{color:var(--mute);font-size:14px;white-space:nowrap}
+.row.acct{gap:14px}.row.acct .t small+small{margin-top:4px}.row.logout,.row.danger{border-bottom:0}.row.logout .t{text-align:center}.row.logout b,.row.danger b{color:var(--red)}
+.row.ver{border-bottom:0}.acctc{display:grid;justify-items:center;gap:4px;text-align:center;padding:22px 16px}.acctc small{color:var(--mute)}.acctav{margin-bottom:6px}
 .bub{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--soft);color:var(--blue)}
 .bub.in{color:var(--green);background:color-mix(in srgb,var(--green) 14%,transparent)}.bub.out{color:var(--red);background:color-mix(in srgb,var(--red) 13%,transparent)}
 .st{font-size:12px;padding:3px 10px;border-radius:99px;font-weight:600;white-space:nowrap;background:color-mix(in srgb,currentColor 13%,transparent)}
@@ -571,7 +574,7 @@ details.otd{margin-top:8px}details.otd summary{cursor:pointer;color:var(--n1);fo
 .chk{display:flex;align-items:center;gap:8px;font-weight:600}.chk input{width:20px;height:20px}
 
 .av.pic{padding:0;overflow:hidden}.av.pic img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
-.av.xl{width:96px;height:96px;font-size:38px}
+.av.xl{width:96px;height:96px;font-size:38px}.av.lg{width:56px;height:56px;font-size:22px;border-radius:50%}
 .avbtn{position:relative;border:0;padding:0;background:none;cursor:pointer;flex:none}.avbtn i{position:absolute;right:-2px;bottom:-2px;width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#0891b2,#7c3aed);display:grid;place-items:center;color:#fff;box-shadow:0 0 0 2px #0a0918}.avbtn i svg{width:13px;height:13px}
 .pfp{display:flex;align-items:center;gap:16px;margin-bottom:6px}.pfp>div{display:flex;flex-direction:column;align-items:flex-start;gap:6px}.pfb{cursor:pointer}
 .pic.one{width:120px;height:120px;position:relative;margin:4px 0 8px}.pic.one img{width:100%;height:100%;object-fit:cover;border-radius:12px;cursor:zoom-in}
@@ -2345,7 +2348,7 @@ function render(){
   if(!isTeam()&&!PERSONAL_VIEWS.includes(view)) view='home';
   if(LEARN?!LEARN_VIEWS.includes(view):LANG_VIEWS.includes(view)) view='home';
   const qv=$('#qIn')?$('#qIn').value:'',qf=document.activeElement&&document.activeElement.id==='qIn';
-  const V={codes:vCodes,hskx:vHskX,flash:vFlash,wordle:vWordle,dummy:vDummy,otdash:vOtDash,exam:vExam,quiz:vQuiz,team:vTeam,game:vGame,stories:vStories,story:vStory,free:vFree,home:vHome,tasks:vTasks,chat:vChat,money:vMoney,more:vMore,leave:vLeave,leavetab:vLeaveTab,party:vParty,room:vRoom,c4local:vC4Local,draw:vDraw,quotes:vQuotes,quote:vQuote,g2048:v2048,planner:vPlanner,repair:vRepair,machine:vMachine,speed:vSpeed,riddle:vRiddle,match:vMatch,dash:vDash,zh:vZh,zhgame:vZhGame,zhlesson:vZhLesson,zhstory:vZhStory,ot:vOt,posts:vPosts,approve:vApprove,members:vMembers};
+  const V={codes:vCodes,account:vAccount,hskx:vHskX,flash:vFlash,wordle:vWordle,dummy:vDummy,otdash:vOtDash,exam:vExam,quiz:vQuiz,team:vTeam,game:vGame,stories:vStories,story:vStory,free:vFree,home:vHome,tasks:vTasks,chat:vChat,money:vMoney,more:vMore,leave:vLeave,leavetab:vLeaveTab,party:vParty,room:vRoom,c4local:vC4Local,draw:vDraw,quotes:vQuotes,quote:vQuote,g2048:v2048,planner:vPlanner,repair:vRepair,machine:vMachine,speed:vSpeed,riddle:vRiddle,match:vMatch,dash:vDash,zh:vZh,zhgame:vZhGame,zhlesson:vZhLesson,zhstory:vZhStory,ot:vOt,posts:vPosts,approve:vApprove,members:vMembers};
   const keepBottom = view==='chat' && (innerHeight+scrollY >= document.body.scrollHeight-120 || render.lastView!=='chat');
   if(view==='chat'&&room) ls.set('seen-'+room,String(Date.now()));
   const html=(V[view]||vHome)(); if(render.lastView===view&&main.firstChild&&!render.full) morph(main,html); else main.innerHTML=html; render.full=false; main.classList.toggle('anim',render.lastView!==view); try{ if(view==='draw'||view==='room') drawAfter(); if(view==='otdash') odFilter(OD.q); if(view==='codes') codesAfter(); if(LEARN&&!isPro()) main.querySelectorAll('[data-act]').forEach(el=>{ if(locked(el.dataset.act,el.dataset)) el.classList.add('lk'); }); if(view==='dummy'&&window.DMY) DMY.after(); }catch(e){}
@@ -2353,7 +2356,7 @@ function render(){
   const qi=$('#qIn'); if(qi&&qv){ qi.value=qv; } if(qi&&qf) qi.focus();
   nav.hidden=false;
   const u=unread(),o=myOpen();
-  const navs=LEARN?[['home','home','หน้าแรก',0],['flash','book','แฟลชการ์ด',0],['zh','chat','ภาษาจีน',0],['free','spark','เกม',0],['more','more','เพิ่มเติม',0]]:isTeam()?[['home','home','หน้าแรก',0],['tasks','clip','รายการงาน',o],['chat','chat','แชท',u],['money','wallet','เงิน&OT',0],['free','spark','ยามว่าง',0],['more','more','เพิ่มเติม',isLead()?pendingAppr().length:0]]:[['home','home','หน้าแรก',0],['money','wallet','เงิน&OT',0],['free','spark','ยามว่าง',0],['more','more','เพิ่มเติม',0]];
+  const navs=LEARN?[['home','home','หน้าแรก',0],['flash','book','แฟลชการ์ด',0],['zh','chat','ภาษาจีน',0],['free','spark','เกม',0],['more','gear','ตั้งค่า',0]]:isTeam()?[['home','home','หน้าแรก',0],['tasks','clip','รายการงาน',o],['chat','chat','แชท',u],['money','wallet','เงิน&OT',0],['free','spark','ยามว่าง',0],['more','more','เพิ่มเติม',isLead()?pendingAppr().length:0]]:[['home','home','หน้าแรก',0],['money','wallet','เงิน&OT',0],['free','spark','ยามว่าง',0],['more','more','เพิ่มเติม',0]];
   nav.style.gridTemplateColumns=`repeat(${navs.length},minmax(0,1fr))`;
   nav.innerHTML=navs
     .map(([v,i,l,b])=>`<button data-act="go" data-v="${v}" class="${view===v?'on':''}" aria-label="${l}">${ic(i)}${l}${b?`<span class="dot">${b>99?'99+':b}</span>`:''}</button>`).join('');
@@ -2741,23 +2744,50 @@ function vLearnHome(){
   const fun=[['go','dummy','ดัมมี่','spark','c-green',0],['go','party','เล่นกับเพื่อน','users','c-violet',0],['go','draw','วาดตามคำบอก','img','c-pink',0],['go','g2048','2048','grid','c-amber',0],['go','riddle','ทายปริศนา','bulb','c-pink',0],['go','planner','แพลนเนอร์','check','c-indigo',plLeft(todayK())]];
   return `<header class="hero"><div class="toprow">${av(userOf(me.uid)||me)}<div class="who"><small>${L3('สวัสดี','Hello','你好')}</small><b>${esc(me.name)}</b><span class="tag"><i></i>XD Learn ${proBadge()}</span></div>
     <button class="ib" data-act="lang" aria-label="ภาษา" style="font:600 14px Prompt">${({th:'TH',en:'EN',zh:'中'})[LANG]}</button></div></header>
-  ${demoBanner()}${pro?'':`<section class="card probuy"><div><b>⭐ ${L3('ปลดล็อก Pro','Unlock Pro','解锁 Pro')}</b><small>${L3('HSK 1–6 ครบ · แฟลชการ์ดทุกหมวด · TOEIC/IELTS · นิทานทั้งหมด · Wordle ไม่จำกัด','All HSK 1–6 · every flashcard deck · TOEIC/IELTS · all stories · unlimited Wordle','全部 HSK 1–6 · 所有单词卡 · 托业/雅思 · 全部故事 · 无限 Wordle')}</small></div><button class="btn sm" data-act="payOpen">${PLAY?L3('ใส่รหัส','Enter code','输入兑换码'):L3('ดูราคา','See price','看价格')}</button></section>`}
+  ${demoBanner()}${pro?'':`<section class="card probuy"><div><b>⭐ ${L3('ปลดล็อก Pro','Unlock Pro','解锁 Pro')}</b><small>${L3('HSK 3–6 · TOEIC/IELTS ระดับกลาง-ยาก · นิทานและบทเรียนทั้งหมด · Wordle ไม่จำกัด','HSK 3–6 · TOEIC/IELTS mid & hard · all stories & lessons · unlimited Wordle','HSK 3–6 · 托业/雅思 中高级 · 全部故事和课程 · 无限 Wordle')}</small></div><button class="btn sm" data-act="payOpen">${PLAY?L3('ใส่รหัส','Enter code','输入兑换码'):L3('ดูราคา','See price','看价格')}</button></section>`}
   ${section('🇬🇧 '+L3('ภาษาอังกฤษ','English','英语'),'pl',en,`<button class="lnk xpmini" data-act="go" data-v="free">Lv.${lvOf(XP.xp)} · 🔥 ${streakNow()}</button>`)}
   ${section('🇨🇳 '+L3('ภาษาจีน','Chinese','中文'),'pp',zh)}
   ${dwCard()}
   ${section(L3('เกม & อื่นๆ','Games & more','游戏和其他'),'pt',fun)}
   ${xpCard(true)}`;
 }
+// Settings: grouped like common apps. Account details and account deletion live one level down (vAccount).
+const PREF={ get(k,d){ const v=ls.get('pref-'+k); return v==null?d:v==='1'?true:v==='0'?false:v; }, set(k,v){ ls.set('pref-'+k,v===true?'1':v===false?'0':String(v)); } };
+const autoSay=()=>PREF.get('autosay',true), slowVoice=()=>PREF.get('speed','normal')==='slow';
+function setRow(a,v,i,l,right,cls=''){ return `<button class="row ${cls}" data-act="${a}" data-v="${v}"><span class="bub">${ic(i)}</span><span class="t"><b>${l}</b></span>${right===undefined?ic('r'):right}</button>`; }
+const swi=on=>`<span class="sw ${on?'on':''}" role="switch" aria-checked="${!!on}"></span>`, valR=t=>`<span class="val">${t}</span>${ic('r')}`;
 function vLearnMore(){
-  const me=T.me,p=T.pro,items=[];
-  items.push(isPro()?['payOpen','','spark',(isAdmin()&&!p)?L3('สถานะ: แอดมิน (ใช้ได้ทุกอย่าง)','Status: admin (everything unlocked)','状态：管理员'):L3(`Pro · ${p&&p.until?'ใช้ได้ถึง '+sd(ymd(new Date(p.until))):'ใช้ได้ตลอด'}`,`Pro · ${p&&p.until?'until '+sd(ymd(new Date(p.until))):'lifetime'}`,`Pro · ${p&&p.until?'到 '+sd(ymd(new Date(p.until))):'永久'}`)]:['payOpen','','spark',PLAY?L3('กรอกรหัส Pro','Enter a Pro code','输入 Pro 兑换码'):L3('ปลดล็อก Pro / กรอกรหัส','Unlock Pro / enter a code','解锁 Pro / 输入兑换码')]);
-  if(isAdmin()) items.push(['go','codes','check',L3('แอดมิน: รหัสปลดล็อกและราคา','Admin: unlock codes & price','管理员：兑换码和价格')]);
-  items.push(['theme','','moon','โหมดกลางคืน'],['lang','','globe','ภาษา']); if(!PLAY) items.push(['install','','dl','ติดตั้งเป็นแอป']);
-  items.push(['privacy','','eye',L3('นโยบายความเป็นส่วนตัว','Privacy policy','隐私政策')]);
-  return `<header class="hero sm"><div class="toprow"><button class="avbtn" data-act="profile" aria-label="เปลี่ยนรูปโปรไฟล์">${av(userOf(me.uid)||me)}<i>${ic('img')}</i></button><div class="who"><b>${esc(me.name)}</b><small>${esc(me.email||'')} ${proBadge()}</small></div></div></header>
-  ${demoBanner()}<section class="card">${items.map(([a,v,i,l])=>`<button class="row" data-act="${a}" data-v="${v}"><span class="bub">${ic(i)}</span><span class="t"><b>${l}</b></span>${a==='theme'?`<span class="sw ${applyTheme()?'on':''}" role="switch" aria-checked="${applyTheme()}"></span>`:ic('r')}</button>`).join('')}</section>
-  <section class="card"><button class="row" data-act="logout"><span class="bub out">${ic('out2')}</span><span class="t"><b>${DEMO?'สลับผู้ใช้ (โหมดทดลอง)':'ออกจากระบบ'}</b></span></button>
-  <button class="row" data-act="delAcct"><span class="bub out">${ic('trash')}</span><span class="t"><b>${L3('ลบบัญชี','Delete account','删除账户')}</b><small>${L3('ลบบัญชีและข้อมูลการเรียนทั้งหมด','Remove your account and all learning data','删除账户和全部学习数据')}</small></span></button></section>`;
+  const me=T.me,p=T.pro,u=userOf(me.uid)||me,c=T.lconf||{};
+  const proLine=isPro()?((isAdmin()&&!p)?L3('แอดมิน · ใช้ได้ทุกอย่าง','Admin · everything unlocked','管理员 · 全部解锁'):(p&&p.until?L3('Pro · ใช้ได้ถึง ','Pro · until ','Pro · 至 ')+sd(ymd(new Date(p.until))):L3('Pro · ใช้ได้ถาวร','Pro · lifetime','Pro · 永久'))):L3('ใช้แบบฟรี','Free plan','免费版');
+  const langName={th:'ไทย',en:'English',zh:'中文'}[LANG]||'ไทย';
+  return `<header class="hero sm"><div class="toprow"><h1>${L3('ตั้งค่า','Settings','设置')}</h1></div></header>
+  ${demoBanner()}<section class="card"><button class="row acct" data-act="go" data-v="account">${av(u,'lg')}<span class="t"><b>${esc(me.name)}</b><small>${esc(me.email||'')}</small><small>${proBadge()||esc(proLine)}</small></span>${ic('r')}</button></section>
+  <h3 class="setg">${L3('สมาชิก','Membership','会员')}</h3><section class="card">
+   ${setRow('payOpen','','spark',isPro()?proLine:(PLAY?L3('กรอกรหัส Pro','Enter a Pro code','输入 Pro 兑换码'):L3('ปลดล็อก Pro','Unlock Pro','解锁 Pro')),isPro()?ic('r'):valR(PLAY?'':L3('ดูราคา','See price','看价格')))}
+   ${isAdmin()?setRow('go','codes','check',L3('แอดมิน: รหัสปลดล็อกและราคา','Admin: unlock codes & price','管理员：兑换码和价格')):''}</section>
+  <h3 class="setg">${L3('การเรียน','Learning','学习')}</h3><section class="card">
+   ${setRow('prefAuto','','vol',L3('อ่านออกเสียงอัตโนมัติ','Read words aloud automatically','自动朗读'),swi(autoSay()))}
+   ${setRow('prefSpeed','','clock',L3('ความเร็วเสียงอ่าน','Voice speed','朗读速度'),valR(slowVoice()?L3('ช้า','Slow','慢'):L3('ปกติ','Normal','正常')))}</section>
+  <h3 class="setg">${L3('การแสดงผล','Display','显示')}</h3><section class="card">
+   ${setRow('theme','','moon','โหมดกลางคืน',swi(applyTheme()))}
+   ${setRow('lang','','globe','ภาษา',valR(langName))}</section>
+  <h3 class="setg">${L3('ช่วยเหลือและข้อมูล','Help & about','帮助与关于')}</h3><section class="card">
+   ${setRow('contact','','chat',L3('ติดต่อเรา','Contact us','联系我们'),valR(c.line?'LINE':L3('อีเมล','Email','邮件')))}
+   ${setRow('shareApp','','send',L3('แชร์แอปให้เพื่อน','Share the app','分享给朋友'))}
+   ${PLAY?'':setRow('install','','dl','ติดตั้งเป็นแอป')}
+   ${setRow('privacy','','eye',L3('นโยบายความเป็นส่วนตัว','Privacy policy','隐私政策'))}
+   <div class="row ver"><span class="bub">${ic('gear')}</span><span class="t"><b>${L3('เวอร์ชัน','Version','版本')}</b></span><span class="val">1.0</span></div></section>
+  <section class="card"><button class="row logout" data-act="logout"><span class="t"><b>${DEMO?L3('สลับผู้ใช้ (โหมดทดลอง)','Switch user (demo)','切换用户（演示）'):L3('ออกจากระบบ','Sign out','退出登录')}</b></span></button></section>`;
+}
+function vAccount(){
+  const me=T.me,u=userOf(me.uid)||me,kind=DEMO?L3('โหมดทดลอง','Demo','演示'):api.authKind()==='password'?L3('อีเมลและรหัสผ่าน','Email & password','邮箱和密码'):'Google';
+  return head(L3('บัญชี','Account','账户'),'')+`${demoBanner()}
+  <section class="card acctc"><div class="acctav">${av(u,'xl')}</div><b>${esc(me.name)}</b><small>${esc(me.email||'')}</small></section>
+  <section class="card">${setRow('profile','','img',L3('แก้ไขชื่อและรูปโปรไฟล์','Edit name & photo','编辑姓名和头像'))}
+   <div class="row"><span class="bub">${ic('send')}</span><span class="t"><b>${L3('อีเมล','Email','邮箱')}</b><small>${esc(me.email||'-')}</small></span></div>
+   <div class="row"><span class="bub">${ic('google')}</span><span class="t"><b>${L3('เข้าสู่ระบบด้วย','Signed in with','登录方式')}</b><small>${kind}</small></span></div></section>
+  <h3 class="setg">${L3('จัดการบัญชี','Manage account','管理账户')}</h3><section class="card">
+   <button class="row danger" data-act="delAcct"><span class="t"><b>${L3('ลบบัญชี','Delete account','删除账户')}</b><small>${L3('ลบบัญชีและข้อมูลการเรียนทั้งหมดอย่างถาวร','Permanently remove the account and all learning data','永久删除账户和全部学习数据')}</small></span>${ic('r')}</button></section>`;
 }
 // PromptPay QR (EMVCo): phone 0812345678 or 13-digit ID, optional amount
 function ppPayload(id,amt){ id=String(id||'').replace(/\D/g,''); const f=(t,v)=>t+String(v.length).padStart(2,'0')+v;
@@ -2771,7 +2801,7 @@ const codeShow=id=>id.replace(/^(..)(....)(....)$/,'$1-$2-$3');
 function paySheet(){
   const c=T.lconf||{},price=num(c.price),pp=String(c.pp||'').replace(/\D/g,''),pro=isPro();
   sheet(L3('ปลดล็อก Pro','Unlock Pro','解锁 Pro'),`<div class="pro-h">⭐ XD Learn Pro</div>
-   <ul class="pro-l"><li>${L3('HSK 1–6 ครบ 4,991 คำ พร้อมข้อสอบทุกชุด','All of HSK 1–6 (4,991 words) with every set exam','HSK 1–6 全部 4,991 词及所有测验')}</li><li>${L3('แฟลชการ์ดอังกฤษทุกหมวด (1,300+ คำ)','Every English flashcard deck (1,300+ words)','所有英语单词卡（1,300+ 词）')}</li><li>${L3('ข้อสอบ TOEIC และ IELTS ทุกระดับ','TOEIC and IELTS at every level','托业和雅思全部级别')}</li><li>${L3('นิทานอังกฤษ-จีน และบทเรียนพูดจีนทั้งหมด','All English & Chinese stories and speaking lessons','全部英语/中文故事和口语课')}</li><li>${L3('Wordle โหมดฝึกไม่จำกัด','Unlimited Wordle practice','无限 Wordle 练习')}</li></ul>
+   <ul class="pro-l"><li>${L3('HSK 3–6 เพิ่มอีก 4,600+ คำ พร้อมข้อสอบทุกชุด','HSK 3–6: 4,600+ more words with every set exam','HSK 3–6：再加 4,600+ 词及所有测验')}</li><li>${L3('ข้อสอบ TOEIC และ IELTS ระดับกลางและยาก','TOEIC and IELTS mid and hard levels','托业和雅思中级和高级')}</li><li>${L3('นิทานอังกฤษ-จีน และบทเรียนพูดจีนทั้งหมด','All English & Chinese stories and speaking lessons','全部英语/中文故事和口语课')}</li><li>${L3('Wordle โหมดฝึกไม่จำกัด (ฟรีวันละ 3 เกม)','Unlimited Wordle practice (free: 3 a day)','无限 Wordle 练习（免费每天 3 局）')}</li></ul>
    ${pro?`<p class="pos" style="font-weight:700">${L3('คุณใช้ Pro อยู่แล้ว ขอบคุณที่สนับสนุน 🙏','You already have Pro. Thank you! 🙏','你已是 Pro，谢谢支持 🙏')}</p>`:PLAY?'':price&&pp?`<div class="pro-p"><b>${money(price).replace(/\.00$/,'')} ฿</b> <span>${esc(c.term||L3('ใช้ได้ตลอด','lifetime','永久'))}</span></div>
    <div class="ppqr" id="ppqr" aria-label="PromptPay QR"></div>
    <ol class="pro-s"><li>${L3('สแกน QR ด้วยแอปธนาคาร (PromptPay) แล้วจ่าย','Scan with your banking app (PromptPay) and pay','用银行 App 扫码（PromptPay）付款')}</li><li>${L3('ส่งสลิป + อีเมลนี้ให้แอดมิน','Send the slip and this email to the admin','把付款截图和这个邮箱发给管理员')}: <b>${esc(T.me.email||T.me.name)}</b></li><li>${L3('ได้รหัสแล้วกรอกด้านล่าง','Enter the code you receive below','收到兑换码后在下面输入')}</li></ol>
@@ -2894,7 +2924,7 @@ const wdNo=k=>Math.round((parse(k)-parse(WD_EPOCH))/864e5);
 const wdInfo=w=>WORDLE.ans.find(a=>a[0]===w)||[w,'',''];
 function wdGame(){ const s=wdLoad(),td=todayK();
   if(WD.mode==='daily'){ if(!s.daily||s.daily.date!==td){ const A=WORDLE.ans,n=wdNo(td); s.daily={date:td,w:A[((n%A.length)+A.length)%A.length][0],g:[],done:false,won:false,rows:s.rows}; wdSave(); } return s.daily; }
-  if(!s.practice){ s.practice={w:deckDraw('wordle',WORDLE.ans.map(a=>a[0]),1)[0],g:[],done:false,won:false,rows:s.rows}; wdSave(); }
+  if(!s.practice){ wdFreeUse(); s.practice={w:deckDraw('wordle',WORDLE.ans.map(a=>a[0]),1)[0],g:[],done:false,won:false,rows:s.rows}; wdSave(); }
   return s.practice; }
 function wdScore(g,w){ const r=Array(5).fill('b'),left={}; for(let i=0;i<5;i++){ if(g[i]===w[i]) r[i]='g'; else left[w[i]]=(left[w[i]]||0)+1; }
   for(let i=0;i<5;i++) if(r[i]!=='g'&&left[g[i]]>0){ r[i]='y'; left[g[i]]--; } return r; }
@@ -3186,7 +3216,7 @@ function vFree(){
 
 
 /* English word game */
-const say = t => { try{ const u=new SpeechSynthesisUtterance(t); u.lang='en-US'; u.rate=.85; speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){} };
+const say = t => { try{ const u=new SpeechSynthesisUtterance(t); u.lang='en-US'; u.rate=(LEARN&&slowVoice())?.6:.85; speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){} };
 const G={cat:'all',w:null,got:new Set(),lives:6,score:0,streak:0,best:num(ls.get('g-best')),recent:[],done:false,won:false};
 const catName = c => { const x=LEI.cats[c]; return x?x[LANG==='th'?0:LANG==='en'?1:2]:''; };
 function newWord(){
@@ -3266,7 +3296,7 @@ const ZS={thr:ls.get('zh-th')!=='0',tab:ls.get('zh-tab')||'talk',lesson:null,sto
 const zhOk=()=>{ try{ return new Set(JSON.parse(ls.get('zh-ok')||'[]')); }catch(e){ return new Set(); } };
 function zhVoice(){ try{ return speechSynthesis.getVoices().find(v=>/^zh(-|_)?(CN|Hans)?/i.test(v.lang)&&!/HK|TW/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/^zh/i.test(v.lang)); }catch(e){ return null; } }
 function sayZh(t,slow){
-  try{ const u=new SpeechSynthesisUtterance(t); u.lang='zh-CN'; const v=zhVoice(); if(v) u.voice=v; u.rate=(slow??ZS.slow)?.55:.85; speechSynthesis.cancel(); speechSynthesis.speak(u);
+  try{ const u=new SpeechSynthesisUtterance(t); u.lang='zh-CN'; const v=zhVoice(); if(v) u.voice=v; u.rate=(slow??(ZS.slow||(LEARN&&slowVoice())))?.55:.85; speechSynthesis.cancel(); speechSynthesis.speak(u);
     if(!v&&speechSynthesis.getVoices().length&&!ZS.warned){ ZS.warned=1; toast('ไม่พบเสียงภาษาจีนในเครื่อง ติดตั้ง "Google Text-to-Speech" แล้วเพิ่มภาษาจีน'); } }catch(e){}
 }
 function zhNeed(v){
@@ -4272,20 +4302,23 @@ document.addEventListener('visibilitychange',()=>{
 const isTeam = () => !!T.me && T.me.role!=='pending';
 /* XD Learn: free tier + Pro unlock codes */
 const LANG_VIEWS=['flash','wordle','hskx','zh','zhgame','zhlesson','zhstory','game','stories','story','exam','quiz','match'];
-const LEARN_VIEWS=['home','more','free','codes',...LANG_VIEWS,'dummy','party','room','c4local','draw','quotes','quote','g2048','planner','riddle'];
+const LEARN_VIEWS=['home','more','free','codes','account',...LANG_VIEWS,'dummy','party','room','c4local','draw','quotes','quote','g2048','planner','riddle'];
 const isPro=()=>!LEARN||isAdmin()||!!(T.pro&&(T.pro.until===0||T.pro.until>Date.now()));
-const FREE_DECKS=['en-home','en-food','en-animal','en-body','en-color','zh-pic'];
+// Free tier: enough to really use the app every day; Pro = the advanced half
+const FREE={hsk:2, story:5, zhLesson:5, zhStory:3, wdPractice:3};
+function wdFreeLeft(){ let o={}; try{ o=JSON.parse(ls.get('wd-pfree')||'{}'); }catch(e){} return o.d===ymd(new Date())?Math.max(0,FREE.wdPractice-(o.n||0)):FREE.wdPractice; }
+function wdFreeUse(){ if(isPro()) return; const t=ymd(new Date()); let o={}; try{ o=JSON.parse(ls.get('wd-pfree')||'{}'); }catch(e){} ls.set('wd-pfree',JSON.stringify({d:t,n:(o.d===t?o.n||0:0)+1})); }
 function locked(a,d){ if(!LEARN||isPro()) return false;
-  if(a==='exStart') return d.k!=='general';
-  if(a==='story') return LEI.stories.findIndex(x=>x.id===d.id)>=3;
-  if(a==='zhLesson') return !!window.ZH&&ZH.lessons.findIndex(l=>l.id===d.id)>=3;
-  if(a==='zhStory') return !!window.ZH&&ZH.stories.findIndex(x=>x.id===d.id)>=2;
-  if(a==='hsLv'||a==='hxStart') return +d.l>1;
-  if(a==='fcOpen'){ const m=/^hsk(\d)/.exec(d.d||''); return m?+m[1]>1:!FREE_DECKS.includes(d.d); }
-  if(a==='wdMode') return d.m==='practice';
-  if(a==='wdNew') return true;
+  if(a==='exStart') return d.k!=='general'&&d.v!=='easy';          // General: every level · TOEIC/IELTS: easy level
+  if(a==='story') return LEI.stories.findIndex(x=>x.id===d.id)>=FREE.story;
+  if(a==='zhLesson') return !!window.ZH&&ZH.lessons.findIndex(l=>l.id===d.id)>=FREE.zhLesson;
+  if(a==='zhStory') return !!window.ZH&&ZH.stories.findIndex(x=>x.id===d.id)>=FREE.zhStory;
+  if(a==='hsLv'||a==='hxStart') return +d.l>FREE.hsk;
+  if(a==='fcOpen'){ const m=/^hsk(\d)/.exec(d.d||''); return m?+m[1]>FREE.hsk:false; }   // every English deck + basic Chinese are free
+  if(a==='wdMode') return d.m==='practice'&&!wdLoad().practice&&wdFreeLeft()<=0;
+  if(a==='wdNew') return wdFreeLeft()<=0;
   return false; }
-const PERSONAL_VIEWS = ['home','codes','hskx','flash','wordle','dummy','party','room','c4local','draw','quotes','quote','g2048','planner','leavetab','speed','riddle','match','zh','zhgame','zhlesson','zhstory','money','free','game','stories','story','exam','quiz','more'];
+const PERSONAL_VIEWS = ['home','codes','account','hskx','flash','wordle','dummy','party','room','c4local','draw','quotes','quote','g2048','planner','leavetab','speed','riddle','match','zh','zhgame','zhlesson','zhstory','money','free','game','stories','story','exam','quiz','more'];
 const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
 function appBtn([a,v,l,i,c,b,sub]){
   return `<button class="app" data-act="${a}" data-v="${esc(v)}" data-k="${esc(v)}" data-type="${esc(v)}"${sub?` data-sub="${sub}"`:''}><span class="ic ${c}">${ic(i)}</span><span class="al">${l}</span>${b?`<span class="dot">${b>99?'99+':b}</span>`:''}</button>`;
@@ -5011,14 +5044,14 @@ const ACT={
   hxGo:()=>{ HX.i++; HX.pick=null; if(HX.i>=HX.qs.length){ if(HX.score>=8){ hsSetPass(HX.L,HX.S); addXP(20,'HSK'); } } render(); scrollTo(0,0); },
   hxNext:()=>{ HS.lv=HX.L; HS.set=HX.S+1; ACT.fcOpen({d:`hsk${HX.L}-${HX.S+1}`}); },
   hxBack:()=>{ HS.lv=HX.L; HS.set=HX.S; ZS.tab='hsk'; view='zh'; render(); },
-  fcOpen:d=>{ if(view!=='flash'){ view='flash'; history.pushState({v:view},''); } fcStart(d.d); render(); scrollTo(0,0); const c=FC.deck&&fcDeck(FC.deck); if(c&&FC.order.length){ const x=c.cards.map(k=>fcCard(FC.deck,k)).find(k=>k.id===FC.order[0]); if(x) setTimeout(()=>fcSpeak(x),250); } },
+  fcOpen:d=>{ if(view!=='flash'){ view='flash'; history.pushState({v:view},''); } fcStart(d.d); render(); scrollTo(0,0); const c=FC.deck&&fcDeck(FC.deck); if(c&&FC.order.length){ const x=c.cards.map(k=>fcCard(FC.deck,k)).find(k=>k.id===FC.order[0]); if(x&&(!LEARN||autoSay())) setTimeout(()=>fcSpeak(x),250); } },
   fcHome:()=>{ FC.deck=null; render(); },
   fcRev:()=>{ FC.rev=!FC.rev; FC.flip=false; render(); },
   fcFlip:()=>{ if(Date.now()-(FC.dragAt||0)<450) return; /* a swipe is not a tap */ FC.flip=!FC.flip; render(); if(FC.flip){ const dk=fcDeck(FC.deck),x=dk&&dk.cards.map(k=>fcCard(FC.deck,k)).find(k=>k.id===FC.order[FC.i]); if(x) fcSpeak(x); } },
   fcSay:()=>{ const dk=fcDeck(FC.deck),x=dk&&dk.cards.map(k=>fcCard(FC.deck,k)).find(k=>k.id===FC.order[FC.i]); if(x) fcSpeak(x); },
   fcYes:()=>{ const id=FC.order[FC.i]; if(id==null) return; const k=new Set(fcKnown(FC.deck)); k.add(id); fcSetKnown(FC.deck,[...k]); FC.i++; FC.flip=false; if(FC.i>=FC.order.length) addXP(10,'แฟลชการ์ด'); render(); ACT.fcSayNext(); },
   fcNo:()=>{ const id=FC.order[FC.i]; if(id==null) return; FC.order.splice(FC.i,1); FC.order.splice(Math.min(FC.order.length,FC.i+3),0,id); FC.flip=false; render(); ACT.fcSayNext(); },
-  fcSayNext:()=>{ const dk=fcDeck(FC.deck); if(!dk||FC.i>=FC.order.length) return; const x=dk.cards.map(k=>fcCard(FC.deck,k)).find(k=>k.id===FC.order[FC.i]); if(x&&!FC.rev) setTimeout(()=>fcSpeak(x),200); },
+  fcSayNext:()=>{ const dk=fcDeck(FC.deck); if(!dk||FC.i>=FC.order.length) return; const x=dk.cards.map(k=>fcCard(FC.deck,k)).find(k=>k.id===FC.order[FC.i]); if(x&&!FC.rev&&(!LEARN||autoSay())) setTimeout(()=>fcSpeak(x),200); },
   fcAgain:()=>{ fcStart(FC.deck); render(); },
   fcReset:()=>{ fcSetKnown(FC.deck,[]); fcStart(FC.deck); render(); },
   wk:d=>wdKey(d.k),
@@ -5053,6 +5086,11 @@ const ACT={
     if(EX.i+1>=EX.qs.length){ const k=`ex-${EX.k}-${EX.lv}`,b=ls.get(k); if(b==null||b===''||EX.score>num(b)) ls.set(k,String(EX.score)); } render(); },
   exNext:()=>{ EX.i++; EX.pick=null; if(EX.i>=EX.qs.length&&EX.score) addXP(EX.score*3,'exam'); render(); scrollTo(0,0); },
   joinTeam:d=>run(api.upd('users',T.me.uid,{mode:d.v})).then(ok=>ok&&toast(d.v==='team'?'ส่งคำขอเข้าทีมแล้ว รอแอดมินอนุมัติ':'ยกเลิกคำขอแล้ว',d.v==='team'?'ok':'info')),
+  prefAuto:()=>{ PREF.set('autosay',!autoSay()); render(); },
+  prefSpeed:()=>{ PREF.set('speed',slowVoice()?'normal':'slow'); render(); say('Hello'); },
+  contact:()=>{ const c=T.lconf||{}; if(c.line) window.open(lineUrl(c.line),'_blank','noopener'); else location.href='mailto:wongsapat17884@gmail.com?subject=XD%20Learn'; },
+  shareApp:async()=>{ const url='https://first115077.github.io/xdlearn/install.html',text=L3('มาเรียนอังกฤษ-จีนด้วยกันใน XD Learn','Learn English & Chinese with me on XD Learn','一起用 XD Learn 学英语和中文');
+    try{ if(navigator.share){ await navigator.share({title:'XD Learn',text,url}); return; } await navigator.clipboard.writeText(url); toast(L3('คัดลอกลิงก์แล้ว','Link copied','已复制链接'),'ok'); }catch(e){} },
   privacy:()=>{ window.open('privacy.html','_blank','noopener'); },
   delAcct:()=>{ const pwd=api.authKind()==='password';
     sheet(L3('ลบบัญชี','Delete account','删除账户'),`<p>${L3('จะลบบัญชีนี้และข้อมูลทั้งหมดอย่างถาวร: ชื่อ อีเมล XP คะแนน แพลนเนอร์ และสถานะ Pro (รหัสที่ใช้ไปแล้วนำกลับมาใช้ไม่ได้) กู้คืนไม่ได้','This permanently deletes the account and all its data: name, email, XP, scores, planner and Pro status (used codes cannot be reused). This cannot be undone.','将永久删除此账户及全部数据：姓名、邮箱、XP、分数、计划和 Pro 状态（已用兑换码不能再用），无法恢复。')}</p>
