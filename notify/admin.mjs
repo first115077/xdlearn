@@ -26,11 +26,12 @@ if (line) await db.doc('lconf/main').set({ line }, { merge: true });
 const lc = (await db.doc('lconf/main').get()).data() || {};
 console.log(`::notice title=price::Pro price set to ${price} THB (${term || 'no term text'}); PromptPay ${lc.pp ? 'is set' : 'NOT set yet: sales stay closed until it is entered in the app'}, LINE ${lc.line ? 'is set' : 'not set'}`);
 
-let made = 0, waiting = 0;
+let made = 0, already = 0, noLogin = 0, noProfile = 0;
 for (const email of cfg.admins || []) {
-  let u; try { u = await auth.getUserByEmail(String(email)); } catch { waiting++; continue; }
+  let u; try { u = await auth.getUserByEmail(String(email)); } catch { noLogin++; continue; }
   const ref = db.doc('users/' + u.uid), d = await ref.get();
-  if (!d.exists) { waiting++; continue; }
-  if (d.data().role !== 'admin') { await ref.update({ role: 'admin' }); made++; }
+  if (!d.exists) { noProfile++; continue; }
+  if (d.data().role !== 'admin') { await ref.update({ role: 'admin' }); made++; } else already++;
 }
-console.log(`::notice title=admins::${made} made admin, ${waiting} not signed in to the app yet (re-run this workflow after they sign in)`);
+const users = (await auth.listUsers(1000)).users.length;
+console.log(`::notice title=admins::${made} made admin, ${already} already admin, ${noLogin} with no login under that email, ${noProfile} logged in but no profile yet; ${users} logins in total`);
