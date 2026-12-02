@@ -1,0 +1,31 @@
+name: Test Firestore rules
+
+# Runs the security tests in tests/rules.test.mjs against the Firestore emulator
+# (a local copy of the database inside the runner; it never touches the real data).
+on:
+  push:
+    branches: [main]
+    paths: ['firestore.rules', 'tests/**', '.github/workflows/rules-test.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: tests
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npx firebase emulators:exec --only firestore --project demo-xdlearn "node rules.test.mjs"
