@@ -1,0 +1,114 @@
+rules_version = '2';
+// XD Learn security rules — published automatically by .github/workflows/rules.yml when this file changes on main
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function userDoc(id) { return /databases/$(database)/documents/users/$(id); }
+    function me() { return get(userDoc(request.auth.uid)).data; }
+    function active() { return signedIn() && exists(userDoc(request.auth.uid)) && me().role in ['staff', 'lead', 'admin']; }
+    function isAdmin() { return active() && me().role == 'admin'; }
+    function isLead() { return active() && me().role in ['lead', 'admin']; }
+    function myTeam(t) { return me().team == t; }
+    function str(v, max) { return v is string && v.size() <= max; }
+    function isImg(v, max) { return v is string && v.size() < max && v.matches('^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$'); }
+    function onlyChanges(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
+    function d() { return request.resource.data; }
+
+    // Users sign up as learners (role 'pending', mode 'learn'); only an admin can change roles
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || active());
+      allow create: if signedIn() && request.auth.uid == uid
+                    && d().keys().hasOnly(['name', 'email', 'role', 'team', 'mode', 'createdAt'])
+                    && d().role == 'pending' && d().team == ''
+                    && (!('mode' in d()) || d().mode in ['personal', 'team', 'learn'])
+                    && str(d().name, 40) && d().name.size() > 0;
+      allow update: if (isAdmin()
+                        && d().role in ['pending', 'staff', 'lead', 'admin']
+                        && (!('mode' in d()) || d().mode in ['personal', 'team', 'learn'])
+                        && str(d().team, 40) && d().team != 'all'
+                        && str(d().name, 40) && d().name.size() > 0
+                        && (!('pic' in d()) || isImg(d().pic, 80000)))
+                    || (signedIn() && request.auth.uid == uid && onlyChanges(['name', 'mode', 'pic'])
+                        && str(d().name, 40) && d().name.size() > 0
+                        && (!('mode' in d()) || d().mode in ['personal', 'team', 'learn'])
+                        && (!('pic' in d()) || isImg(d().pic, 80000)));
+      allow delete: if isAdmin();
+    }
+
+    // Weekly word-game / riddle scores and XP (leaderboards)
+    match /scores/{id} {
+      allow read: if signedIn() && exists(userDoc(request.auth.uid));
+      allow create, update: if signedIn() && exists(userDoc(request.auth.uid)) && d().uid == request.auth.uid
+                    && id == request.auth.uid + '_' + d().week
+                    && d().score is int && d().score >= 0 && d().score <= 1000000
+                    && d().words is int && d().words >= 0
+                    && str(d().name, 40) && str(d().team, 40);
+    }
+    match /rscores/{id} {
+      allow read: if signedIn() && exists(userDoc(request.auth.uid));
+      allow create, update: if signedIn() && exists(userDoc(request.auth.uid)) && d().uid == request.auth.uid
+                    && id == request.auth.uid + '_' + d().week
+                    && d().score is int && d().score >= 0 && d().score <= 1000000
+                    && d().words is int && d().words >= 0
+                    && str(d().name, 40) && str(d().team, 40);
+    }
+    match /xp/{id} {
+      allow read: if signedIn() && exists(userDoc(request.auth.uid));
+      allow create, update: if signedIn() && exists(userDoc(request.auth.uid)) && id == request.auth.uid && d().uid == request.auth.uid
+                    && d().xp is int && d().xp >= 0 && d().xp <= 100000000
+                    && d().wkxp is int && d().wkxp >= 0 && d().streak is int && d().best is int
+                    && str(d().wk, 12) && str(d().last, 12) && str(d().name, 40) && str(d().team, 40);
+    }
+
+    // Personal planner: owner only
+    match /plan/{uid} {
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid && str(d().json, 900000);
+    }
+
+    // Party game rooms (5-letter code). Host creates; one guest may join; only the two players update.
+    match /rooms/{code} {
+      allow read: if signedIn();
+      allow create: if signedIn() && code.matches('^[A-Z0-9]{5}$') && d().code == code
+                    && d().host == request.auth.uid && d().guest == '' && d().status == 'wait'
+                    && d().game in ['c4', 'quiz', 'draw'] && str(d().hostName, 40);
+      allow update: if signedIn() && d().code == resource.data.code && d().host == resource.data.host && d().game == resource.data.game
+                    && (((request.auth.uid == resource.data.host || request.auth.uid == resource.data.guest) && d().guest == resource.data.guest)
+                        || (resource.data.guest == '' && d().guest == request.auth.uid && str(d().guestName, 40)
+                            && onlyChanges(['guest', 'guestName', 'status', 'at'])));
+      allow delete: if signedIn() && (request.auth.uid == resource.data.host || request.auth.uid == resource.data.guest);
+    }
+
+    // XD Learn: unlock codes made by the admin, Pro status per user, public price settings
+    function codePath(c) { return /databases/$(database)/documents/codes/$(c); }
+    match /codes/{code} {
+      allow get: if signedIn();
+      allow list, delete: if isAdmin();
+      allow create: if isAdmin() && d().keys().hasOnly(['used', 'days', 'note', 'createdAt'])
+                    && d().used == false && d().days is int && d().days >= 0 && d().days <= 3660 && str(d().note, 60);
+      // a signed-in user claims an unused code in the same batch that writes their Pro record
+      allow update: if signedIn() && resource.data.used == false
+                    && onlyChanges(['used', 'by', 'at']) && d().used == true && d().by == request.auth.uid
+                    && existsAfter(/databases/$(database)/documents/pro/$(request.auth.uid))
+                    && getAfter(/databases/$(database)/documents/pro/$(request.auth.uid)).data.code == code;
+    }
+    match /pro/{uid} {
+      allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow list, delete: if isAdmin();
+      allow create, update: if signedIn() && request.auth.uid == uid
+                    && d().keys().hasOnly(['code', 'at', 'until']) && d().code is string && d().until is int
+                    && exists(codePath(d().code)) && get(codePath(d().code)).data.used == false
+                    && getAfter(codePath(d().code)).data.by == uid
+                    && ((d().until == 0 && (get(codePath(d().code)).data.days == 0 || (resource != null && resource.data.until == 0)))
+                        || (d().until > 0 && get(codePath(d().code)).data.days > 0
+                            && (d().until <= request.time.toMillis() + get(codePath(d().code)).data.days * 86400000 + 600000
+                                || (resource != null && d().until <= resource.data.until + get(codePath(d().code)).data.days * 86400000 + 600000))));
+    }
+    match /lconf/{id} {
+      allow read: if true;
+      allow write: if isAdmin() && d().keys().hasOnly(['price', 'term', 'pp', 'line', 'at'])
+                   && d().price is number && str(d().term, 30) && str(d().pp, 13) && str(d().line, 120);
+    }
+  }
+}
