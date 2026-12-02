@@ -26,12 +26,22 @@ if (line) await db.doc('lconf/main').set({ line }, { merge: true });
 const lc = (await db.doc('lconf/main').get()).data() || {};
 console.log(`::notice title=price::Pro price set to ${price} THB (${term || 'no term text'}); PromptPay ${lc.pp ? 'is set' : 'NOT set yet: sales stay closed until it is entered in the app'}, LINE ${lc.line ? 'is set' : 'not set'}`);
 
-let made = 0, already = 0, noLogin = 0, noProfile = 0;
-for (const email of cfg.admins || []) {
-  let u; try { u = await auth.getUserByEmail(String(email)); } catch { noLogin++; continue; }
+// match an admin email against the login email or any linked provider's email (Google can leave the top-level email empty)
+const all = (await auth.listUsers(1000)).users;
+const emailsOf = u => [u.email, ...(u.providerData || []).map(p => p.email)].filter(Boolean).map(e => e.toLowerCase());
+let made = 0, already = 0, noLogin = 0, noProfile = 0, filled = 0;
+for (const email of (cfg.admins || []).map(e => String(e).toLowerCase())) {
+  const u = all.find(x => emailsOf(x).includes(email));
+  if (!u) { noLogin++; continue; }
   const ref = db.doc('users/' + u.uid), d = await ref.get();
   if (!d.exists) { noProfile++; continue; }
   if (d.data().role !== 'admin') { await ref.update({ role: 'admin' }); made++; } else already++;
 }
-const users = (await auth.listUsers(1000)).users.length;
-console.log(`::notice title=admins::${made} made admin, ${already} already admin, ${noLogin} with no login under that email, ${noProfile} logged in but no profile yet; ${users} logins in total`);
+// fill in a missing email on profiles from the login record, so the app can show it
+for (const u of all) {
+  const e = emailsOf(u)[0]; if (!e) continue;
+  const ref = db.doc('users/' + u.uid), d = await ref.get();
+  if (d.exists && !d.data().email) { await ref.update({ email: e }); filled++; }
+}
+const prov = {}; for (const u of all) for (const p of (u.providerData.length ? u.providerData.map(p => p.providerId) : ['none'])) prov[p] = (prov[p] || 0) + 1;
+console.log(`::notice title=admins::${made} made admin, ${already} already admin, ${noLogin} with no login under that email, ${noProfile} logged in but no profile yet; ${all.length} logins (${Object.entries(prov).map(([k, v]) => k + ' ' + v).join(', ')}; ${all.filter(u => !u.email).length} without a top-level email); ${filled} profile emails filled in`);
