@@ -1,5 +1,5 @@
 rules_version = '2';
-// XD Learn security rules — published automatically by .github/workflows/rules.yml when this file changes on main
+// XD Learn security rules (Firebase project xdlearn-d9e5c) — published automatically by .github/workflows/rules.yml when this file changes on main
 service cloud.firestore {
   match /databases/{database}/documents {
 
