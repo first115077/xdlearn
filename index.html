@@ -72,7 +72,8 @@ a{color:var(--blue)}
 .slipst span{display:grid}.slipst small{color:var(--mute)}.slipst.no b{color:var(--red)}.slipc .sliphd{display:grid;margin-bottom:8px}.slipc .sliphd small{color:var(--mute)}
 .slipimg{display:block;width:100%;padding:0;border:0;background:none}.slipimg img{width:100%;max-height:420px;object-fit:contain;border-radius:12px;background:#fff}.row .bdg{background:var(--red);color:#fff;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700}
 .phgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.phc{display:grid;gap:2px;justify-items:start;align-content:start;text-align:left;padding:14px;border-radius:16px;background:color-mix(in srgb,currentColor 6%,transparent);border:1px solid var(--line);color:inherit;position:relative}
-.phc .phe{font-size:28px;line-height:1.2}.phc b{font-size:15px}.phc small{color:var(--mute);font-size:12.5px}.phc.lk{opacity:.75}.row.phr .t b{font-weight:600}
+.phc .phe{font-size:28px;line-height:1.2}.phc b{font-size:15px}.phc small{color:var(--mute);font-size:12.5px}.phc.lk{opacity:.75}.phseg{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border-radius:14px;background:color-mix(in srgb,currentColor 7%,transparent)}.phseg button{padding:10px;border-radius:10px;border:0;background:none;color:inherit;font-weight:600}.phseg button.on{background:linear-gradient(90deg,#0891b2,#7c3aed);color:#fff}
+.row.phr .t b{font-weight:600}.row.phr .phz{font-size:20px;font-weight:600}.row.phr .phpy{color:var(--acc2,#22d3ee)}
 .setg{font-size:13px;font-weight:600;color:var(--mute);margin:18px 8px 6px}.row .val{color:var(--mute);font-size:14px;white-space:nowrap}
 .row.acct{gap:14px}.row.acct .t small+small{margin-top:4px}.row.logout,.row.danger{border-bottom:0}.row.logout .t{text-align:center}.row.logout b,.row.danger b{color:var(--red)}
 .row.ver{border-bottom:0}.acctc{display:grid;justify-items:center;gap:4px;text-align:center;padding:22px 16px}.acctc small{color:var(--mute)}.acctav{margin-bottom:6px}
@@ -2686,8 +2687,8 @@ function proBadge(){ if(!LEARN) return ''; const p=T.pro; if(isAdmin()&&!p) retu
   return isPro()?`<span class="probadge">PRO${p&&p.until?' · '+L3('ถึง ','until ','至 ')+sd(ymd(new Date(p.until))):''}</span>`:''; }
 function vLearnHome(){
   const me=T.me,pro=isPro();
-  const en=[['go','phrase','คุยในชีวิตประจำวัน','chat','c-green',0],['go','flash','แฟลชการ์ด','book','c-blue',0],['go','wordle','Wordle','grid','c-amber',0],['go','game','เกมทายคำ','spark','c-indigo',0],['go','match','จับคู่คำ','swap','c-violet',0],['go','stories','นิทานอังกฤษ','clip','c-green',0],['go','exam','TOEIC / IELTS','check','c-amber',0],['go','quotes','คำคมอังกฤษ','spark','c-pink',0]];
-  const zh=[['hsOpen','','HSK 1–6','book','c-red',0],['zhGo','talk','ฝึกพูดจีน','mic','c-red',0],['zhGo','story','นิทานจีน','clip','c-red',0],['zhGo','game','เกมคำจีน','spark','c-red',0]];
+  const en=[['phGo','en','คุยในชีวิตประจำวัน','chat','c-green',0],['go','flash','แฟลชการ์ด','book','c-blue',0],['go','wordle','Wordle','grid','c-amber',0],['go','game','เกมทายคำ','spark','c-indigo',0],['go','match','จับคู่คำ','swap','c-violet',0],['go','stories','นิทานอังกฤษ','clip','c-green',0],['go','exam','TOEIC / IELTS','check','c-amber',0],['go','quotes','คำคมอังกฤษ','spark','c-pink',0]];
+  const zh=[['phGo','zh','คุยในชีวิตประจำวัน','chat','c-red',0],['hsOpen','','HSK 1–6','book','c-red',0],['zhGo','talk','ฝึกพูดจีน','mic','c-red',0],['zhGo','story','นิทานจีน','clip','c-red',0],['zhGo','game','เกมคำจีน','spark','c-red',0]];
   const fun=[['go','dummy','ดัมมี่','spark','c-green',0],['go','party','เล่นกับเพื่อน','users','c-violet',0],['go','draw','วาดตามคำบอก','img','c-pink',0],['go','g2048','2048','grid','c-amber',0],['go','riddle','ทายปริศนา','bulb','c-pink',0],['go','planner','แพลนเนอร์','check','c-indigo',plLeft(todayK())]];
   return `<header class="hero"><div class="toprow">${av(userOf(me.uid)||me)}<div class="who"><small>${L3('สวัสดี','Hello','你好')}</small><b>${esc(me.name)}</b><span class="tag"><i></i>XD Learn ${proBadge()}</span></div>
     <button class="ib" data-act="lang" aria-label="ภาษา" style="font:600 14px Prompt">${({th:'TH',en:'EN',zh:'中'})[LANG]}</button></div></header>
@@ -2698,22 +2699,27 @@ function vLearnHome(){
   ${section(L3('เกม & อื่นๆ','Games & more','游戏和其他'),'pt',fun)}`;
 }
 // Phrase book: everyday English by situation (phrases.js, loaded on demand)
-const PH={id:''};
+const PH={id:'',lang:'en'};
 const phIdx=id=>window.PHR?PHR.findIndex(p=>p.id===id):0;
-function needPhr(){ if(window.PHR) return ''; if(!needPhr.l){ needPhr.l=1; loadScript('phrases.js').then(()=>{ needPhr.l=0; render(); }).catch(()=>{ needPhr.l=0; toast(L3('โหลดประโยคไม่ได้ ลองใหม่อีกครั้ง','Could not load the phrases','无法加载句子'),'err'); }); }
+function needPhr(){ if(window.PHR&&window.PHRZ) return ''; if(!needPhr.l){ needPhr.l=1; loadScript('phrases.js').then(()=>loadScript('phrases-zh.js')).then(()=>{ needPhr.l=0; render(); }).catch(()=>{ needPhr.l=0; toast(L3('โหลดประโยคไม่ได้ ลองใหม่อีกครั้ง','Could not load the phrases','无法加载句子'),'err'); }); }
   return `<section class="card"><p class="note">${L3('กำลังโหลด…','Loading…','加载中…')}</p></section>`; }
 function vPhrase(){
   const wait=needPhr(); if(wait) return head(L3('คุยในชีวิตประจำวัน','Everyday English','日常英语'),'')+wait;
   const total=PHR.reduce((t,p)=>t+p.items.length,0);
-  return head(L3('คุยในชีวิตประจำวัน','Everyday English','日常英语'),`<p class="sub">${L3(`${PHR.length} สถานการณ์ · ${total} ประโยค · แตะเพื่อฟังเสียง`,`${PHR.length} situations · ${total} phrases · tap to listen`,`${PHR.length} 个场景 · ${total} 句 · 点按收听`)}</p>`)+`
+  const zhm=PH.lang==='zh';
+  return head(zhm?L3('คุยในชีวิตประจำวัน (จีน)','Everyday Chinese','日常中文'):L3('คุยในชีวิตประจำวัน (อังกฤษ)','Everyday English','日常英语'),`<p class="sub">${L3(`${PHR.length} สถานการณ์ · ${total} ประโยค · แตะเพื่อฟังเสียง`,`${PHR.length} situations · ${total} phrases · tap to listen`,`${PHR.length} 个场景 · ${total} 句 · 点按收听`)}</p>`)+`
+  <section class="card"><div class="phseg">${[['en','🇬🇧 English'],['zh','🇨🇳 中文']].map(([k,t])=>`<button class="${PH.lang===k?'on':''}" data-act="phLang" data-v="${k}">${t}</button>`).join('')}</div></section>
   <section class="card phgrid">${PHR.map(p=>`<button class="phc" data-act="phOpen" data-id="${p.id}"><span class="phe">${p.emo}</span><b>${esc(L3(p.th,p.en,p.en))}</b><small>${p.items.length} ${L3('ประโยค','phrases','句')}</small></button>`).join('')}</section>`;
 }
 function vPhraseL(){
   const wait=needPhr(); if(wait) return head('…','')+wait;
-  const p=PHR.find(x=>x.id===PH.id)||PHR[0];
-  return head(`${p.emo} ${esc(L3(p.th,p.en,p.en))}`,'')+`
-  <section class="card"><button class="btn full" data-act="fcOpen" data-d="en-ph-${p.id}">${ic('book')} ${L3('ฝึกจำด้วยแฟลชการ์ด','Practise with flashcards','用单词卡练习')}</button></section>
-  <section class="card">${p.items.map(([en,th])=>`<button class="row phr" data-act="say" data-t="${esc(en)}"><span class="t"><b>${esc(en)}</b><small>${esc(th)}</small></span><span class="bub">${ic('vol')}</span></button>`).join('')}</section>`;
+  const p=PHR.find(x=>x.id===PH.id)||PHR[0],zhm=PH.lang==='zh',Z=(window.PHRZ||{})[p.id]||[];
+  const rows=zhm?p.items.map(([en,th],i)=>{ const z=Z[i]||['','']; return `<button class="row phr" data-act="zhSay" data-t="${esc(z[0])}"><span class="t"><b class="zhT phz">${esc(z[0])}</b><small class="phpy">${esc(z[1])}</small><small>${esc(th)}</small></span><span class="bub">${ic('vol')}</span></button>`; }).join('')
+    :p.items.map(([en,th])=>`<button class="row phr" data-act="say" data-t="${esc(en)}"><span class="t"><b>${esc(en)}</b><small>${esc(th)}</small></span><span class="bub">${ic('vol')}</span></button>`).join('');
+  return head(`${p.emo} ${esc(L3(p.th,p.en,p.en))}${zhm?' · 中文':''}`,'')+`
+  <section class="card"><div class="phseg">${[['en','🇬🇧 English'],['zh','🇨🇳 中文']].map(([k,t])=>`<button class="${PH.lang===k?'on':''}" data-act="phLang" data-v="${k}">${t}</button>`).join('')}</div>
+  <button class="btn full" style="margin-top:10px" data-act="fcOpen" data-d="${zhm?'zh':'en'}-ph-${p.id}">${ic('book')} ${L3('ฝึกจำด้วยแฟลชการ์ด','Practise with flashcards','用单词卡练习')}</button></section>
+  <section class="card">${rows}</section>`;
 }
 // Settings: grouped like common apps. Account details and account deletion live one level down (vAccount).
 const PREF={ get(k,d){ const v=ls.get('pref-'+k); return v==null?d:v==='1'?true:v==='0'?false:v; }, set(k,v){ ls.set('pref-'+k,v===true?'1':v===false?'0':String(v)); } };
@@ -2767,7 +2773,7 @@ const codeShow=id=>id.replace(/^(..)(....)(....)$/,'$1-$2-$3');
 function paySheet(){
   const c=T.lconf||{},price=num(c.price),pp=String(c.pp||'').replace(/\D/g,''),pro=isPro();
   sheet(L3('ปลดล็อก Pro','Unlock Pro','解锁 Pro'),`<div class="pro-h">⭐ XD Learn Pro</div>
-   <ul class="pro-l"><li>${L3('ประโยคคุยในชีวิตประจำวันครบ 15 สถานการณ์ (300+ ประโยค)','All 15 everyday-English situations (300+ phrases)','全部 15 个日常英语场景（300+ 句）')}</li><li>${L3('HSK 2–6 เพิ่มอีก 4,800+ คำ พร้อมข้อสอบทุกชุด','HSK 2–6: 4,800+ more words with every set exam','HSK 2–6：再加 4,800+ 词及所有测验')}</li><li>${L3('แฟลชการ์ดอังกฤษครบทุกหมวด และข้อสอบ TOEIC/IELTS ทุกระดับ','Every English flashcard topic and all TOEIC/IELTS levels','全部英语单词卡和托业/雅思全部级别')}</li><li>${L3('นิทานอังกฤษ-จีน และบทเรียนพูดจีนทั้งหมด','All English & Chinese stories and speaking lessons','全部英语/中文故事和口语课')}</li><li>${L3('Wordle โหมดฝึกไม่จำกัด (ฟรีวันละ 2 เกม)','Unlimited Wordle practice (free: 2 a day)','无限 Wordle 练习（免费每天 2 局）')}</li></ul>
+   <ul class="pro-l"><li>${L3('ประโยคคุยในชีวิตประจำวัน อังกฤษและจีน ครบ 15 สถานการณ์ (300+ ประโยค)','All 15 everyday situations in English and Chinese (300+ phrases)','全部 15 个日常场景，英语和中文（300+ 句）')}</li><li>${L3('HSK 2–6 เพิ่มอีก 4,800+ คำ พร้อมข้อสอบทุกชุด','HSK 2–6: 4,800+ more words with every set exam','HSK 2–6：再加 4,800+ 词及所有测验')}</li><li>${L3('แฟลชการ์ดอังกฤษครบทุกหมวด และข้อสอบ TOEIC/IELTS ทุกระดับ','Every English flashcard topic and all TOEIC/IELTS levels','全部英语单词卡和托业/雅思全部级别')}</li><li>${L3('นิทานอังกฤษ-จีน และบทเรียนพูดจีนทั้งหมด','All English & Chinese stories and speaking lessons','全部英语/中文故事和口语课')}</li><li>${L3('Wordle โหมดฝึกไม่จำกัด (ฟรีวันละ 2 เกม)','Unlimited Wordle practice (free: 2 a day)','无限 Wordle 练习（免费每天 2 局）')}</li></ul>
    ${pro?`<p class="pos" style="font-weight:700">${L3('คุณใช้ Pro อยู่แล้ว ขอบคุณที่สนับสนุน 🙏','You already have Pro. Thank you! 🙏','你已是 Pro，谢谢支持 🙏')}</p>`:PLAY?'':price&&pp?`<div class="pro-p"><b>${money(price).replace(/\.00$/,'')} ฿</b> <span>${esc(c.term||L3('ใช้ได้ตลอด','lifetime','永久'))}</span></div>
    <div class="ppqr" id="ppqr" aria-label="PromptPay QR"></div>
    <ol class="pro-s"><li>${L3('สแกน QR ด้วยแอปธนาคาร (PromptPay) แล้วจ่าย','Scan with your banking app (PromptPay) and pay','用银行 App 扫码（PromptPay）付款')}</li><li>${L3('แนบรูปสลิปด้านล่าง','Attach the slip below','在下面上传付款截图')}</li><li>${L3('แอดมินตรวจแล้ว Pro จะปลดล็อกให้เอง ไม่ต้องกรอกรหัส','Once the admin checks it, Pro unlocks by itself: no code needed','管理员确认后自动解锁 Pro，无需兑换码')}</li></ol>${slipBox()}
@@ -2865,6 +2871,7 @@ function fcDecks(){
   const all={id:'en-all',zh:false,label:L3('อังกฤษ ทุกหมวด','English, all topics','英语 全部'),cards:LEI.words};
   const zh=window.ZH?[{id:'zh-pic',zh:true,label:L3('จีนพื้นฐาน (ภาพวาด)','Basic Chinese (drawings)','基础汉语（图画）'),cards:ZH.words}]:[];
   if(window.PHR) for(const p of PHR) en.push({id:'en-ph-'+p.id,zh:false,hide:true,label:p.th,cards:p.items.map(([w,th])=>({w,th}))});
+  if(window.PHR&&window.PHRZ) for(const p of PHR) zh.push({id:'zh-ph-'+p.id,zh:true,hide:true,label:p.th+' (中文)',cards:p.items.map(([en,th],i)=>{ const z=PHRZ[p.id][i]||['','']; return [z[0],z[1],th,'',en,'']; })});
   if(window.HSK) for(let l=1;l<=6;l++){ const A=HSK[l]; for(let k=0;k*50<A.length;k++) zh.push({id:`hsk${l}-${k}`,zh:true,hide:true,label:`HSK ${l} · ${L3('ชุด','Set','第')} ${k+1}`,cards:A.slice(k*50,k*50+50)}); }
   return {en:[all,...en],zh}; }
 // one shape for every card: id, front word, picture, reading, meaning, extra line, speak text, lang
@@ -4307,7 +4314,7 @@ function locked(a,d){ if(!LEARN||isPro()) return false;
   if(a==='zhStory') return !!window.ZH&&ZH.stories.findIndex(x=>x.id===d.id)>=FREE.zhStory;
   if(a==='hsLv'||a==='hxStart') return +d.l>FREE.hsk;
   if(a==='phOpen') return phIdx(d.id)>=FREE.phrase;
-  if(a==='fcOpen'&&/^en-ph-/.test(d.d||'')) return phIdx(String(d.d).slice(6))>=FREE.phrase;
+  if(a==='fcOpen'&&/^(en|zh)-ph-/.test(d.d||'')) return phIdx(String(d.d).slice(6))>=FREE.phrase;
   if(a==='fcOpen'){ const m=/^hsk(\d)/.exec(d.d||''); return m?+m[1]>FREE.hsk:!FREE.decks.includes(d.d); }   // 10 everyday English topics + basic Chinese
   if(a==='wdMode') return d.m==='practice'&&!wdLoad().practice&&wdFreeLeft()<=0;
   if(a==='wdNew') return wdFreeLeft()<=0;
@@ -5085,6 +5092,8 @@ const ACT={
     catch(e){ toast(L3('อนุมัติไม่สำเร็จ','Could not approve','批准失败'),'err'); } finally{ delete SL[d.id]; } },
   slipNo:d=>{ sheet(L3('เหตุผลที่ไม่ผ่าน','Why it is not approved','未通过原因'),`<p class="note">${L3('ลูกค้าจะเห็นเหตุผลนี้ในแอปทันที','The customer sees this in the app right away','客户会立即在 App 中看到')}</p>${Object.keys(SLIP_WHY).map(k=>`<button class="row" data-act="slipNoWhy" data-id="${d.id}" data-w="${k}"><span class="t"><b>${esc(whyTxt(k))}</b></span>${ic('r')}</button>`).join('')}`); },
   slipNoWhy:async d=>{ try{ await api.upd('slips',d.id,{status:'no',img:'',why:d.w}); closeSheet(); toast(L3('แจ้งลูกค้าแล้ว','The customer has been told','已通知客户')); }catch(e){ toast(L3('บันทึกไม่สำเร็จ','Could not save','保存失败'),'err'); } },
+  phGo:d=>{ PH.lang=d.v==='zh'?'zh':'en'; ACT.go({v:'phrase'}); },
+  phLang:d=>{ PH.lang=d.v==='zh'?'zh':'en'; render(); },
   phOpen:d=>{ PH.id=d.id; ACT.go({v:'phrasel'}); },
   prefAuto:()=>{ PREF.set('autosay',!autoSay()); render(); },
   prefSpeed:()=>{ PREF.set('speed',slowVoice()?'normal':'slow'); render(); say('Hello'); },
