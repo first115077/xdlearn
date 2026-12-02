@@ -2755,7 +2755,7 @@ function vLearnMore(){
   items.push(['theme','','moon','โหมดกลางคืน'],['lang','','globe','ภาษา']); if(!PLAY) items.push(['install','','dl','ติดตั้งเป็นแอป']);
   items.push(['privacy','','eye',L3('นโยบายความเป็นส่วนตัว','Privacy policy','隐私政策')]);
   return `<header class="hero sm"><div class="toprow"><button class="avbtn" data-act="profile" aria-label="เปลี่ยนรูปโปรไฟล์">${av(userOf(me.uid)||me)}<i>${ic('img')}</i></button><div class="who"><b>${esc(me.name)}</b><small>${esc(me.email||'')} ${proBadge()}</small></div></div></header>
-  ${demoBanner()}<section class="card">${items.map(([a,v,i,l])=>`<button class="row" data-act="${a}" data-v="${v}"><span class="bub">${ic(i)}</span><span class="t"><b>${l}</b></span>${ic('r')}</button>`).join('')}</section>
+  ${demoBanner()}<section class="card">${items.map(([a,v,i,l])=>`<button class="row" data-act="${a}" data-v="${v}"><span class="bub">${ic(i)}</span><span class="t"><b>${l}</b></span>${a==='theme'?`<span class="sw ${applyTheme()?'on':''}" role="switch" aria-checked="${applyTheme()}"></span>`:ic('r')}</button>`).join('')}</section>
   <section class="card"><button class="row" data-act="logout"><span class="bub out">${ic('out2')}</span><span class="t"><b>${DEMO?'สลับผู้ใช้ (โหมดทดลอง)':'ออกจากระบบ'}</b></span></button>
   <button class="row" data-act="delAcct"><span class="bub out">${ic('trash')}</span><span class="t"><b>${L3('ลบบัญชี','Delete account','删除账户')}</b><small>${L3('ลบบัญชีและข้อมูลการเรียนทั้งหมด','Remove your account and all learning data','删除账户和全部学习数据')}</small></span></button></section>`;
 }

@@ -1,4 +1,4 @@
-const CACHE = 'xl-v3'; // own prefix: the office app (teamhub-*) shares this origin
+const CACHE = 'xl-v4'; // own prefix: the office app (teamhub-*) shares this origin
 const CORE = ['./', './index.html', './install.html', './leisure.js', './exams.js', './riddles.js', './chinese.js', './party.js', './dummy.js', './wordle.js', './hsk.js', './logo-gamer.svg', './config.js', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
