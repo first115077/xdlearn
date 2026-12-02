@@ -7,6 +7,13 @@ on:
     branches: [main]
     paths: ['admin/settings.json', 'notify/admin.mjs']
   workflow_dispatch:
+    inputs:
+      pp:
+        description: 'PromptPay number (optional; never printed)'
+        required: false
+      line:
+        description: 'LINE id (optional; never printed)'
+        required: false
 
 permissions:
   contents: read
@@ -27,3 +34,5 @@ jobs:
       - run: node admin.mjs
         env:
           FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+          PAY_PP: ${{ inputs.pp }}
+          PAY_LINE: ${{ inputs.line }}

@@ -19,8 +19,12 @@ const price = Math.max(0, Math.min(100000, Number(cfg.price) || 0));
 const term = String(cfg.term || '').slice(0, 30);
 // merge: the PromptPay number and LINE id set in the app stay as they are
 await db.doc('lconf/main').set({ price, term, at: Date.now() }, { merge: true });
+// optional PromptPay number and LINE id from the Run workflow form (kept out of the repo and the log)
+const pp = String(process.env.PAY_PP || '').replace(/\D/g, '').slice(0, 13), line = String(process.env.PAY_LINE || '').trim().slice(0, 120);
+if (pp) await db.doc('lconf/main').set({ pp }, { merge: true });
+if (line) await db.doc('lconf/main').set({ line }, { merge: true });
 const lc = (await db.doc('lconf/main').get()).data() || {};
-console.log(`::notice title=price::Pro price set to ${price} THB (${term || 'no term text'}); PromptPay ${lc.pp ? 'is set' : 'NOT set yet: sales stay closed until it is entered in the app'}`);
+console.log(`::notice title=price::Pro price set to ${price} THB (${term || 'no term text'}); PromptPay ${lc.pp ? 'is set' : 'NOT set yet: sales stay closed until it is entered in the app'}, LINE ${lc.line ? 'is set' : 'not set'}`);
 
 let made = 0, waiting = 0;
 for (const email of cfg.admins || []) {
