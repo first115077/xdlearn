@@ -67,6 +67,7 @@ a{color:var(--blue)}
 .row:last-child{border-bottom:0}
 .row .t{flex:1}.row .t b{display:block;font-weight:600;overflow-wrap:anywhere}.row .t small{color:var(--mute);font-size:13px;display:block}
 .row .amt{font:600 16px Prompt;white-space:nowrap}
+.slipban{display:flex;gap:12px;align-items:center;width:calc(100% - 32px);text-align:left;color:inherit}.slipban span{display:grid;flex:1}.slipban small{color:var(--mute)}.slipban.no b{color:var(--red)}
 .slipup.busy{opacity:.6;pointer-events:none}.slipst{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:12px;margin:10px 0;background:color-mix(in srgb,currentColor 6%,transparent)}
 .slipst span{display:grid}.slipst small{color:var(--mute)}.slipst.no b{color:var(--red)}.slipc .sliphd{display:grid;margin-bottom:8px}.slipc .sliphd small{color:var(--mute)}
 .slipimg{display:block;width:100%;padding:0;border:0;background:none}.slipimg img{width:100%;max-height:420px;object-fit:contain;border-radius:12px;background:#fff}.row .bdg{background:var(--red);color:#fff;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700}
@@ -2152,7 +2153,7 @@ function onMe(me){
 function startSubs(){
   subs.forEach(u=>u()); subs=[]; seenTasks=null; SEEN={}; RG.wk=null; PL.uid=''; if(MN.un){ MN.un(); MN.un=null; } MN.mid=null; T.loaded={}; Object.values(SH.subs).forEach(u=>u()); SH.subs={}; SH.docs={}; G.wk=null;
   const me=T.me,adm=isAdmin(),lead=me.role==='lead';
-  if(LEARN){ subs.push(api.watchDoc('pro',me.uid,d=>{ const was=isPro(); T.pro=d; if(!was&&isPro()&&T.slip) toast(L3('สลิปผ่านแล้ว ปลดล็อก Pro เรียบร้อย 🎉','Slip approved: Pro unlocked 🎉','付款已确认，Pro 已解锁 🎉'),'ok'); rr(); })); subs.push(api.watchDoc('slips',me.uid,d=>{ T.slip=d; rr(); })); if(adm) subs.push(api.watch('slips',[['status','==','wait']],r=>{ T.slips=r; rr(); })); subs.push(api.watchDoc('lconf','main',d=>{ T.lconf=d||{}; rr(); })); if(adm) subs.push(api.watch('codes',[],r=>{ T.codes=r; rr(); })); }
+  if(LEARN){ subs.push(api.watchDoc('pro',me.uid,d=>{ const was=isPro(); T.pro=d; if(!was&&isPro()&&T.slip) toast(L3('สลิปผ่านแล้ว ปลดล็อก Pro เรียบร้อย 🎉','Slip approved: Pro unlocked 🎉','付款已确认，Pro 已解锁 🎉'),'ok'); rr(); })); subs.push(api.watchDoc('slips',me.uid,d=>{ const was=T.slip&&T.slip.status; T.slip=d; if(was==='wait'&&d&&d.status==='no') toast(L3('สลิปไม่ผ่าน: ','Slip not approved: ','付款截图未通过：')+(whyTxt(d.why)||L3('ดูรายละเอียดในหน้าปลดล็อก Pro','see Unlock Pro','请查看解锁 Pro')),'err'); rr(); })); if(adm) subs.push(api.watch('slips',[['status','==','wait']],r=>{ T.slips=r; rr(); })); subs.push(api.watchDoc('lconf','main',d=>{ T.lconf=d||{}; rr(); })); if(adm) subs.push(api.watch('codes',[],r=>{ T.codes=r; rr(); })); }
   if(me.role==='pending'||LEARN){ T.users=[]; T.tasks=[]; T.leaves=[]; T.ots=[]; T.away=[]; T.swaps=[]; T.posts={}; T.chat={}; T.loaded={tasks:1,leaves:1,ots:1,posts:1,chat:1};
     subs.push(api.watch('scores',[['week','==',weekKey()]],r=>{ T.scores=r; rr(); }));
     subs.push(api.watch('rscores',[['week','==',weekKey()]],r=>{ T.rscores=r; rr(); }));
@@ -2683,7 +2684,7 @@ function vLearnHome(){
   const fun=[['go','dummy','ดัมมี่','spark','c-green',0],['go','party','เล่นกับเพื่อน','users','c-violet',0],['go','draw','วาดตามคำบอก','img','c-pink',0],['go','g2048','2048','grid','c-amber',0],['go','riddle','ทายปริศนา','bulb','c-pink',0],['go','planner','แพลนเนอร์','check','c-indigo',plLeft(todayK())]];
   return `<header class="hero"><div class="toprow">${av(userOf(me.uid)||me)}<div class="who"><small>${L3('สวัสดี','Hello','你好')}</small><b>${esc(me.name)}</b><span class="tag"><i></i>XD Learn ${proBadge()}</span></div>
     <button class="ib" data-act="lang" aria-label="ภาษา" style="font:600 14px Prompt">${({th:'TH',en:'EN',zh:'中'})[LANG]}</button></div></header>
-  ${demoBanner()}${pro?'':`<section class="card probuy"><div><b>⭐ ${L3('ปลดล็อก Pro','Unlock Pro','解锁 Pro')}</b><small>${L3('ประโยคคุย 15 สถานการณ์ · HSK 2–6 · แฟลชการ์ดทุกหมวด · TOEIC/IELTS ทุกระดับ · นิทานทั้งหมด · Wordle ไม่จำกัด','15 everyday situations · HSK 2–6 · every flashcard topic · all TOEIC/IELTS levels · all stories · unlimited Wordle','15 个日常场景 · HSK 2–6 · 全部单词卡 · 托业/雅思全部级别 · 全部故事 · 无限 Wordle')}</small></div><button class="btn sm" data-act="payOpen">${PLAY?L3('ใส่รหัส','Enter code','输入兑换码'):L3('ดูราคา','See price','看价格')}</button></section>`}
+  ${demoBanner()}${!pro&&T.slip&&T.slip.status==='no'?`<button class="card slipban no" data-act="payOpen">${ic('x')}<span><b>${L3('สลิปไม่ผ่าน','Slip not approved','付款截图未通过')}</b><small>${esc(whyTxt(T.slip.why)||L3('แตะเพื่อดูรายละเอียดและแนบใหม่','Tap for details and to try again','点按查看并重新上传'))}</small></span>${ic('r')}</button>`:!pro&&T.slip&&T.slip.status==='wait'?`<button class="card slipban" data-act="payOpen">${ic('clock')}<span><b>${L3('ส่งสลิปแล้ว รอแอดมินตรวจ','Slip sent: waiting for the admin','已提交，等待确认')}</b><small>${L3('Pro จะปลดล็อกให้เองเมื่อผ่าน','Pro unlocks by itself once approved','通过后自动解锁 Pro')}</small></span></button>`:''}${pro?'':`<section class="card probuy"><div><b>⭐ ${L3('ปลดล็อก Pro','Unlock Pro','解锁 Pro')}</b><small>${L3('ประโยคคุย 15 สถานการณ์ · HSK 2–6 · แฟลชการ์ดทุกหมวด · TOEIC/IELTS ทุกระดับ · นิทานทั้งหมด · Wordle ไม่จำกัด','15 everyday situations · HSK 2–6 · every flashcard topic · all TOEIC/IELTS levels · all stories · unlimited Wordle','15 个日常场景 · HSK 2–6 · 全部单词卡 · 托业/雅思全部级别 · 全部故事 · 无限 Wordle')}</small></div><button class="btn sm" data-act="payOpen">${PLAY?L3('ใส่รหัส','Enter code','输入兑换码'):L3('ดูราคา','See price','看价格')}</button></section>`}
   ${section('🇬🇧 '+L3('ภาษาอังกฤษ','English','英语'),'pl',en,`<button class="lnk xpmini" data-act="go" data-v="free">Lv.${lvOf(XP.xp)} · 🔥 ${streakNow()}</button>`)}
   ${section('🇨🇳 '+L3('ภาษาจีน','Chinese','中文'),'pp',zh)}
   ${dwCard()}
@@ -2777,10 +2778,12 @@ function paySheet(){
       try{ await api.redeem(code); closeSheet(); toast(L3('ปลดล็อก Pro แล้ว ขอบคุณครับ 🎉','Pro unlocked. Thank you! 🎉','已解锁 Pro，谢谢！🎉'),'ok'); }
       catch(x){ b.disabled=false; toast(x&&x.code==='used'?L3('รหัสนี้ถูกใช้ไปแล้ว','This code has already been used','兑换码已被使用'):x&&x.code==='bad'?L3('ไม่พบรหัสนี้ ตรวจอีกครั้ง','Code not found: check it again','找不到兑换码'):L3('ปลดล็อกไม่สำเร็จ ลองใหม่อีกครั้ง','Could not unlock: try again','解锁失败，请重试'),'err'); } }; });
 }
+const SLIP_WHY={amt:['ยอดเงินไม่ตรงกับราคา','The amount does not match the price','金额与价格不符'],none:['ยังไม่พบเงินเข้าบัญชี','The payment has not arrived','未收到款项'],blur:['รูปสลิปไม่ชัด หรือไม่ใช่สลิป','The image is unclear or not a slip','图片不清楚或不是付款截图'],dup:['สลิปนี้เคยใช้แล้ว','This slip was already used','该付款截图已被使用']};
+const whyTxt=k=>{ const w=SLIP_WHY[k]; return w?L3(w[0],w[1],w[2]):''; };
 // Slip upload: the learner attaches a transfer slip, the admin approves it and Pro unlocks (no code to send)
 function slipBox(){ const x=T.slip;
   if(x&&x.status==='wait') return `<div class="slipst wait">${ic('clock')}<span><b>${L3('ส่งสลิปแล้ว รอแอดมินตรวจ','Slip sent: waiting for the admin','已提交，等待确认')}</b><small>${L3('ปกติไม่เกินไม่กี่ชั่วโมง Pro จะปลดล็อกให้เองเมื่อผ่าน','Usually within a few hours. Pro unlocks by itself once approved','通常几小时内，通过后自动解锁')}</small></span></div>`;
-  const no=x&&x.status==='no'?`<div class="slipst no">${ic('x')}<span><b>${L3('สลิปที่ส่งมาไม่ผ่าน','Your slip was not approved','付款截图未通过')}</b><small>${L3('ตรวจยอดเงินแล้วแนบใหม่ หรือทักแอดมินทาง LINE','Check the amount and attach it again, or message the admin','请核对金额后重新上传，或联系管理员')}</small></span></div>`:'';
+  const no=x&&x.status==='no'?`<div class="slipst no">${ic('x')}<span><b>${L3('สลิปที่ส่งมาไม่ผ่าน','Your slip was not approved','付款截图未通过')}</b>${x.why?`<small><b>${L3('เหตุผล: ','Reason: ','原因：')}</b>${esc(whyTxt(x.why))}</small>`:''}<small>${L3('ตรวจแล้วแนบสลิปใหม่ หรือทักแอดมินทาง LINE','Fix it and attach a new slip, or message the admin','请修正后重新上传，或联系管理员')}</small></span></div>`:'';
   return no+`<label class="btn full slipup">${ic('img')} ${L3('แนบสลิปการโอน','Attach the transfer slip','上传转账截图')}<input id="proSlipIn" type="file" accept="image/*" hidden></label>`; }
 const SL={};
 function vSlips(){
@@ -5072,7 +5075,8 @@ const ACT={
   slipZoom:d=>{ const x=(T.slips||[]).find(s=>s.id===d.id); if(x&&x.img) sheet(L3('สลิป','Slip','付款截图'),`<img src="${escR(x.img)}" alt="" style="width:100%;border-radius:12px">`); },
   slipOk:async d=>{ if(SL[d.id]) return; SL[d.id]=1; try{ await api.set('pro',d.id,{code:'SLIP',at:Date.now(),until:0}); await api.upd('slips',d.id,{status:'ok',img:''}); toast(L3('อนุมัติแล้ว ลูกค้าได้ Pro ทันที','Approved: the customer has Pro now','已批准，客户已获得 Pro'),'ok'); }
     catch(e){ toast(L3('อนุมัติไม่สำเร็จ','Could not approve','批准失败'),'err'); } finally{ delete SL[d.id]; } },
-  slipNo:async d=>{ try{ await api.upd('slips',d.id,{status:'no',img:''}); toast(L3('แจ้งลูกค้าว่าไม่ผ่านแล้ว','Marked as not approved','已标记为未通过')); }catch(e){ toast(L3('บันทึกไม่สำเร็จ','Could not save','保存失败'),'err'); } },
+  slipNo:d=>{ sheet(L3('เหตุผลที่ไม่ผ่าน','Why it is not approved','未通过原因'),`<p class="note">${L3('ลูกค้าจะเห็นเหตุผลนี้ในแอปทันที','The customer sees this in the app right away','客户会立即在 App 中看到')}</p>${Object.keys(SLIP_WHY).map(k=>`<button class="row" data-act="slipNoWhy" data-id="${d.id}" data-w="${k}"><span class="t"><b>${esc(whyTxt(k))}</b></span>${ic('r')}</button>`).join('')}`); },
+  slipNoWhy:async d=>{ try{ await api.upd('slips',d.id,{status:'no',img:'',why:d.w}); closeSheet(); toast(L3('แจ้งลูกค้าแล้ว','The customer has been told','已通知客户')); }catch(e){ toast(L3('บันทึกไม่สำเร็จ','Could not save','保存失败'),'err'); } },
   phOpen:d=>{ PH.id=d.id; ACT.go({v:'phrasel'}); },
   prefAuto:()=>{ PREF.set('autosay',!autoSay()); render(); },
   prefSpeed:()=>{ PREF.set('speed',slowVoice()?'normal':'slow'); render(); say('Hello'); },

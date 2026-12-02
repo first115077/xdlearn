@@ -126,8 +126,9 @@ service cloud.firestore {
                     && d().status == 'wait' && isImg(d().img, 160000)
                     && d().amt is number && d().at is int && str(d().name, 40)
                     && (resource == null || resource.data.status != 'ok');
-      allow update: if isAdmin() && onlyChanges(['status', 'img'])
-                    && d().status in ['ok', 'no'] && d().img == '';
+      allow update: if isAdmin() && onlyChanges(['status', 'img', 'why'])
+                    && d().status in ['ok', 'no'] && d().img == ''
+                    && (!('why' in d()) || d().why in ['amt', 'none', 'blur', 'dup']);
       allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
     }
   }

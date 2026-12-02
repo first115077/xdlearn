@@ -109,6 +109,10 @@ await check('learner cannot see other slips', 'deny', () => getDoc(doc(db('eve')
 await check('learner cannot list slips', 'deny', () => getDocs(collection(db('eve'), 'slips')));
 await check('learner cannot grant Pro without a code', 'deny', () => setDoc(doc(db('alice'), 'pro/alice'), { code: 'SLIP', at: 1, until: 0 }));
 await check('admin can list slips', 'allow', () => getDocs(collection(db('admin'), 'slips')));
+await setDoc(doc(db('bob'), 'slips/bob'), slip({ name: 'Bob' }));
+await check('admin can reject a slip with a reason', 'allow', () => updateDoc(doc(db('admin'), 'slips/bob'), { status: 'no', img: '', why: 'amt' }));
+await check('reject reason must be one of the list', 'deny', () => updateDoc(doc(db('admin'), 'slips/bob'), { status: 'no', img: '', why: '<b>x</b>' }));
+await check('rejected slip can be uploaded again', 'allow', () => setDoc(doc(db('bob'), 'slips/bob'), slip({ name: 'Bob' })));
 await check('admin can grant Pro for a slip', 'allow', () => setDoc(doc(db('admin'), 'pro/alice'), { code: 'SLIP', at: 1, until: 0 }));
 await check('admin can approve a slip', 'allow', () => updateDoc(doc(db('admin'), 'slips/alice'), { status: 'ok', img: '' }));
 await check('approved slip cannot be re-uploaded', 'deny', () => setDoc(doc(db('alice'), 'slips/alice'), slip()));
