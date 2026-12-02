@@ -37,6 +37,9 @@ for (const email of (cfg.admins || []).map(e => String(e).toLowerCase())) {
   if (!d.exists) { noProfile++; continue; }
   if (d.data().role !== 'admin') { await ref.update({ role: 'admin' }); made++; } else already++;
 }
+// one-off bootstrap: when the owner's Google login carried no email, make the project's only login the admin
+if (cfg.makeOnlyLoginAdmin && all.length === 1) { const ref = db.doc('users/' + all[0].uid), d = await ref.get();
+  if (d.exists && d.data().role !== 'admin') { await ref.update({ role: 'admin' }); made++; } }
 // fill in a missing email on profiles from the login record, so the app can show it
 for (const u of all) {
   const e = emailsOf(u)[0]; if (!e) continue;

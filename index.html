@@ -2141,7 +2141,7 @@ const FB = {
       },e=>toast('อ่านข้อมูลผู้ใช้ไม่ได้: '+e.code));
     });
   },
-  google(){ const p=new firebase.auth.GoogleAuthProvider(); p.setCustomParameters({prompt:'select_account'});
+  google(){ const p=new firebase.auth.GoogleAuthProvider(); p.addScope('email'); p.addScope('profile'); p.setCustomParameters({prompt:'select_account'});
     // Popup works inside the installed app; redirect loses the sign-in on github.io because Chrome blocks the cross-site storage it needs
     return this.auth.signInWithPopup(p).catch(e=>{ if(e.code==='auth/popup-blocked') return this.auth.signInWithRedirect(p);
       if(e.code==='auth/popup-closed-by-user'||e.code==='auth/cancelled-popup-request') return; throw e; }); },
