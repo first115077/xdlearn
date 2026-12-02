@@ -708,7 +708,7 @@ details.mg2[open]{border-color:color-mix(in srgb,var(--n2) 45%,transparent)}deta
 .wt.flip{animation:wflip .5s ease both}@keyframes wflip{0%{transform:rotateX(0);background:transparent;border-color:color-mix(in srgb,var(--mute) 45%,transparent);color:var(--ink)}49%{transform:rotateX(90deg);background:transparent;color:var(--ink)}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
 .wr.shake{animation:wshake .4s}@keyframes wshake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
 .wkb{margin:14px auto 0;max-width:500px;display:grid;gap:7px}.wkb.off{opacity:.45;pointer-events:none}
-.wkr{display:flex;gap:5px;justify-content:center}.wk{flex:1;max-width:44px;height:54px;border-radius:7px;background:color-mix(in srgb,var(--mute) 32%,transparent);color:var(--ink);font:700 16px "Chakra Petch",Prompt,sans-serif;display:grid;place-items:center;padding:0}
+.wkr{display:flex;gap:5px;justify-content:center}.wkr:nth-child(2){padding:0 4.5%}.wkr:nth-child(4){justify-content:flex-end}.wkr:nth-child(4) .wk.wide{flex:none;width:34%;max-width:170px;background:var(--acc,#7c3aed);color:#fff;font-size:14px}.wk{flex:1;max-width:44px;height:54px;border-radius:7px;background:color-mix(in srgb,var(--mute) 32%,transparent);color:var(--ink);font:700 16px "Chakra Petch",Prompt,sans-serif;display:grid;place-items:center;padding:0}
 .wk.wide{flex:1.6;max-width:68px;font-size:12px}.wk.sg{background:#16a34a;color:#fff}.wk.sy{background:#ca8a04;color:#fff}.wk.sb{background:#2a2a33;color:#9ca3af}
 .wk:active{transform:scale(.94)}
 .wsc{text-align:center;color:var(--mute);font-size:12px;margin:12px 0 0}
@@ -884,7 +884,12 @@ const LTYPE = ['ลาป่วย','ลากิจ','ลาพักร้อ�
 const OTR = {wd:'OT วันปกติ ×1.5',hol:'ทำงานวันหยุด',holot:'OT วันหยุด ×3'};
 const CAT_IN = ['เงินเดือนจริง','โบนัส','งานเสริม','ขายของ','ได้รับโอน','อื่นๆ'];
 const CAT_OUT = ['อาหาร','เครื่องดื่ม','เดินทาง','ที่พัก/ค่าเช่า','บิล/ค่าน้ำไฟ','ผ่อน/หนี้','ช้อปปิ้ง','ครอบครัว','อื่นๆ'];
-const ls = { get(k){ try{ return localStorage.getItem('xl:'+k); }catch(e){ return null; } }, set(k,v){ try{ localStorage.setItem('xl:'+k,v); }catch(e){} } }; // own namespace: the office app shares this origin
+// Device storage: 'xl:' keeps it apart from the office app (same origin), and each account gets its own space
+// ('xl:<uid>:…') so a second account's games and progress never show up in another account.
+const LSG=['teamhub-demo','lang','theme','pref-autosay','pref-speed','wd-pfree','last-uid'];
+let LSU=(()=>{ try{ return localStorage.getItem('xl:last-uid')||''; }catch(e){ return ''; } })();
+const lsKey=k=>'xl:'+(LSU&&!LSG.includes(k)?LSU+':':'')+k;
+const ls = { get(k){ try{ return localStorage.getItem(lsKey(k)); }catch(e){ return null; } }, set(k,v){ try{ localStorage.setItem(lsKey(k),v); }catch(e){} } };
 function toast(m,kind){
   const t=$('#toast'); m=String(m);
   if(!kind) kind=/^(ไม่สำเร็จ|โหลดข้อมูล|ล็อกอินไม่สำเร็จ|อ่าน|สร้างบัญชีไม่ได้)|ไม่ได้|ไม่ถูกต้อง|ก่อน$|กรุณา/.test(m)?'err':/แล้ว|^(ถูกต้อง|อนุมัติแล้ว|เสร็จแล้ว|กำลังทำ|ไม่อนุมัติ)$/.test(m)?'ok':'info';
@@ -2151,6 +2156,8 @@ function onMe(me){
   rr();
 }
 function startSubs(){
+  // another account than the one this page loaded for: reload so every saved game and setting comes from that account's own space
+  if(T.me&&T.me.uid&&T.me.uid!==LSU){ try{ localStorage.setItem('xl:last-uid',T.me.uid); }catch(e){} location.reload(); return; }
   subs.forEach(u=>u()); subs=[]; seenTasks=null; SEEN={}; RG.wk=null; PL.uid=''; if(MN.un){ MN.un(); MN.un=null; } MN.mid=null; T.loaded={}; Object.values(SH.subs).forEach(u=>u()); SH.subs={}; SH.docs={}; G.wk=null;
   const me=T.me,adm=isAdmin(),lead=me.role==='lead';
   if(LEARN){ subs.push(api.watchDoc('pro',me.uid,d=>{ const was=isPro(); T.pro=d; if(!was&&isPro()&&T.slip) toast(L3('สลิปผ่านแล้ว ปลดล็อก Pro เรียบร้อย 🎉','Slip approved: Pro unlocked 🎉','付款已确认，Pro 已解锁 🎉'),'ok'); rr(); })); subs.push(api.watchDoc('slips',me.uid,d=>{ const was=T.slip&&T.slip.status; T.slip=d; if(was==='wait'&&d&&d.status==='no') toast(L3('สลิปไม่ผ่าน: ','Slip not approved: ','付款截图未通过：')+(whyTxt(d.why)||L3('ดูรายละเอียดในหน้าปลดล็อก Pro','see Unlock Pro','请查看解锁 Pro')),'err'); rr(); })); if(adm) subs.push(api.watch('slips',[['status','==','wait']],r=>{ T.slips=r; rr(); })); subs.push(api.watchDoc('lconf','main',d=>{ T.lconf=d||{}; rr(); })); if(adm) subs.push(api.watch('codes',[],r=>{ T.codes=r; rr(); })); }
@@ -2684,12 +2691,11 @@ function vLearnHome(){
   const fun=[['go','dummy','ดัมมี่','spark','c-green',0],['go','party','เล่นกับเพื่อน','users','c-violet',0],['go','draw','วาดตามคำบอก','img','c-pink',0],['go','g2048','2048','grid','c-amber',0],['go','riddle','ทายปริศนา','bulb','c-pink',0],['go','planner','แพลนเนอร์','check','c-indigo',plLeft(todayK())]];
   return `<header class="hero"><div class="toprow">${av(userOf(me.uid)||me)}<div class="who"><small>${L3('สวัสดี','Hello','你好')}</small><b>${esc(me.name)}</b><span class="tag"><i></i>XD Learn ${proBadge()}</span></div>
     <button class="ib" data-act="lang" aria-label="ภาษา" style="font:600 14px Prompt">${({th:'TH',en:'EN',zh:'中'})[LANG]}</button></div></header>
-  ${demoBanner()}${!pro&&T.slip&&T.slip.status==='no'?`<button class="card slipban no" data-act="payOpen">${ic('x')}<span><b>${L3('สลิปไม่ผ่าน','Slip not approved','付款截图未通过')}</b><small>${esc(whyTxt(T.slip.why)||L3('แตะเพื่อดูรายละเอียดและแนบใหม่','Tap for details and to try again','点按查看并重新上传'))}</small></span>${ic('r')}</button>`:!pro&&T.slip&&T.slip.status==='wait'?`<button class="card slipban" data-act="payOpen">${ic('clock')}<span><b>${L3('ส่งสลิปแล้ว รอแอดมินตรวจ','Slip sent: waiting for the admin','已提交，等待确认')}</b><small>${L3('Pro จะปลดล็อกให้เองเมื่อผ่าน','Pro unlocks by itself once approved','通过后自动解锁 Pro')}</small></span></button>`:''}${pro?'':`<section class="card probuy"><div><b>⭐ ${L3('ปลดล็อก Pro','Unlock Pro','解锁 Pro')}</b><small>${L3('ประโยคคุย 15 สถานการณ์ · HSK 2–6 · แฟลชการ์ดทุกหมวด · TOEIC/IELTS ทุกระดับ · นิทานทั้งหมด · Wordle ไม่จำกัด','15 everyday situations · HSK 2–6 · every flashcard topic · all TOEIC/IELTS levels · all stories · unlimited Wordle','15 个日常场景 · HSK 2–6 · 全部单词卡 · 托业/雅思全部级别 · 全部故事 · 无限 Wordle')}</small></div><button class="btn sm" data-act="payOpen">${PLAY?L3('ใส่รหัส','Enter code','输入兑换码'):L3('ดูราคา','See price','看价格')}</button></section>`}
-  ${section('🇬🇧 '+L3('ภาษาอังกฤษ','English','英语'),'pl',en,`<button class="lnk xpmini" data-act="go" data-v="free">Lv.${lvOf(XP.xp)} · 🔥 ${streakNow()}</button>`)}
+  ${demoBanner()}${xpCard(true)}${!pro&&T.slip&&T.slip.status==='no'?`<button class="card slipban no" data-act="payOpen">${ic('x')}<span><b>${L3('สลิปไม่ผ่าน','Slip not approved','付款截图未通过')}</b><small>${esc(whyTxt(T.slip.why)||L3('แตะเพื่อดูรายละเอียดและแนบใหม่','Tap for details and to try again','点按查看并重新上传'))}</small></span>${ic('r')}</button>`:!pro&&T.slip&&T.slip.status==='wait'?`<button class="card slipban" data-act="payOpen">${ic('clock')}<span><b>${L3('ส่งสลิปแล้ว รอแอดมินตรวจ','Slip sent: waiting for the admin','已提交，等待确认')}</b><small>${L3('Pro จะปลดล็อกให้เองเมื่อผ่าน','Pro unlocks by itself once approved','通过后自动解锁 Pro')}</small></span></button>`:''}${pro?'':`<section class="card probuy"><div><b>⭐ ${L3('ปลดล็อก Pro','Unlock Pro','解锁 Pro')}</b><small>${L3('ประโยคคุย 15 สถานการณ์ · HSK 2–6 · แฟลชการ์ดทุกหมวด · TOEIC/IELTS ทุกระดับ · นิทานทั้งหมด · Wordle ไม่จำกัด','15 everyday situations · HSK 2–6 · every flashcard topic · all TOEIC/IELTS levels · all stories · unlimited Wordle','15 个日常场景 · HSK 2–6 · 全部单词卡 · 托业/雅思全部级别 · 全部故事 · 无限 Wordle')}</small></div><button class="btn sm" data-act="payOpen">${PLAY?L3('ใส่รหัส','Enter code','输入兑换码'):L3('ดูราคา','See price','看价格')}</button></section>`}
+  ${section('🇬🇧 '+L3('ภาษาอังกฤษ','English','英语'),'pl',en)}
   ${section('🇨🇳 '+L3('ภาษาจีน','Chinese','中文'),'pp',zh)}
   ${dwCard()}
-  ${section(L3('เกม & อื่นๆ','Games & more','游戏和其他'),'pt',fun)}
-  ${xpCard(true)}`;
+  ${section(L3('เกม & อื่นๆ','Games & more','游戏和其他'),'pt',fun)}`;
 }
 // Phrase book: everyday English by situation (phrases.js, loaded on demand)
 const PH={id:''};
@@ -2924,7 +2930,7 @@ function vWordle(){
     if(r<G.g.length){ const sc=wdScore(G.g[r],G.w); grid+=`<div class="wr">${[...G.g[r]].map((ch,i)=>tile(ch,'s'+sc[i]+(r===WD.anim?' flip':''),i,r===WD.anim)).join('')}</div>`; }
     else if(r===G.g.length&&!G.done){ grid+=`<div class="wr ${WD.shake?'shake':''}">${[0,1,2,3,4].map(i=>tile(WD.cur[i],WD.cur[i]?'tp':'',i)).join('')}</div>`; }
     else grid+=`<div class="wr">${[0,1,2,3,4].map(i=>tile('','',i)).join('')}</div>`; }
-  const kb=['qwertyuiop','asdfghjkl','>zxcvbnm<'].map(row=>`<div class="wkr">${[...row].map(k=>k==='>'?`<button class="wk wide" data-act="wk" data-k="enter">ENTER</button>`:k==='<'?`<button class="wk wide" data-act="wk" data-k="back" aria-label="${L3('ลบ','Delete','删除')}">⌫</button>`:`<button class="wk ${K[k]?'s'+K[k]:''}" data-act="wk" data-k="${k}">${k.toUpperCase()}</button>`).join('')}</div>`).join('');
+  const kb=['qwertyuiop','asdfghjkl','zxcvbnm<','>'].map(row=>`<div class="wkr">${[...row].map(k=>k==='>'?`<button class="wk wide" data-act="wk" data-k="enter">ENTER</button>`:k==='<'?`<button class="wk wide" data-act="wk" data-k="back" aria-label="${L3('ลบ','Delete','删除')}">⌫</button>`:`<button class="wk ${K[k]?'s'+K[k]:''}" data-act="wk" data-k="${k}">${k.toUpperCase()}</button>`).join('')}</div>`).join('');
   let res='';
   if(G.done){ const [ww,th,rd]=wdInfo(G.w);
     const nx=new Date(); nx.setHours(24,0,0,0); const mins=Math.max(0,Math.round((nx-new Date())/6e4));
