@@ -2296,10 +2296,10 @@ function render(){
   if(!isTeam()&&!PERSONAL_VIEWS.includes(view)) view='home';
   if(LEARN?!LEARN_VIEWS.includes(view):LANG_VIEWS.includes(view)) view='home';
   const qv=$('#qIn')?$('#qIn').value:'',qf=document.activeElement&&document.activeElement.id==='qIn';
-  const V={codes:vCodes,slips:vSlips,phrase:vPhrase,phrasel:vPhraseL,account:vAccount,hskx:vHskX,flash:vFlash,wordle:vWordle,dummy:vDummy,otdash:vOtDash,exam:vExam,quiz:vQuiz,team:vTeam,game:vGame,stories:vStories,story:vStory,free:vFree,home:vHome,tasks:vTasks,chat:vChat,money:vMoney,more:vMore,leave:vLeave,leavetab:vLeaveTab,party:vParty,room:vRoom,c4local:vC4Local,draw:vDraw,quotes:vQuotes,quote:vQuote,g2048:v2048,planner:vPlanner,repair:vRepair,machine:vMachine,speed:vSpeed,riddle:vRiddle,match:vMatch,dash:vDash,zh:vZh,zhgame:vZhGame,zhlesson:vZhLesson,zhstory:vZhStory,ot:vOt,posts:vPosts,approve:vApprove,members:vMembers};
+  const V={codes:vCodes,slips:vSlips,phrase:vPhrase,phrasel:vPhraseL,account:vAccount,hskx:vHskX,flash:vFlash,wordle:vWordle,otdash:vOtDash,exam:vExam,quiz:vQuiz,team:vTeam,game:vGame,stories:vStories,story:vStory,free:vFree,home:vHome,tasks:vTasks,chat:vChat,money:vMoney,more:vMore,leave:vLeave,leavetab:vLeaveTab,party:vParty,room:vRoom,c4local:vC4Local,draw:vDraw,quotes:vQuotes,quote:vQuote,g2048:v2048,planner:vPlanner,repair:vRepair,machine:vMachine,speed:vSpeed,riddle:vRiddle,match:vMatch,dash:vDash,zh:vZh,zhgame:vZhGame,zhlesson:vZhLesson,zhstory:vZhStory,ot:vOt,posts:vPosts,approve:vApprove,members:vMembers};
   const keepBottom = view==='chat' && (innerHeight+scrollY >= document.body.scrollHeight-120 || render.lastView!=='chat');
   if(view==='chat'&&room) ls.set('seen-'+room,String(Date.now()));
-  const html=(V[view]||vHome)(); if(render.lastView===view&&main.firstChild&&!render.full) morph(main,html); else main.innerHTML=html; render.full=false; main.classList.toggle('anim',render.lastView!==view); try{ if(view==='draw'||view==='room') drawAfter(); if(view==='otdash') odFilter(OD.q); if(view==='codes') codesAfter(); if(LEARN&&!isPro()) main.querySelectorAll('[data-act]').forEach(el=>{ if(locked(el.dataset.act,el.dataset)) el.classList.add('lk'); }); if(view==='dummy'&&window.DMY) DMY.after(); }catch(e){}
+  const html=(V[view]||vHome)(); if(render.lastView===view&&main.firstChild&&!render.full) morph(main,html); else main.innerHTML=html; render.full=false; main.classList.toggle('anim',render.lastView!==view); try{ if(view==='draw'||view==='room') drawAfter(); if(view==='otdash') odFilter(OD.q); if(view==='codes') codesAfter(); if(LEARN&&!isPro()) main.querySelectorAll('[data-act]').forEach(el=>{ if(locked(el.dataset.act,el.dataset)) el.classList.add('lk'); }); }catch(e){}
   if(render.lastView!==view){ main.classList.remove('enter'); void main.offsetWidth; main.classList.add('enter'); }
   const qi=$('#qIn'); if(qi&&qv){ qi.value=qv; } if(qi&&qf) qi.focus();
   nav.hidden=false;
@@ -2366,7 +2366,7 @@ function vHome(){
   const teamApps=[['go','repair','แจ้งซ่อม','wrench','c-red',T.repairs.filter(r=>r.status==='open').length],['go','tasks','ส่งงาน/มอบหมาย','clip','c-indigo',myOpen()],['go','ot','ขอ OT','clock','c-amber',0],['go','leave','ยื่นลา','plane','c-violet',0],['go','chat','แชท','chat','c-blue',unread()],['go','team','ตารางกะ','cal','c-teal',swW],['go','posts','ประกาศ','mega','c-red',0]];
   if(isLead()) teamApps.push(['go','approve','อนุมัติ','check','c-green',pa],['go','otdash','สรุป OT ทีม','clock','c-amber',0],['go','dash','แดชบอร์ด','chart','c-indigo',0]);
   if(isAdmin()) teamApps.push(['go','members','สมาชิก','users','c-slate',pendU]);
-  const learn=[['openLearn','','เรียนอังกฤษ-จีน','book','c-blue',0],['go','dummy','ดัมมี่','spark','c-green',0],['go','party','เล่นกับเพื่อน','users','c-violet',0],['go','draw','วาดตามคำบอก','img','c-pink',0],['go','g2048','2048','grid','c-amber',0],['go','riddle','ทายปริศนา','bulb','c-pink',0],['go','quotes','คำคม','spark','c-pink',0],['go','speed','เทสเน็ต','gauge','c-teal',0]];
+  const learn=[['openLearn','','เรียนอังกฤษ-จีน','book','c-blue',0],['go','party','เล่นกับเพื่อน','users','c-violet',0],['go','draw','วาดตามคำบอก','img','c-pink',0],['go','g2048','2048','grid','c-amber',0],['go','riddle','ทายปริศนา','bulb','c-pink',0],['go','quotes','คำคม','spark','c-pink',0],['go','speed','เทสเน็ต','gauge','c-teal',0]];
   const p=team?posts()[0]:null, mine=T.tasks.filter(t=>t.assignee===me.uid&&t.status!=='done').sort((a,b)=>String(a.due).localeCompare(String(b.due)));
   return `<header class="hero"><div class="toprow">${av(userOf(me.uid)||me)}<div class="who"><small>สวัสดีครับ</small><b>${esc(me.name)}</b><span class="tag"><i></i>${team?ROLE[me.role]:'ใช้ส่วนตัว'}${me.team?' · '+esc(me.team):''}</span></div>
   <button class="ib" data-act="lang" aria-label="ภาษา" style="font:600 14px Prompt">${({th:'TH',en:'EN',zh:'中'})[LANG]}</button>${team?`<button class="ib" data-act="go" data-v="${isLead()?'approve':'tasks'}" aria-label="การแจ้งเตือน">${ic('bell')}${(isLead()?pa:myOpen())?`<span class="dot">${isLead()?pa:myOpen()}</span>`:''}</button>`:''}</div></header>
@@ -2689,7 +2689,7 @@ function vLearnHome(){
   const me=T.me,pro=isPro();
   const en=[['phGo','en','คุยในชีวิตประจำวัน','chat','c-green',0],['go','flash','แฟลชการ์ด','book','c-blue',0],['go','wordle','Wordle','grid','c-amber',0],['go','game','เกมทายคำ','spark','c-indigo',0],['go','match','จับคู่คำ','swap','c-violet',0],['go','stories','นิทานอังกฤษ','clip','c-green',0],['go','exam','TOEIC / IELTS','check','c-amber',0],['go','quotes','คำคมอังกฤษ','spark','c-pink',0]];
   const zh=[['phGo','zh','คุยในชีวิตประจำวัน','chat','c-red',0],['hsOpen','','HSK 1–6','book','c-red',0],['zhGo','talk','ฝึกพูดจีน','mic','c-red',0],['zhGo','story','นิทานจีน','clip','c-red',0],['zhGo','game','เกมคำจีน','spark','c-red',0]];
-  const fun=[['go','dummy','ดัมมี่','spark','c-green',0],['go','party','เล่นกับเพื่อน','users','c-violet',0],['go','draw','วาดตามคำบอก','img','c-pink',0],['go','g2048','2048','grid','c-amber',0],['go','riddle','ทายปริศนา','bulb','c-pink',0],['go','planner','แพลนเนอร์','check','c-indigo',plLeft(todayK())]];
+  const fun=[['go','party','เล่นกับเพื่อน','users','c-violet',0],['go','draw','วาดตามคำบอก','img','c-pink',0],['go','g2048','2048','grid','c-amber',0],['go','riddle','ทายปริศนา','bulb','c-pink',0],['go','planner','แพลนเนอร์','check','c-indigo',plLeft(todayK())]];
   return `<header class="hero"><div class="toprow">${av(userOf(me.uid)||me)}<div class="who"><small>${L3('สวัสดี','Hello','你好')}</small><b>${esc(me.name)}</b><span class="tag"><i></i>XD Learn ${proBadge()}</span></div>
     <button class="ib" data-act="lang" aria-label="ภาษา" style="font:600 14px Prompt">${({th:'TH',en:'EN',zh:'中'})[LANG]}</button></div></header>
   ${demoBanner()}${xpCard(true)}${!pro&&T.slip&&T.slip.status==='no'?`<button class="card slipban no" data-act="payOpen">${ic('x')}<span><b>${L3('สลิปไม่ผ่าน','Slip not approved','付款截图未通过')}</b><small>${esc(whyTxt(T.slip.why)||L3('แตะเพื่อดูรายละเอียดและแนบใหม่','Tap for details and to try again','点按查看并重新上传'))}</small></span>${ic('r')}</button>`:!pro&&T.slip&&T.slip.status==='wait'?`<button class="card slipban" data-act="payOpen">${ic('clock')}<span><b>${L3('ส่งสลิปแล้ว รอแอดมินตรวจ','Slip sent: waiting for the admin','已提交，等待确认')}</b><small>${L3('Pro จะปลดล็อกให้เองเมื่อผ่าน','Pro unlocks by itself once approved','通过后自动解锁 Pro')}</small></span></button>`:''}${pro?'':`<section class="card probuy"><div><b>⭐ ${L3('ปลดล็อก Pro','Unlock Pro','解锁 Pro')}</b><small>${L3('ประโยคคุย 15 สถานการณ์ · HSK 2–6 · แฟลชการ์ดทุกหมวด · TOEIC/IELTS ทุกระดับ · นิทานทั้งหมด · Wordle ไม่จำกัด','15 everyday situations · HSK 2–6 · every flashcard topic · all TOEIC/IELTS levels · all stories · unlimited Wordle','15 个日常场景 · HSK 2–6 · 全部单词卡 · 托业/雅思全部级别 · 全部故事 · 无限 Wordle')}</small></div><button class="btn sm" data-act="payOpen">${PLAY?L3('ใส่รหัส','Enter code','输入兑换码'):L3('ดูราคา','See price','看价格')}</button></section>`}
@@ -3201,7 +3201,6 @@ function vFree(){
   return `<header class="hero sm"><div class="toprow"><h1>${LEARN?L3('เกม & พักผ่อน','Games','游戏'):'ยามว่าง'}</h1></div></header>
   ${xpCard(true)}${quoteDaily()}${LEARN?'':learnPromo()}
   <section class="card">
-  <button class="row" data-act="go" data-v="dummy"><span class="tile" style="min-height:0;padding:0;border:0;box-shadow:none;background:none"><span class="ic c-green">${ic('spark')}</span></span><span class="t"><b>ดัมมี่</b><small>${L3('เกมไพ่ดัมมี่ เล่นกับบอท 1–3 คน มีสเปโต หัว โง่ น็อค','Thai Dummy card game against 1–3 bots','泰式 Dummy 纸牌，和 1–3 个机器人对战')}</small></span>${ic('r')}</button>
   <button class="row" data-act="go" data-v="party"><span class="tile" style="min-height:0;padding:0;border:0;box-shadow:none;background:none"><span class="ic c-violet">${ic('users')}</span></span><span class="t"><b>เล่นกับเพื่อน</b><small>เรียง 4 · แข่งตอบศัพท์ · แข่งวาดรูป สร้างห้องแล้วส่งรหัสให้เพื่อน</small></span>${ic('r')}</button>
   <button class="row" data-act="go" data-v="draw"><span class="tile" style="min-height:0;padding:0;border:0;box-shadow:none;background:none"><span class="ic c-pink">${ic('img')}</span></span><span class="t"><b>วาดตามคำบอก</b><small>จำภาพแล้ววาดให้เหมือน แอปให้คะแนนความเหมือนเต็ม 10</small></span>${ic('r')}</button>
   <button class="row" data-act="go" data-v="quotes"><span class="tile" style="min-height:0;padding:0;border:0;box-shadow:none;background:none"><span class="ic c-pink">${ic('spark')}</span></span><span class="t"><b>คำคมภาษาอังกฤษ</b><small>ฮีลใจ กำลังใจ การทำงาน มีคำอ่านและคำแปลทุกคำ แชร์เป็นรูปได้</small></span>${ic('r')}</button>
@@ -3821,13 +3820,6 @@ const GM={c4:{n:'เรียง 4',e:'🔴',d:'หยอดเหรียญ�
 const ROOM={code:null,un:null,d:null,ok:false,award:''};
 const roomMe=()=>{ const d=ROOM.d; return d&&T.me?(d.host===T.me.uid?1:d.guest===T.me.uid?2:0):0; };
 function needParty(v){ if(window.PARTY) return ''; if(!needParty.l){ needParty.l=1; loadScript('party.js').then(()=>{ needParty.l=0; if(view===v) render(); }).catch(()=>{ needParty.l=0; toast('โหลดเกมไม่ได้ ลองใหม่อีกครั้ง','err'); }); } return `<section class="card">${skel(3)}</section>`; }
-function needDummy(){
-  if(window.DMY&&!needDummy.b){ needDummy.b=1; Object.assign(ACT,DMY.init({get view(){ return view; },ls,L3,esc,ic,toast,rr,render,sheet,addXP})); }
-  if(window.DMY) return '';
-  if(needDummy.f) return `<section class="card"><p>${L3('โหลดเกมไม่ได้','Could not load the game','游戏加载失败')}</p><div class="acts"><button class="btn" data-act="dmRetry">${L3('ลองใหม่','Try again','重试')}</button></div></section>`;
-  if(!needDummy.l){ needDummy.l=1; loadScript('dummy.js').then(()=>{ needDummy.l=0; if(!window.DMY) needDummy.f=1; if(view==='dummy') render(); }).catch(()=>{ needDummy.l=0; needDummy.f=1; if(view==='dummy') render(); }); }
-  return `<section class="card">${skel(3)}</section>`; }
-function vDummy(){ const w=needDummy(); if(w) return head('🃏 '+L3('ดัมมี่','Dummy','Dummy 拉米'))+w; return DMY.view(); }
 function gInit(game,start){
   if(game==='c4') return {b:'0'.repeat(42),turn:start||1,start:start||1,win:0,line:'',last:-1};
   if(game==='quiz') return {q1:0,q2:0,s1:0,s2:0,ok1:0,ok2:0};
@@ -3860,7 +3852,6 @@ function vParty(){
   <section class="card"><h2>มีรหัสห้องจากเพื่อน?</h2><form class="joinf" id="joinF"><input id="joinIn" maxlength="5" placeholder="รหัส 5 ตัว" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase"><button class="btn" type="submit">เข้าห้อง</button></form></section>
   ${Object.entries(GM).map(([k,g])=>`<section class="card pgame pg-${k}"><div class="pgh"><span class="pge">${g.e}</span><div><h2 style="margin:0">${g.n}</h2><small>${g.d}</small></div></div>
   <div class="acts"><button class="btn" data-act="roomNew" data-g="${k}">${ic('users')} สร้างห้องออนไลน์</button>${k==='c4'?`<button class="btn ghost" data-act="go" data-v="c4local">เล่น 2 คนเครื่องเดียว</button>`:''}</div></section>`).join('')}
-  <section class="card pgame pg-dm"><div class="pgh"><span class="pge">🃏</span><div><h2 style="margin:0">ดัมมี่</h2><small>${L3('เล่นกับบอท 1–3 คน · เก็บ เกิด ฝาก ทิ้ง น็อค · สเปโต 50','Play against 1–3 bots · pick up, meld, lay off, knock · speto 50','和 1–3 个机器人对战 · 捡牌 组牌 挂牌 敲牌')}</small></div></div><div class="acts"><button class="btn" data-act="go" data-v="dummy">${L3('เล่นดัมมี่','Play Dummy','开始玩')}</button></div></section>
   <section class="card pgame pg-solo"><div class="pgh"><span class="pge">✏️</span><div><h2 style="margin:0">วาดตามคำบอก (เล่นคนเดียว)</h2><small>5 รูป จำภาพแล้ววาด ให้คะแนนความเหมือนเต็ม 10</small></div></div><div class="acts"><button class="btn" data-act="go" data-v="draw">เริ่มวาด</button></div></section>
   <p class="note" style="margin:0 18px">สร้างห้องแล้วส่งรหัสหรือลิงก์ให้เพื่อน เพื่อนต้องสมัครใช้ XD Learn ก่อน (สมัครส่วนตัวก็เล่นได้)</p>`;
 }
@@ -4300,7 +4291,7 @@ document.addEventListener('visibilitychange',()=>{
 const isTeam = () => !!T.me && T.me.role!=='pending';
 /* XD Learn: free tier + Pro unlock codes */
 const LANG_VIEWS=['phrase','phrasel','flash','wordle','hskx','zh','zhgame','zhlesson','zhstory','game','stories','story','exam','quiz','match'];
-const LEARN_VIEWS=['home','more','free','codes','account','slips',...LANG_VIEWS,'dummy','party','room','c4local','draw','quotes','quote','g2048','planner','riddle'];
+const LEARN_VIEWS=['home','more','free','codes','account','slips',...LANG_VIEWS,'party','room','c4local','draw','quotes','quote','g2048','planner','riddle'];
 const isPro=()=>!LEARN||isAdmin()||!!(T.pro&&(T.pro.until===0||T.pro.until>Date.now()));
 // Free tier: enough to really use the app every day; Pro = the advanced half
 const FREE={phrase:4, hsk:1, story:4, zhLesson:4, zhStory:2, wdPractice:2, exam:['general:easy','general:mid','toeic:easy','ielts:easy'],
@@ -4319,7 +4310,7 @@ function locked(a,d){ if(!LEARN||isPro()) return false;
   if(a==='wdMode') return d.m==='practice'&&!wdLoad().practice&&wdFreeLeft()<=0;
   if(a==='wdNew') return wdFreeLeft()<=0;
   return false; }
-const PERSONAL_VIEWS = ['home','codes','slips','phrase','phrasel','account','hskx','flash','wordle','dummy','party','room','c4local','draw','quotes','quote','g2048','planner','leavetab','speed','riddle','match','zh','zhgame','zhlesson','zhstory','money','free','game','stories','story','exam','quiz','more'];
+const PERSONAL_VIEWS = ['home','codes','slips','phrase','phrasel','account','hskx','flash','wordle','party','room','c4local','draw','quotes','quote','g2048','planner','leavetab','speed','riddle','match','zh','zhgame','zhlesson','zhstory','money','free','game','stories','story','exam','quiz','more'];
 const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
 function appBtn([a,v,l,i,c,b,sub]){
   return `<button class="app" data-act="${a}" data-v="${esc(v)}" data-k="${esc(v)}" data-type="${esc(v)}"${sub?` data-sub="${sub}"`:''}><span class="ic ${c}">${ic(i)}</span><span class="al">${l}</span>${b?`<span class="dot">${b>99?'99+':b}</span>`:''}</button>`;
@@ -5031,7 +5022,6 @@ const ACT={
   odDay:d=>{ OD.p='day'; OD.k=d.k; render(); scrollTo(0,0); },
   odTeam:d=>{ OD.team=d.v; render(); },
   odPay:d=>{ OD.pay=d.v==='1'; render(); },
-  dmRetry:()=>{ needDummy.f=0; render(); },
   hsLv:d=>{ HS.lv=+d.l; HS.set=0; HS.q=''; render(); },
   openLearn:()=>{ location.href=LEARN_URL; },
   zhGo:d=>{ ZS.tab=d.v; ls.set('zh-tab',d.v); view='zh'; history.pushState({v:view},''); render(); scrollTo(0,0); },
