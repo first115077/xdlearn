@@ -131,5 +131,14 @@ service cloud.firestore {
                     && (!('why' in d()) || d().why in ['amt', 'none', 'blur', 'dup']);
       allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
     }
+
+    // Push tokens for notifications when the app is closed (the GitHub Action reads them with a service account)
+    match /tokens/{uid} {
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid && d().uid == uid
+                    && d().keys().hasOnly(['uid', 'list', 'lang', 'at'])
+                    && d().list is list && d().list.size() <= 5
+                    && (!('lang' in d()) || d().lang in ['th', 'en', 'zh']);
+    }
   }
 }

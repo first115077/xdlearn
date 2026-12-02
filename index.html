@@ -2106,7 +2106,7 @@ const FB = {
     if(this.authKind()==='password') await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,pw||''));
     else await u.reauthenticateWithPopup(new firebase.auth.GoogleAuthProvider());
     for(const c of ['scores','rscores']){ const q=await f.collection(c).where('uid','==',uid).get(); await Promise.all(q.docs.map(d=>d.ref.delete())); }
-    for(const c of ['xp','plan','pro','slips']) await f.collection(c).doc(uid).delete().catch(()=>{});
+    for(const c of ['xp','plan','pro','slips','tokens']) await f.collection(c).doc(uid).delete().catch(()=>{});
     await f.collection('users').doc(uid).delete();
     await u.delete(); },
   watch(col,f,cb){ let q=this.fs.collection(col); f.forEach(x=>{ q=q.where(x[0],x[1],x[2]); });
@@ -2232,7 +2232,7 @@ async function pushToken(){
   return firebase.messaging().getToken({vapidKey:window.VAPID_KEY,serviceWorkerRegistration:reg});
 }
 async function pushRegister(){
-  if(!NOTIF.on()||!T.me||T.me.role==='pending') return;
+  if(!NOTIF.on()||!T.me||(!LEARN&&T.me.role==='pending')) return;
   try{ const tok=await pushToken(); if(!tok) return; const key=T.me.uid+'|'+LANG+'|'+tok; if(ls.get('fcmReg')===key) return;
     const ref=FB.fs.collection('tokens').doc(T.me.uid),cur=(await ref.get()).data();
     const list=[tok,...((cur&&cur.list)||[]).filter(t=>t!==tok)].slice(0,5);
@@ -2729,6 +2729,8 @@ function vLearnMore(){
   <h3 class="setg">${L3('สมาชิก','Membership','会员')}</h3><section class="card">
    ${setRow('payOpen','','spark',isPro()?proLine:(PLAY?L3('กรอกรหัส Pro','Enter a Pro code','输入 Pro 兑换码'):L3('ปลดล็อก Pro','Unlock Pro','解锁 Pro')),isPro()?ic('r'):valR(PLAY?'':L3('ดูราคา','See price','看价格')))}
    ${isAdmin()?setRow('go','slips','clip',L3('สลิปรอตรวจ','Slips to check','待确认付款'),(T.slips||[]).length?`<span class="bdg">${T.slips.length}</span>${ic('r')}`:undefined)+setRow('go','codes','check',L3('แอดมิน: รหัสปลดล็อกและราคา','Admin: unlock codes & price','管理员：兑换码和价格')):''}</section>
+  <h3 class="setg">${L3('การแจ้งเตือน','Notifications','通知')}</h3><section class="card">
+   ${setRow('notif','','bell',L3('แจ้งเตือนเข้ามือถือ','Phone notifications','手机通知'),swi(NOTIF.on()))}</section>
   <h3 class="setg">${L3('การเรียน','Learning','学习')}</h3><section class="card">
    ${setRow('prefAuto','','vol',L3('อ่านออกเสียงอัตโนมัติ','Read words aloud automatically','自动朗读'),swi(autoSay()))}
    ${setRow('prefSpeed','','clock',L3('ความเร็วเสียงอ่าน','Voice speed','朗读速度'),valR(slowVoice()?L3('ช้า','Slow','慢'):L3('ปกติ','Normal','正常')))}</section>
@@ -2788,14 +2790,14 @@ const SLIP_WHY={amt:['ยอดเงินไม่ตรงกับราค�
 const whyTxt=k=>{ const w=SLIP_WHY[k]; return w?L3(w[0],w[1],w[2]):''; };
 // Slip upload: the learner attaches a transfer slip, the admin approves it and Pro unlocks (no code to send)
 function slipBox(){ const x=T.slip;
-  if(x&&x.status==='wait') return `<div class="slipst wait">${ic('clock')}<span><b>${L3('ส่งสลิปแล้ว รอแอดมินตรวจ','Slip sent: waiting for the admin','已提交，等待确认')}</b><small>${L3('ปกติไม่เกินไม่กี่ชั่วโมง Pro จะปลดล็อกให้เองเมื่อผ่าน','Usually within a few hours. Pro unlocks by itself once approved','通常几小时内，通过后自动解锁')}</small></span></div>`;
+  if(x&&x.status==='wait') return `<div class="slipst wait">${ic('clock')}<span><b>${L3('ส่งสลิปแล้ว รอแอดมินตรวจ','Slip sent: waiting for the admin','已提交，等待确认')}</b><small>${L3('ปกติไม่เกินไม่กี่ชั่วโมง Pro จะปลดล็อกให้เองเมื่อผ่าน','Usually within a few hours. Pro unlocks by itself once approved','通常几小时内，通过后自动解锁')}</small></span></div>${DEMO||NOTIF.on()?'':`<button class="btn ghost full" data-act="notif">${ic('bell')} ${L3('เปิดแจ้งเตือน รู้ผลทันทีแม้ปิดแอป','Turn on notifications to hear back even with the app closed','开启通知，关闭 App 也能收到结果')}</button>`}`;
   const no=x&&x.status==='no'?`<div class="slipst no">${ic('x')}<span><b>${L3('สลิปที่ส่งมาไม่ผ่าน','Your slip was not approved','付款截图未通过')}</b>${x.why?`<small><b>${L3('เหตุผล: ','Reason: ','原因：')}</b>${esc(whyTxt(x.why))}</small>`:''}<small>${L3('ตรวจแล้วแนบสลิปใหม่ หรือทักแอดมินทาง LINE','Fix it and attach a new slip, or message the admin','请修正后重新上传，或联系管理员')}</small></span></div>`:'';
   return no+`<label class="btn full slipup">${ic('img')} ${L3('แนบสลิปการโอน','Attach the transfer slip','上传转账截图')}<input id="proSlipIn" type="file" accept="image/*" hidden></label>`; }
 const SL={};
 function vSlips(){
   if(!isAdmin()){ view='home'; return vLearnHome(); }
   const L=(T.slips||[]).slice().sort((a,b)=>(a.at||0)-(b.at||0)),price=num((T.lconf||{}).price);
-  return head(L3('สลิปรอตรวจ','Slips to check','待确认付款'),`<p class="sub">${L.length} ${L3('รายการ','waiting','条')}</p>`)+(L.length?L.map(x=>`<section class="card slipc">
+  return head(L3('สลิปรอตรวจ','Slips to check','待确认付款'),`<p class="sub">${L.length} ${L3('รายการ','waiting','条')}</p>`)+(DEMO||NOTIF.on()?'':`<section class="card"><button class="btn full" data-act="notif">${ic('bell')} ${L3('เปิดแจ้งเตือนเมื่อมีสลิปใหม่','Notify me about new slips','新付款时通知我')}</button></section>`)+(L.length?L.map(x=>`<section class="card slipc">
    <div class="sliphd"><b>${esc(x.name||'-')}</b><small>${x.at?esc(sd(ymd(new Date(x.at)))+' '+new Date(x.at).toTimeString().slice(0,5)):''} · ${L3('ยอดที่ต้องจ่าย','Price','应付')} ${money(num(x.amt)||price).replace(/\.00$/,'')} ฿</small></div>
    ${x.img?`<button class="slipimg" data-act="slipZoom" data-id="${x.id}"><img src="${escR(x.img)}" alt="${L3('สลิป','Slip','付款截图')}"></button>`:''}
    <p class="note">${L3('ตรวจในแอปธนาคารว่าเงินเข้าจริง ยอดตรง และวันเวลาตรงก่อนอนุมัติ','Check in your banking app that the money arrived, the amount and time match, before approving','批准前请在银行 App 确认已到账、金额和时间正确')}</p>

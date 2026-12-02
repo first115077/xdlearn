@@ -118,6 +118,11 @@ await check('admin can approve a slip', 'allow', () => updateDoc(doc(db('admin')
 await check('approved slip cannot be re-uploaded', 'deny', () => setDoc(doc(db('alice'), 'slips/alice'), slip()));
 await check('learner can delete own slip', 'allow', () => deleteDoc(doc(db('alice'), 'slips/alice')));
 
+// --- push tokens
+await check('learner can save own push token', 'allow', () => setDoc(doc(db('eve'), 'tokens/eve'), { uid: 'eve', list: ['tok'], lang: 'th', at: 1 }));
+await check('learner cannot save a token for someone else', 'deny', () => setDoc(doc(db('eve'), 'tokens/alice'), { uid: 'alice', list: ['tok'], lang: 'th', at: 1 }));
+await check('learner cannot read someone else\'s token', 'deny', () => getDoc(doc(db('alice'), 'tokens/eve')));
+
 // --- account deletion (Google Play requirement): own data only
 await check('learner cannot delete someone else\'s score', 'deny', () => deleteDoc(doc(db('alice'), 'scores/eve_2026-W49')));
 await check('learner cannot delete someone else\'s XP', 'deny', () => deleteDoc(doc(db('alice'), 'xp/eve')));

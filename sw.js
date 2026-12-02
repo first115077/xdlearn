@@ -1,4 +1,4 @@
-const CACHE = 'xl-v12'; // own prefix: the office app (teamhub-*) shares this origin
+const CACHE = 'xl-v13'; // own prefix: the office app (teamhub-*) shares this origin
 const CORE = ['./', './index.html', './install.html', './leisure.js', './exams.js', './riddles.js', './chinese.js', './party.js', './dummy.js', './wordle.js', './hsk.js', './logo-gamer.svg', './config.js', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -44,12 +44,12 @@ self.addEventListener('notificationclick', e => {
   }));
 });
 
-// push messages sent by the GitHub Action (.github/workflows/notify.yml) when the app is closed
+// push messages sent by the GitHub Action (.github/workflows/push.yml) when the app is closed
 self.addEventListener('push', e => {
   let j = {};
   try { j = e.data ? e.data.json() : {}; } catch (_) {}
   const d = j.data || j.notification || j || {};
-  const title = d.title || 'Team XD', body = d.body || '', tag = d.tag || 'teamxd';
+  const title = d.title || 'XD Learn', body = d.body || '', tag = d.tag || 'xdlearn';
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async list => {
     if (list.some(c => c.visibilityState === 'visible')) return;           // app is on screen: it already shows the update
     const shown = await self.registration.getNotifications({ tag });
