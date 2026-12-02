@@ -2744,7 +2744,7 @@ function vLearnHome(){
   const fun=[['go','dummy','ดัมมี่','spark','c-green',0],['go','party','เล่นกับเพื่อน','users','c-violet',0],['go','draw','วาดตามคำบอก','img','c-pink',0],['go','g2048','2048','grid','c-amber',0],['go','riddle','ทายปริศนา','bulb','c-pink',0],['go','planner','แพลนเนอร์','check','c-indigo',plLeft(todayK())]];
   return `<header class="hero"><div class="toprow">${av(userOf(me.uid)||me)}<div class="who"><small>${L3('สวัสดี','Hello','你好')}</small><b>${esc(me.name)}</b><span class="tag"><i></i>XD Learn ${proBadge()}</span></div>
     <button class="ib" data-act="lang" aria-label="ภาษา" style="font:600 14px Prompt">${({th:'TH',en:'EN',zh:'中'})[LANG]}</button></div></header>
-  ${demoBanner()}${pro?'':`<section class="card probuy"><div><b>⭐ ${L3('ปลดล็อก Pro','Unlock Pro','解锁 Pro')}</b><small>${L3('HSK 3–6 · TOEIC/IELTS ระดับกลาง-ยาก · นิทานและบทเรียนทั้งหมด · Wordle ไม่จำกัด','HSK 3–6 · TOEIC/IELTS mid & hard · all stories & lessons · unlimited Wordle','HSK 3–6 · 托业/雅思 中高级 · 全部故事和课程 · 无限 Wordle')}</small></div><button class="btn sm" data-act="payOpen">${PLAY?L3('ใส่รหัส','Enter code','输入兑换码'):L3('ดูราคา','See price','看价格')}</button></section>`}
+  ${demoBanner()}${pro?'':`<section class="card probuy"><div><b>⭐ ${L3('ปลดล็อก Pro','Unlock Pro','解锁 Pro')}</b><small>${L3('HSK 2–6 · แฟลชการ์ดทุกหมวด · TOEIC/IELTS ทุกระดับ · นิทานทั้งหมด · Wordle ไม่จำกัด','HSK 2–6 · every flashcard topic · all TOEIC/IELTS levels · all stories · unlimited Wordle','HSK 2–6 · 全部单词卡 · 托业/雅思全部级别 · 全部故事 · 无限 Wordle')}</small></div><button class="btn sm" data-act="payOpen">${PLAY?L3('ใส่รหัส','Enter code','输入兑换码'):L3('ดูราคา','See price','看价格')}</button></section>`}
   ${section('🇬🇧 '+L3('ภาษาอังกฤษ','English','英语'),'pl',en,`<button class="lnk xpmini" data-act="go" data-v="free">Lv.${lvOf(XP.xp)} · 🔥 ${streakNow()}</button>`)}
   ${section('🇨🇳 '+L3('ภาษาจีน','Chinese','中文'),'pp',zh)}
   ${dwCard()}
@@ -2801,7 +2801,7 @@ const codeShow=id=>id.replace(/^(..)(....)(....)$/,'$1-$2-$3');
 function paySheet(){
   const c=T.lconf||{},price=num(c.price),pp=String(c.pp||'').replace(/\D/g,''),pro=isPro();
   sheet(L3('ปลดล็อก Pro','Unlock Pro','解锁 Pro'),`<div class="pro-h">⭐ XD Learn Pro</div>
-   <ul class="pro-l"><li>${L3('HSK 3–6 เพิ่มอีก 4,600+ คำ พร้อมข้อสอบทุกชุด','HSK 3–6: 4,600+ more words with every set exam','HSK 3–6：再加 4,600+ 词及所有测验')}</li><li>${L3('ข้อสอบ TOEIC และ IELTS ระดับกลางและยาก','TOEIC and IELTS mid and hard levels','托业和雅思中级和高级')}</li><li>${L3('นิทานอังกฤษ-จีน และบทเรียนพูดจีนทั้งหมด','All English & Chinese stories and speaking lessons','全部英语/中文故事和口语课')}</li><li>${L3('Wordle โหมดฝึกไม่จำกัด (ฟรีวันละ 3 เกม)','Unlimited Wordle practice (free: 3 a day)','无限 Wordle 练习（免费每天 3 局）')}</li></ul>
+   <ul class="pro-l"><li>${L3('HSK 2–6 เพิ่มอีก 4,800+ คำ พร้อมข้อสอบทุกชุด','HSK 2–6: 4,800+ more words with every set exam','HSK 2–6：再加 4,800+ 词及所有测验')}</li><li>${L3('แฟลชการ์ดอังกฤษครบทุกหมวด และข้อสอบ TOEIC/IELTS ทุกระดับ','Every English flashcard topic and all TOEIC/IELTS levels','全部英语单词卡和托业/雅思全部级别')}</li><li>${L3('นิทานอังกฤษ-จีน และบทเรียนพูดจีนทั้งหมด','All English & Chinese stories and speaking lessons','全部英语/中文故事和口语课')}</li><li>${L3('Wordle โหมดฝึกไม่จำกัด (ฟรีวันละ 2 เกม)','Unlimited Wordle practice (free: 2 a day)','无限 Wordle 练习（免费每天 2 局）')}</li></ul>
    ${pro?`<p class="pos" style="font-weight:700">${L3('คุณใช้ Pro อยู่แล้ว ขอบคุณที่สนับสนุน 🙏','You already have Pro. Thank you! 🙏','你已是 Pro，谢谢支持 🙏')}</p>`:PLAY?'':price&&pp?`<div class="pro-p"><b>${money(price).replace(/\.00$/,'')} ฿</b> <span>${esc(c.term||L3('ใช้ได้ตลอด','lifetime','永久'))}</span></div>
    <div class="ppqr" id="ppqr" aria-label="PromptPay QR"></div>
    <ol class="pro-s"><li>${L3('สแกน QR ด้วยแอปธนาคาร (PromptPay) แล้วจ่าย','Scan with your banking app (PromptPay) and pay','用银行 App 扫码（PromptPay）付款')}</li><li>${L3('ส่งสลิป + อีเมลนี้ให้แอดมิน','Send the slip and this email to the admin','把付款截图和这个邮箱发给管理员')}: <b>${esc(T.me.email||T.me.name)}</b></li><li>${L3('ได้รหัสแล้วกรอกด้านล่าง','Enter the code you receive below','收到兑换码后在下面输入')}</li></ol>
@@ -4305,16 +4305,17 @@ const LANG_VIEWS=['flash','wordle','hskx','zh','zhgame','zhlesson','zhstory','ga
 const LEARN_VIEWS=['home','more','free','codes','account',...LANG_VIEWS,'dummy','party','room','c4local','draw','quotes','quote','g2048','planner','riddle'];
 const isPro=()=>!LEARN||isAdmin()||!!(T.pro&&(T.pro.until===0||T.pro.until>Date.now()));
 // Free tier: enough to really use the app every day; Pro = the advanced half
-const FREE={hsk:2, story:5, zhLesson:5, zhStory:3, wdPractice:3};
+const FREE={hsk:1, story:4, zhLesson:4, zhStory:2, wdPractice:2, exam:['general:easy','general:mid','toeic:easy','ielts:easy'],
+  decks:['en-home','en-food','en-animal','en-body','en-color','en-family','en-school','en-clothes','en-weather','en-nature','zh-pic']};
 function wdFreeLeft(){ let o={}; try{ o=JSON.parse(ls.get('wd-pfree')||'{}'); }catch(e){} return o.d===ymd(new Date())?Math.max(0,FREE.wdPractice-(o.n||0)):FREE.wdPractice; }
 function wdFreeUse(){ if(isPro()) return; const t=ymd(new Date()); let o={}; try{ o=JSON.parse(ls.get('wd-pfree')||'{}'); }catch(e){} ls.set('wd-pfree',JSON.stringify({d:t,n:(o.d===t?o.n||0:0)+1})); }
 function locked(a,d){ if(!LEARN||isPro()) return false;
-  if(a==='exStart') return d.k!=='general'&&d.v!=='easy';          // General: every level · TOEIC/IELTS: easy level
+  if(a==='exStart') return !FREE.exam.includes(d.k+':'+d.v);          // General easy+mid · TOEIC/IELTS easy
   if(a==='story') return LEI.stories.findIndex(x=>x.id===d.id)>=FREE.story;
   if(a==='zhLesson') return !!window.ZH&&ZH.lessons.findIndex(l=>l.id===d.id)>=FREE.zhLesson;
   if(a==='zhStory') return !!window.ZH&&ZH.stories.findIndex(x=>x.id===d.id)>=FREE.zhStory;
   if(a==='hsLv'||a==='hxStart') return +d.l>FREE.hsk;
-  if(a==='fcOpen'){ const m=/^hsk(\d)/.exec(d.d||''); return m?+m[1]>FREE.hsk:false; }   // every English deck + basic Chinese are free
+  if(a==='fcOpen'){ const m=/^hsk(\d)/.exec(d.d||''); return m?+m[1]>FREE.hsk:!FREE.decks.includes(d.d); }   // 10 everyday English topics + basic Chinese
   if(a==='wdMode') return d.m==='practice'&&!wdLoad().practice&&wdFreeLeft()<=0;
   if(a==='wdNew') return wdFreeLeft()<=0;
   return false; }
