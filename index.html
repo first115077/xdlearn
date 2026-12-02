@@ -2914,7 +2914,7 @@ function wdOK(w){ if(!WD.set){ const o=WORDLE.ok; WD.set=new Set(); for(let i=0;
 const wdNo=k=>Math.round((parse(k)-parse(WD_EPOCH))/864e5);
 const wdInfo=w=>WORDLE.ans.find(a=>a[0]===w)||[w,'',''];
 function wdGame(){ const s=wdLoad(),td=todayK();
-  if(WD.mode==='daily'){ if(!s.daily||s.daily.date!==td){ const A=WORDLE.ans,n=wdNo(td); s.daily={date:td,w:A[((n%A.length)+A.length)%A.length][0],g:[],done:false,won:false,rows:s.rows}; wdSave(); } return s.daily; }
+  if(WD.mode==='daily'){ if(!s.daily||s.daily.date!==td){ const A=WORDLE.ans,n=wdNo(td),N=A.length,gcd=(x,y)=>y?gcd(y,x%y):x,st=[7919,7907,7901,7883].find(p=>gcd(p,N)===1)||1; s.daily={date:td,w:A[(((n*st+211)%N)+N)%N][0],g:[],done:false,won:false,rows:s.rows}; wdSave(); } return s.daily; }
   if(!s.practice){ wdFreeUse(); s.practice={w:deckDraw('wordle',WORDLE.ans.map(a=>a[0]),1)[0],g:[],done:false,won:false,rows:s.rows}; wdSave(); }
   return s.practice; }
 function wdScore(g,w){ const r=Array(5).fill('b'),left={}; for(let i=0;i<5;i++){ if(g[i]===w[i]) r[i]='g'; else left[w[i]]=(left[w[i]]||0)+1; }
