@@ -33,7 +33,7 @@ service cloud.firestore {
                         && str(d().name, 40) && d().name.size() > 0
                         && (!('mode' in d()) || d().mode in ['personal', 'team', 'learn'])
                         && (!('pic' in d()) || isImg(d().pic, 80000)));
-      allow delete: if isAdmin();
+      allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);   // users can delete their own account
     }
 
     // Weekly word-game / riddle scores and XP (leaderboards)
@@ -44,6 +44,7 @@ service cloud.firestore {
                     && d().score is int && d().score >= 0 && d().score <= 1000000
                     && d().words is int && d().words >= 0
                     && str(d().name, 40) && str(d().team, 40);
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
     }
     match /rscores/{id} {
       allow read: if signedIn() && exists(userDoc(request.auth.uid));
@@ -52,6 +53,7 @@ service cloud.firestore {
                     && d().score is int && d().score >= 0 && d().score <= 1000000
                     && d().words is int && d().words >= 0
                     && str(d().name, 40) && str(d().team, 40);
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
     }
     match /xp/{id} {
       allow read: if signedIn() && exists(userDoc(request.auth.uid));
@@ -59,6 +61,7 @@ service cloud.firestore {
                     && d().xp is int && d().xp >= 0 && d().xp <= 100000000
                     && d().wkxp is int && d().wkxp >= 0 && d().streak is int && d().best is int
                     && str(d().wk, 12) && str(d().last, 12) && str(d().name, 40) && str(d().team, 40);
+      allow delete: if signedIn() && id == request.auth.uid;
     }
 
     // Personal planner: owner only
@@ -95,7 +98,8 @@ service cloud.firestore {
     }
     match /pro/{uid} {
       allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
-      allow list, delete: if isAdmin();
+      allow list: if isAdmin();
+      allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);   // part of deleting one's own account
       allow create, update: if signedIn() && request.auth.uid == uid
                     && d().keys().hasOnly(['code', 'at', 'until']) && d().code is string && d().until is int
                     && exists(codePath(d().code)) && get(codePath(d().code)).data.used == false

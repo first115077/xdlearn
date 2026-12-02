@@ -822,6 +822,7 @@ i.d1{background:radial-gradient(circle at 35% 30%,#fca5a5,#ef4444 55%,#991b1b);b
 <symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
 <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12 20 4l-6 16-3-7z"/></symbol>
 <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12M9 7V4h6v3"/></symbol>
 <symbol id="i-out2" viewBox="0 0 24 24"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 16l-4-4 4-4M6 12h10"/></symbol>
 <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
 <symbol id="i-google" viewBox="0 0 24 24"><path d="M21 12.2c0-.7-.1-1.3-.2-1.9H12v3.6h5.1a4.4 4.4 0 0 1-1.9 2.9v2.4h3.1c1.7-1.6 2.7-4 2.7-7z" fill="#4285F4" stroke="none"/><path d="M12 21.5c2.6 0 4.7-.9 6.3-2.3l-3.1-2.4c-.9.6-2 .9-3.2.9-2.5 0-4.6-1.7-5.3-3.9H3.5v2.5A9.5 9.5 0 0 0 12 21.5z" fill="#34A853" stroke="none"/><path d="M6.7 13.8a5.7 5.7 0 0 1 0-3.6V7.7H3.5a9.5 9.5 0 0 0 0 8.6z" fill="#FBBC05" stroke="none"/><path d="M12 6.3c1.4 0 2.6.5 3.6 1.4l2.7-2.7A9.5 9.5 0 0 0 3.5 7.7l3.2 2.5C7.4 8 9.5 6.3 12 6.3z" fill="#EA4335" stroke="none"/></symbol>
@@ -911,7 +912,9 @@ i.d1{background:radial-gradient(circle at 35% 30%,#fca5a5,#ef4444 55%,#991b1b);b
 <script src="exams.js"></script>
 <script src="config.js"></script>
 <script>
-const LEARN=true; // XD Learn (separate project from the office app XD Learn)
+const LEARN=true; // XD Learn (separate project from the office app)
+// Google Play build (Trusted Web Activity): no purchase UI inside the app, only redeeming a code (Play payments policy)
+const PLAY=(()=>{ try{ if(/[?&]src=play\b/.test(location.search)||String(document.referrer).startsWith('android-app://')) sessionStorage.setItem('xl:play','1'); return sessionStorage.getItem('xl:play')==='1'; }catch(e){ return false; } })();
 {
 const CFG = window.FIREBASE_CONFIG || {};
 const DEMO = !CFG.apiKey;
@@ -2100,6 +2103,9 @@ const Demo = {
   start(cb){ this.init(); const f=()=>{ const u=this.d.users.find(x=>x.id===this.meId); cb(u?{uid:u.id,...u}:null); }; this.ls.push(f); f(); },
   login(id){ this.meId=id; try{ sessionStorage.setItem('demo-me',id); }catch(e){} this.d.me=id; this.persist(); this.emit(); },
   logout(){ this.meId=null; try{ sessionStorage.removeItem('demo-me'); }catch(e){} this.d.me=null; this.persist(); this.emit(); return Promise.resolve(); },
+  authKind(){ return 'google'; },
+  deleteMe(){ this.sync(); const uid=this.meId; for(const c of ['scores','rscores']) this.d[c]=(this.d[c]||[]).filter(x=>x.uid!==uid);
+    for(const c of ['xp','plan','pro','users']) this.d[c]=(this.d[c]||[]).filter(x=>x.id!==uid); this.persist(); return this.logout(); },
   watchDoc(col,id,cb){ return this.watch(col,[],r=>cb(r.find(x=>x.id===id)||null)); },
   redeem(code){ this.sync(); const c=(this.d.codes||[]).find(x=>x.id===code); if(!c) return Promise.reject({code:'bad'}); if(c.used) return Promise.reject({code:'used'});
     const now=Date.now(),me=this.meId,P=this.d.pro=this.d.pro||[],cur=P.find(x=>x.id===me),base=cur&&cur.until>now?cur.until:now,life=!c.days||(cur&&cur.until===0);
@@ -2146,6 +2152,15 @@ const FB = {
     await ref.set({name:name.slice(0,40),email:em,role:'pending',team:'',mode:LEARN?'learn':'personal',createdAt:Date.now()}).catch(()=>ref.update({name:name.slice(0,40)})); },
   reset(em){ return this.auth.sendPasswordResetEmail(em); },
   logout(){ return this.auth.signOut(); },
+  authKind(){ const u=this.auth.currentUser; return u&&u.providerData.some(p=>p.providerId==='password')?'password':'google'; },
+  // Google Play account-deletion requirement: re-check identity first, then remove the user's data, then the login itself
+  async deleteMe(pw){ const u=this.auth.currentUser; if(!u) return; const uid=u.uid,f=this.fs;
+    if(this.authKind()==='password') await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,pw||''));
+    else await u.reauthenticateWithPopup(new firebase.auth.GoogleAuthProvider());
+    for(const c of ['scores','rscores']){ const q=await f.collection(c).where('uid','==',uid).get(); await Promise.all(q.docs.map(d=>d.ref.delete())); }
+    for(const c of ['xp','plan','pro']) await f.collection(c).doc(uid).delete().catch(()=>{});
+    await f.collection('users').doc(uid).delete();
+    await u.delete(); },
   watch(col,f,cb){ let q=this.fs.collection(col); f.forEach(x=>{ q=q.where(x[0],x[1],x[2]); });
     return q.onSnapshot(s=>cb(s.docs.map(d=>({id:d.id,...d.data()}))),e=>{ console.warn(col,e); toast('โหลดข้อมูล ('+col+') ไม่ได้: '+e.code); }); },
   add(col,o){ return this.fs.collection(col).add(o); },
@@ -2726,7 +2741,7 @@ function vLearnHome(){
   const fun=[['go','dummy','ดัมมี่','spark','c-green',0],['go','party','เล่นกับเพื่อน','users','c-violet',0],['go','draw','วาดตามคำบอก','img','c-pink',0],['go','g2048','2048','grid','c-amber',0],['go','riddle','ทายปริศนา','bulb','c-pink',0],['go','planner','แพลนเนอร์','check','c-indigo',plLeft(todayK())]];
   return `<header class="hero"><div class="toprow">${av(userOf(me.uid)||me)}<div class="who"><small>${L3('สวัสดี','Hello','你好')}</small><b>${esc(me.name)}</b><span class="tag"><i></i>XD Learn ${proBadge()}</span></div>
     <button class="ib" data-act="lang" aria-label="ภาษา" style="font:600 14px Prompt">${({th:'TH',en:'EN',zh:'中'})[LANG]}</button></div></header>
-  ${demoBanner()}${pro?'':`<section class="card probuy"><div><b>⭐ ${L3('ปลดล็อก Pro','Unlock Pro','解锁 Pro')}</b><small>${L3('HSK 1–6 ครบ · แฟลชการ์ดทุกหมวด · TOEIC/IELTS · นิทานทั้งหมด · Wordle ไม่จำกัด','All HSK 1–6 · every flashcard deck · TOEIC/IELTS · all stories · unlimited Wordle','全部 HSK 1–6 · 所有单词卡 · 托业/雅思 · 全部故事 · 无限 Wordle')}</small></div><button class="btn sm" data-act="payOpen">${L3('ดูราคา','See price','看价格')}</button></section>`}
+  ${demoBanner()}${pro?'':`<section class="card probuy"><div><b>⭐ ${L3('ปลดล็อก Pro','Unlock Pro','解锁 Pro')}</b><small>${L3('HSK 1–6 ครบ · แฟลชการ์ดทุกหมวด · TOEIC/IELTS · นิทานทั้งหมด · Wordle ไม่จำกัด','All HSK 1–6 · every flashcard deck · TOEIC/IELTS · all stories · unlimited Wordle','全部 HSK 1–6 · 所有单词卡 · 托业/雅思 · 全部故事 · 无限 Wordle')}</small></div><button class="btn sm" data-act="payOpen">${PLAY?L3('ใส่รหัส','Enter code','输入兑换码'):L3('ดูราคา','See price','看价格')}</button></section>`}
   ${section('🇬🇧 '+L3('ภาษาอังกฤษ','English','英语'),'pl',en,`<button class="lnk xpmini" data-act="go" data-v="free">Lv.${lvOf(XP.xp)} · 🔥 ${streakNow()}</button>`)}
   ${section('🇨🇳 '+L3('ภาษาจีน','Chinese','中文'),'pp',zh)}
   ${dwCard()}
@@ -2735,12 +2750,14 @@ function vLearnHome(){
 }
 function vLearnMore(){
   const me=T.me,p=T.pro,items=[];
-  items.push(isPro()?['payOpen','','spark',(isAdmin()&&!p)?L3('สถานะ: แอดมิน (ใช้ได้ทุกอย่าง)','Status: admin (everything unlocked)','状态：管理员'):L3(`Pro · ${p&&p.until?'ใช้ได้ถึง '+sd(ymd(new Date(p.until))):'ใช้ได้ตลอด'}`,`Pro · ${p&&p.until?'until '+sd(ymd(new Date(p.until))):'lifetime'}`,`Pro · ${p&&p.until?'到 '+sd(ymd(new Date(p.until))):'永久'}`)]:['payOpen','','spark',L3('ปลดล็อก Pro / กรอกรหัส','Unlock Pro / enter a code','解锁 Pro / 输入兑换码')]);
+  items.push(isPro()?['payOpen','','spark',(isAdmin()&&!p)?L3('สถานะ: แอดมิน (ใช้ได้ทุกอย่าง)','Status: admin (everything unlocked)','状态：管理员'):L3(`Pro · ${p&&p.until?'ใช้ได้ถึง '+sd(ymd(new Date(p.until))):'ใช้ได้ตลอด'}`,`Pro · ${p&&p.until?'until '+sd(ymd(new Date(p.until))):'lifetime'}`,`Pro · ${p&&p.until?'到 '+sd(ymd(new Date(p.until))):'永久'}`)]:['payOpen','','spark',PLAY?L3('กรอกรหัส Pro','Enter a Pro code','输入 Pro 兑换码'):L3('ปลดล็อก Pro / กรอกรหัส','Unlock Pro / enter a code','解锁 Pro / 输入兑换码')]);
   if(isAdmin()) items.push(['go','codes','check',L3('แอดมิน: รหัสปลดล็อกและราคา','Admin: unlock codes & price','管理员：兑换码和价格')]);
-  items.push(['theme','','moon','โหมดกลางคืน'],['lang','','globe','ภาษา'],['install','','dl','ติดตั้งเป็นแอป']);
+  items.push(['theme','','moon','โหมดกลางคืน'],['lang','','globe','ภาษา']); if(!PLAY) items.push(['install','','dl','ติดตั้งเป็นแอป']);
+  items.push(['privacy','','eye',L3('นโยบายความเป็นส่วนตัว','Privacy policy','隐私政策')]);
   return `<header class="hero sm"><div class="toprow"><button class="avbtn" data-act="profile" aria-label="เปลี่ยนรูปโปรไฟล์">${av(userOf(me.uid)||me)}<i>${ic('img')}</i></button><div class="who"><b>${esc(me.name)}</b><small>${esc(me.email||'')} ${proBadge()}</small></div></div></header>
   ${demoBanner()}<section class="card">${items.map(([a,v,i,l])=>`<button class="row" data-act="${a}" data-v="${v}"><span class="bub">${ic(i)}</span><span class="t"><b>${l}</b></span>${ic('r')}</button>`).join('')}</section>
-  <section class="card"><button class="row" data-act="logout"><span class="bub out">${ic('out2')}</span><span class="t"><b>${DEMO?'สลับผู้ใช้ (โหมดทดลอง)':'ออกจากระบบ'}</b></span></button></section>`;
+  <section class="card"><button class="row" data-act="logout"><span class="bub out">${ic('out2')}</span><span class="t"><b>${DEMO?'สลับผู้ใช้ (โหมดทดลอง)':'ออกจากระบบ'}</b></span></button>
+  <button class="row" data-act="delAcct"><span class="bub out">${ic('trash')}</span><span class="t"><b>${L3('ลบบัญชี','Delete account','删除账户')}</b><small>${L3('ลบบัญชีและข้อมูลการเรียนทั้งหมด','Remove your account and all learning data','删除账户和全部学习数据')}</small></span></button></section>`;
 }
 // PromptPay QR (EMVCo): phone 0812345678 or 13-digit ID, optional amount
 function ppPayload(id,amt){ id=String(id||'').replace(/\D/g,''); const f=(t,v)=>t+String(v.length).padStart(2,'0')+v;
@@ -2755,11 +2772,11 @@ function paySheet(){
   const c=T.lconf||{},price=num(c.price),pp=String(c.pp||'').replace(/\D/g,''),pro=isPro();
   sheet(L3('ปลดล็อก Pro','Unlock Pro','解锁 Pro'),`<div class="pro-h">⭐ XD Learn Pro</div>
    <ul class="pro-l"><li>${L3('HSK 1–6 ครบ 4,991 คำ พร้อมข้อสอบทุกชุด','All of HSK 1–6 (4,991 words) with every set exam','HSK 1–6 全部 4,991 词及所有测验')}</li><li>${L3('แฟลชการ์ดอังกฤษทุกหมวด (1,300+ คำ)','Every English flashcard deck (1,300+ words)','所有英语单词卡（1,300+ 词）')}</li><li>${L3('ข้อสอบ TOEIC และ IELTS ทุกระดับ','TOEIC and IELTS at every level','托业和雅思全部级别')}</li><li>${L3('นิทานอังกฤษ-จีน และบทเรียนพูดจีนทั้งหมด','All English & Chinese stories and speaking lessons','全部英语/中文故事和口语课')}</li><li>${L3('Wordle โหมดฝึกไม่จำกัด','Unlimited Wordle practice','无限 Wordle 练习')}</li></ul>
-   ${pro?`<p class="pos" style="font-weight:700">${L3('คุณใช้ Pro อยู่แล้ว ขอบคุณที่สนับสนุน 🙏','You already have Pro. Thank you! 🙏','你已是 Pro，谢谢支持 🙏')}</p>`:price&&pp?`<div class="pro-p"><b>${money(price).replace(/\.00$/,'')} ฿</b> <span>${esc(c.term||L3('ใช้ได้ตลอด','lifetime','永久'))}</span></div>
+   ${pro?`<p class="pos" style="font-weight:700">${L3('คุณใช้ Pro อยู่แล้ว ขอบคุณที่สนับสนุน 🙏','You already have Pro. Thank you! 🙏','你已是 Pro，谢谢支持 🙏')}</p>`:PLAY?'':price&&pp?`<div class="pro-p"><b>${money(price).replace(/\.00$/,'')} ฿</b> <span>${esc(c.term||L3('ใช้ได้ตลอด','lifetime','永久'))}</span></div>
    <div class="ppqr" id="ppqr" aria-label="PromptPay QR"></div>
    <ol class="pro-s"><li>${L3('สแกน QR ด้วยแอปธนาคาร (PromptPay) แล้วจ่าย','Scan with your banking app (PromptPay) and pay','用银行 App 扫码（PromptPay）付款')}</li><li>${L3('ส่งสลิป + อีเมลนี้ให้แอดมิน','Send the slip and this email to the admin','把付款截图和这个邮箱发给管理员')}: <b>${esc(T.me.email||T.me.name)}</b></li><li>${L3('ได้รหัสแล้วกรอกด้านล่าง','Enter the code you receive below','收到兑换码后在下面输入')}</li></ol>
    ${c.line?`<a class="btn full" href="${escR(lineUrl(c.line))}" target="_blank" rel="noopener noreferrer">${L3('ส่งสลิปทาง LINE','Send the slip on LINE','通过 LINE 发送')}</a>`:''}`:`<p class="note">${L3('ยังไม่เปิดขาย ติดต่อแอดมินเพื่อขอรหัส','Not on sale yet: ask the admin for a code','尚未开售：请联系管理员')}</p>`}
-   <h3 style="margin-top:16px">${L3('มีรหัสปลดล็อกแล้ว?','Have an unlock code?','已有兑换码？')}</h3><form id="rdF" class="rdf"><input id="rdIn" placeholder="XD-XXXX-XXXX" autocomplete="off" autocapitalize="characters" maxlength="14" aria-label="${L3('รหัสปลดล็อก','Unlock code','兑换码')}"><button class="btn" type="submit">${L3('ปลดล็อก','Unlock','解锁')}</button></form>`,async el=>{
+   <h3 style="margin-top:16px">${PLAY?L3('กรอกรหัสปลดล็อก Pro','Enter your Pro unlock code','输入 Pro 兑换码'):L3('มีรหัสปลดล็อกแล้ว?','Have an unlock code?','已有兑换码？')}</h3><form id="rdF" class="rdf"><input id="rdIn" placeholder="XD-XXXX-XXXX" autocomplete="off" autocapitalize="characters" maxlength="14" aria-label="${L3('รหัสปลดล็อก','Unlock code','兑换码')}"><button class="btn" type="submit">${L3('ปลดล็อก','Unlock','解锁')}</button></form>`,async el=>{
     const box=el.querySelector('#ppqr'); if(box){ try{ const q=await qrSvg(ppPayload(pp,price)); box.innerHTML=q.createSvgTag({cellSize:5,margin:3,scalable:true}); }catch(e){ box.innerHTML=`<p style="color:#111;text-align:center;padding-top:80px">PromptPay<br><b>${esc(pp)}</b></p>`; } }
     el.querySelector('#rdF').onsubmit=async e=>{ e.preventDefault(); const code=codeNorm(el.querySelector('#rdIn').value); if(code.length<10){ toast(L3('รหัสไม่ครบ','The code is too short','兑换码不完整'),'err'); return; }
       const b=e.target.querySelector('button'); b.disabled=true;
@@ -5036,6 +5053,17 @@ const ACT={
     if(EX.i+1>=EX.qs.length){ const k=`ex-${EX.k}-${EX.lv}`,b=ls.get(k); if(b==null||b===''||EX.score>num(b)) ls.set(k,String(EX.score)); } render(); },
   exNext:()=>{ EX.i++; EX.pick=null; if(EX.i>=EX.qs.length&&EX.score) addXP(EX.score*3,'exam'); render(); scrollTo(0,0); },
   joinTeam:d=>run(api.upd('users',T.me.uid,{mode:d.v})).then(ok=>ok&&toast(d.v==='team'?'ส่งคำขอเข้าทีมแล้ว รอแอดมินอนุมัติ':'ยกเลิกคำขอแล้ว',d.v==='team'?'ok':'info')),
+  privacy:()=>{ window.open('privacy.html','_blank','noopener'); },
+  delAcct:()=>{ const pwd=api.authKind()==='password';
+    sheet(L3('ลบบัญชี','Delete account','删除账户'),`<p>${L3('จะลบบัญชีนี้และข้อมูลทั้งหมดอย่างถาวร: ชื่อ อีเมล XP คะแนน แพลนเนอร์ และสถานะ Pro (รหัสที่ใช้ไปแล้วนำกลับมาใช้ไม่ได้) กู้คืนไม่ได้','This permanently deletes the account and all its data: name, email, XP, scores, planner and Pro status (used codes cannot be reused). This cannot be undone.','将永久删除此账户及全部数据：姓名、邮箱、XP、分数、计划和 Pro 状态（已用兑换码不能再用），无法恢复。')}</p>
+      <p class="note"><b>${esc(T.me.email||T.me.name)}</b></p>
+      <form id="daF">${pwd?`<label class="f" for="daPw">${L3('ยืนยันด้วยรหัสผ่าน','Confirm with your password','输入密码确认')}</label><input id="daPw" type="password" autocomplete="current-password" required>`:`<p class="note">${L3('ระบบจะให้เลือกบัญชี Google อีกครั้งเพื่อยืนยันว่าเป็นคุณ','You will pick your Google account again to confirm it is you','将再次选择 Google 账户以确认身份')}</p>`}
+      <div class="acts"><button class="btn red full" type="submit">${L3('ลบบัญชีถาวร','Delete permanently','永久删除')}</button></div></form>`,el=>{
+      el.querySelector('#daF').onsubmit=async e=>{ e.preventDefault(); const b=e.target.querySelector('button'); b.disabled=true;
+        try{ await api.deleteMe(pwd?el.querySelector('#daPw').value:''); closeSheet();
+          try{ Object.keys(localStorage).filter(k=>k.startsWith('xl:')&&!['xl:lang','xl:theme','xl:teamhub-demo'].includes(k)).forEach(k=>localStorage.removeItem(k)); }catch(x){}
+          view='home'; toast(L3('ลบบัญชีเรียบร้อยแล้ว','Your account has been deleted','账户已删除'),'ok'); }
+        catch(x){ b.disabled=false; const c=x&&x.code||''; toast(c==='auth/wrong-password'||c==='auth/invalid-credential'?L3('รหัสผ่านไม่ถูกต้อง','Wrong password','密码错误'):c.includes('popup')?L3('ยกเลิกการยืนยันตัวตน','Confirmation was cancelled','已取消确认'):L3('ลบไม่สำเร็จ ลองใหม่อีกครั้ง','Could not delete: try again','删除失败，请重试'),'err'); } }; }); },
   logout:async()=>{ PIN.ok=false; await pushUnregister(); run(api.logout()); view='home'; moneyLoaded=false; },
   demoLogin:d=>{ view='home'; Demo.login(d.id); },
   demoReset:()=>{ Demo.reset(); toast('รีเซ็ตแล้ว'); },

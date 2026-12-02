@@ -73,7 +73,7 @@ await check('redeem 30-day code (normal purchase)', 'allow', () => redeem('bob',
 await check('second 30-day code stacks to 60 days', 'allow', () => redeem('bob', 'XD30DAY002', now() + 60 * DAY));
 await check('editing own Pro expiry directly is blocked', 'deny', () => updateDoc(doc(db('bob'), 'pro/bob'), { until: now() + 9999 * DAY }));
 await check('switching own Pro to lifetime directly is blocked', 'deny', () => updateDoc(doc(db('bob'), 'pro/bob'), { until: 0 }));
-await check('deleting own Pro record is blocked', 'deny', () => deleteDoc(doc(db('bob'), 'pro/bob')));
+await check('deleting someone else\'s Pro is blocked', 'deny', () => deleteDoc(doc(db('eve'), 'pro/bob')));
 await check('writing someone else\'s Pro is blocked', 'deny', () => setDoc(doc(db('eve'), 'pro/alice'), { code: 'x', at: 1, until: 1 }));
 await check('reading someone else\'s Pro is blocked', 'deny', () => getDoc(doc(db('eve'), 'pro/alice')));
 await check('reading own Pro works', 'allow', () => getDoc(doc(db('alice'), 'pro/alice')));
@@ -98,6 +98,15 @@ await check('learner cannot write someone else\'s XP', 'deny', () => setDoc(doc(
 await check('learner cannot read someone else\'s planner', 'deny', () => getDoc(doc(db('eve'), 'plan/bob')));
 await check('room cannot be created in someone else\'s name', 'deny', () => setDoc(doc(db('eve'), 'rooms/ABCDE'), { code: 'ABCDE', host: 'bob', guest: '', status: 'wait', game: 'c4', hostName: 'b' }));
 await check('unknown collections are closed', 'deny', () => setDoc(doc(db('eve'), 'tasks/x'), { title: 'x' }));
+// --- account deletion (Google Play requirement): own data only
+await check('learner cannot delete someone else\'s score', 'deny', () => deleteDoc(doc(db('alice'), 'scores/eve_2026-W49')));
+await check('learner cannot delete someone else\'s XP', 'deny', () => deleteDoc(doc(db('alice'), 'xp/eve')));
+await check('learner cannot delete someone else\'s account', 'deny', () => deleteDoc(doc(db('alice'), 'users/eve')));
+await check('delete own score', 'allow', () => deleteDoc(doc(db('eve'), 'scores/eve_2026-W49')));
+await check('delete own XP', 'allow', () => deleteDoc(doc(db('eve'), 'xp/eve')));
+await check('delete own planner', 'allow', () => deleteDoc(doc(db('bob'), 'plan/bob')));
+await check('delete own Pro record', 'allow', () => deleteDoc(doc(db('bob'), 'pro/bob')));
+await check('delete own account', 'allow', () => deleteDoc(doc(db('eve'), 'users/eve')));
 await check('signed-out cannot write anything', 'deny', () => setDoc(doc(db(null), 'scores/x_w'), { uid: 'x', week: 'w', score: 1, words: 1, name: '', team: '' }));
 
 await env.cleanup();

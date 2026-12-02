@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>นโยบายความเป็นส่วนตัว · XD Learn</title>
+<link rel="icon" href="icon-192.png">
+<style>
+  :root{color-scheme:light dark}
+  body{margin:0;font:16px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif;background:light-dark(#f6f7fb,#0b0b14);color:light-dark(#1b1b29,#e9e9f2)}
+  main{max-width:720px;margin:0 auto;padding:28px 20px 60px}
+  h1{font-size:26px;margin:0 0 4px}h2{font-size:19px;margin:28px 0 6px}
+  .muted{opacity:.7;font-size:14px}a{color:#7c5cff}
+  ul{padding-left:22px}li{margin:4px 0}
+  hr{border:0;border-top:1px solid color-mix(in srgb,currentColor 18%,transparent);margin:36px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>นโยบายความเป็นส่วนตัว</h1>
+<p class="muted">แอป XD Learn · มีผลตั้งแต่ 2 ธันวาคม 2026</p>
+
+<p>XD Learn เป็นแอปฝึกภาษาอังกฤษและภาษาจีน หน้านี้อธิบายว่าแอปเก็บข้อมูลอะไร ใช้ทำอะไร และคุณลบข้อมูลได้อย่างไร</p>
+
+<h2>ข้อมูลที่เก็บ</h2>
+<ul>
+  <li><b>บัญชี:</b> ชื่อ อีเมล และรหัสผู้ใช้ จากการสมัครด้วย Google หรืออีเมล (รหัสผ่านจัดการโดย Firebase Authentication ผู้พัฒนาไม่เห็นรหัสผ่าน)</li>
+  <li><b>ความคืบหน้าการเรียน:</b> XP สถิติการเรียนต่อเนื่อง คะแนนเกมรายสัปดาห์ และรายการในแพลนเนอร์</li>
+  <li><b>สถานะ Pro:</b> รหัสปลดล็อกที่ใช้ วันที่ใช้ และวันหมดอายุ</li>
+  <li><b>ข้อมูลในเครื่อง:</b> การตั้งค่า (ภาษา ธีม) และความคืบหน้าบางส่วน เก็บไว้ในเครื่องของคุณเอง</li>
+</ul>
+<p>แอปไม่เก็บตำแหน่ง รายชื่อผู้ติดต่อ ไมโครโฟนหรือกล้องไปเก็บไว้ ไม่มีโฆษณา ไม่ใช้เครื่องมือติดตามพฤติกรรม และไม่ขายหรือแบ่งปันข้อมูลให้บุคคลอื่นเพื่อการตลาด เสียงอ่านคำศัพท์ใช้ระบบอ่านออกเสียงของเครื่องคุณ</p>
+
+<h2>ใช้ข้อมูลทำอะไร</h2>
+<ul>
+  <li>ให้คุณเข้าสู่ระบบและเรียนต่อได้ทุกเครื่อง</li>
+  <li>แสดง XP และตารางอันดับ (ผู้เล่นคนอื่นจะเห็นชื่อที่ตั้งไว้และคะแนน แต่ไม่เห็นอีเมล)</li>
+  <li>ตรวจสอบสิทธิ์ Pro เมื่อคุณกรอกรหัสปลดล็อก</li>
+</ul>
+
+<h2>ผู้ให้บริการที่เกี่ยวข้อง</h2>
+<ul>
+  <li><b>Google Firebase</b> (Authentication และ Cloud Firestore) เก็บบัญชีและข้อมูลการเรียน ส่งผ่านการเชื่อมต่อที่เข้ารหัส และมีกฎความปลอดภัยที่ให้แต่ละคนเข้าถึงได้เฉพาะข้อมูลของตัวเอง</li>
+  <li><b>GitHub Pages</b> ใช้เผยแพร่ตัวแอป</li>
+</ul>
+
+<h2>การเก็บรักษาและการลบข้อมูล</h2>
+<p>ข้อมูลจะถูกเก็บไว้จนกว่าคุณจะลบบัญชี คุณลบบัญชีได้เองทุกเมื่อในแอป: <b>เพิ่มเติม → ลบบัญชี</b> ระบบจะลบบัญชี XP คะแนน แพลนเนอร์ และสถานะ Pro ทันที ดูวิธีอื่นได้ที่ <a href="delete-account.html">หน้าขอลบบัญชี</a> สิ่งที่ยังเหลืออยู่มีเพียงบันทึกว่ารหัสปลดล็อกถูกใช้แล้ว (ผูกกับรหัสผู้ใช้แบบสุ่ม ไม่มีชื่อหรืออีเมล) เพื่อกันการใช้รหัสซ้ำ</p>
+
+<h2>สิทธิของคุณ</h2>
+<p>ตามกฎหมายคุ้มครองข้อมูลส่วนบุคคล (PDPA) คุณมีสิทธิขอดู แก้ไข หรือลบข้อมูลของตัวเอง แก้ชื่อได้ในแอป ส่วนเรื่องอื่นติดต่อได้ตามอีเมลด้านล่าง</p>
+
+<h2>เด็ก</h2>
+<p>แอปนี้ออกแบบสำหรับผู้ใช้อายุ 13 ปีขึ้นไป หากผู้ปกครองพบว่าเด็กอายุต่ำกว่า 13 ปีสมัครใช้งาน โปรดติดต่อเพื่อลบบัญชี</p>
+
+<h2>ติดต่อ</h2>
+<p>อีเมล: <a href="mailto:wongsapat17884@gmail.com">wongsapat17884@gmail.com</a></p>
+<p class="muted">หากมีการเปลี่ยนแปลงนโยบายนี้ จะแก้ไขวันที่มีผลด้านบน</p>
+
+<hr>
+
+<h1 lang="en">Privacy Policy</h1>
+<div lang="en">
+<p class="muted">XD Learn · Effective 2 December 2026</p>
+<p>XD Learn is an English and Chinese learning app. This page explains what the app collects, why, and how to delete it.</p>
+<h2>What we collect</h2>
+<ul>
+  <li><b>Account:</b> name, email and user ID from Google or email sign-up (passwords are handled by Firebase Authentication; the developer never sees them).</li>
+  <li><b>Learning progress:</b> XP, streaks, weekly game scores and planner items.</li>
+  <li><b>Pro status:</b> the unlock code used, when it was used and when it expires.</li>
+  <li><b>On your device:</b> settings (language, theme) and some progress, kept in your browser storage.</li>
+</ul>
+<p>No location, contacts, microphone or camera data is stored. There are no ads, no behavioural tracking, and no selling or sharing of data for marketing. Word pronunciation uses your device's text-to-speech.</p>
+<h2>How we use it</h2>
+<ul><li>To sign you in and sync progress across devices.</li><li>To show XP and leaderboards (other players see your display name and score, never your email).</li><li>To check Pro access when you enter an unlock code.</li></ul>
+<h2>Service providers</h2>
+<ul><li><b>Google Firebase</b> (Authentication, Cloud Firestore) stores accounts and progress over encrypted connections; security rules let each person reach only their own data.</li><li><b>GitHub Pages</b> serves the app.</li></ul>
+<h2>Retention and deletion</h2>
+<p>Data is kept until you delete your account. Delete it any time in the app: <b>More → Delete account</b>. This immediately removes the account, XP, scores, planner and Pro status. Other options are on the <a href="delete-account.html">account deletion page</a>. Only a record that an unlock code was used remains (linked to a random user ID, with no name or email) so codes cannot be reused.</p>
+<h2>Children</h2>
+<p>The app is intended for users aged 13 and over. Parents who find that a child under 13 has signed up can contact us to delete the account.</p>
+<h2>Contact</h2>
+<p>Email: <a href="mailto:wongsapat17884@gmail.com">wongsapat17884@gmail.com</a></p>
+</div>
+</main>
+</body>
+</html>
