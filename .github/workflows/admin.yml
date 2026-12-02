@@ -1,0 +1,29 @@
+name: Apply admin settings
+
+# Applies admin/settings.json (Pro price and term, admin emails) to Firebase.
+# Runs when that file changes on main, or by hand from the Actions tab (Run workflow).
+on:
+  push:
+    branches: [main]
+    paths: ['admin/settings.json', 'notify/admin.mjs']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: notify
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: node admin.mjs
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}

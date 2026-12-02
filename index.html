@@ -2790,14 +2790,14 @@ function vCodes(){
   return head(L3('รหัสปลดล็อก & ราคา','Unlock codes & price','兑换码和价格'),'')+`
   <section class="card"><h2>${L3('ราคาและช่องทางรับเงิน','Price & payment','价格和收款')}</h2><form id="lcF">
     <div class="two"><div><label class="f" for="lcP">${L3('ราคา (บาท)','Price (baht)','价格（泰铢）')}</label><input id="lcP" name="price" inputmode="decimal" value="${esc(String(c.price||''))}" placeholder="199"></div>
-    <div><label class="f" for="lcT">${L3('ระยะเวลา','Term','期限')}</label><input id="lcT" name="term" maxlength="30" value="${esc(c.term||'')}" placeholder="${L3('ใช้ได้ตลอด','lifetime','永久')}"></div></div>
+    <div><label class="f" for="lcT">${L3('ระยะเวลา','Term','期限')}</label><input id="lcT" name="term" maxlength="30" value="${esc(c.term||'')}" placeholder="${L3('ถาวร','lifetime','永久')}"></div></div>
     <label class="f" for="lcPP">${L3('PromptPay (เบอร์มือถือหรือเลขบัตร 13 หลัก)','PromptPay (mobile or 13-digit ID)','PromptPay（手机号或13位身份证号）')}</label><input id="lcPP" name="pp" inputmode="numeric" maxlength="13" value="${esc(c.pp||'')}" placeholder="0812345678">
     <label class="f" for="lcL">${L3('LINE สำหรับส่งสลิป (ID, @บัญชี หรือลิงก์)','LINE for slips (ID, @account or link)','发送付款截图的 LINE')}</label><input id="lcL" name="line" maxlength="120" value="${esc(c.line||'')}" placeholder="@xdlearn">
     <div class="acts"><button class="btn" type="submit">${L3('บันทึก','Save','保存')}</button><button class="btn ghost" type="button" data-act="payOpen">${L3('ดูหน้าที่ลูกค้าเห็น','Preview','预览')}</button></div></form></section>
   <section class="card"><h2>${L3('ออกรหัสใหม่','Make new codes','生成兑换码')}</h2><form id="cgF"><div class="two">
     <div><label class="f" for="cgN">${L3('จำนวน','How many','数量')}</label><input id="cgN" name="n" type="number" min="1" max="50" value="1"></div>
     <div><label class="f" for="cgD">${L3('อายุการใช้','Valid for','有效期')}</label><select id="cgD" name="d"><option value="0">${L3('ตลอดชีพ','Lifetime','永久')}</option><option value="30">30 ${L3('วัน','days','天')}</option><option value="90">90 ${L3('วัน','days','天')}</option><option value="365">365 ${L3('วัน','days','天')}</option></select></div></div>
-    <label class="f" for="cgM">${L3('โน้ต (เช่น ชื่อลูกค้า)','Note (e.g. customer name)','备注（如客户名）')}</label><input id="cgM" name="note" maxlength="60">
+    <label class="f" for="cgM">${L3('โน้ต (เช่น ชื่อเล่น หรือเลขออเดอร์)','Note (e.g. nickname or order no.)','备注（如昵称或订单号）')}</label><input id="cgM" name="note" maxlength="60">
     <div class="acts"><button class="btn" type="submit">${L3('ออกรหัส','Make codes','生成')}</button></div></form></section>
   <section class="card"><div class="stats"><div><b>${L.length}</b><span>${L3('รหัสทั้งหมด','All codes','全部')}</span></div><div><b>${free.length}</b><span>${L3('ยังไม่ใช้','Unused','未使用')}</span></div><div><b>${used.length}</b><span>${L3('ใช้แล้ว (ขายได้)','Used (sold)','已使用')}</span></div></div>
     <div class="chips" style="padding:12px 0 6px">${[['free',L3('ยังไม่ใช้','Unused','未使用')],['used',L3('ใช้แล้ว','Used','已使用')],['all',L3('ทั้งหมด','All','全部')]].map(([v,l])=>`<button class="chip ${CD.f===v?'on':''}" data-act="codeF" data-v="${v}">${l}</button>`).join('')}</div>
