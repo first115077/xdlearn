@@ -24,7 +24,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#eef3fb,#070d1f);--card:light-dark(#fff,#101a34);--ink:light-dark(#0f1b3d,#e7edfb);--mute:light-dark(#5b6b8f,#97a6c9);--line:light-dark(#e1e8f5,#223056);--blue:light-dark(#1d4ed8,#6b97ff);--soft:light-dark(#e7eeff,#18254a);--green:light-dark(#0b8f47,#3fdc8a);--red:light-dark(#d33a3f,#ff7378);--amber:light-dark(#b45309,#fbbf24);--violet:light-dark(#6d28d9,#b49bff);--teal:light-dark(#0f766e,#2dd4bf)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0}
+html,body{margin:0;overscroll-behavior-y:none} /* no pull-to-refresh: a stray swipe down must not reload and lose a game in progress */
 body{background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans Thai",system-ui,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 .wrap{max-width:560px;margin:0 auto;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 h1,h2,h3,.num{font-family:Prompt,"IBM Plex Sans Thai",sans-serif}
@@ -67,6 +67,9 @@ a{color:var(--blue)}
 .row:last-child{border-bottom:0}
 .row .t{flex:1}.row .t b{display:block;font-weight:600;overflow-wrap:anywhere}.row .t small{color:var(--mute);font-size:13px;display:block}
 .row .amt{font:600 16px Prompt;white-space:nowrap}
+.slipup.busy{opacity:.6;pointer-events:none}.slipst{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:12px;margin:10px 0;background:color-mix(in srgb,currentColor 6%,transparent)}
+.slipst span{display:grid}.slipst small{color:var(--mute)}.slipst.no b{color:var(--red)}.slipc .sliphd{display:grid;margin-bottom:8px}.slipc .sliphd small{color:var(--mute)}
+.slipimg{display:block;width:100%;padding:0;border:0;background:none}.slipimg img{width:100%;max-height:420px;object-fit:contain;border-radius:12px;background:#fff}.row .bdg{background:var(--red);color:#fff;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700}
 .phgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.phc{display:grid;gap:2px;justify-items:start;align-content:start;text-align:left;padding:14px;border-radius:16px;background:color-mix(in srgb,currentColor 6%,transparent);border:1px solid var(--line);color:inherit;position:relative}
 .phc .phe{font-size:28px;line-height:1.2}.phc b{font-size:15px}.phc small{color:var(--mute);font-size:12.5px}.phc.lk{opacity:.75}.row.phr .t b{font-weight:600}
 .setg{font-size:13px;font-weight:600;color:var(--mute);margin:18px 8px 6px}.row .val{color:var(--mute);font-size:14px;white-space:nowrap}
@@ -2110,7 +2113,7 @@ const Demo = {
   logout(){ this.meId=null; try{ sessionStorage.removeItem('demo-me'); }catch(e){} this.d.me=null; this.persist(); this.emit(); return Promise.resolve(); },
   authKind(){ return 'google'; },
   deleteMe(){ this.sync(); const uid=this.meId; for(const c of ['scores','rscores']) this.d[c]=(this.d[c]||[]).filter(x=>x.uid!==uid);
-    for(const c of ['xp','plan','pro','users']) this.d[c]=(this.d[c]||[]).filter(x=>x.id!==uid); this.persist(); return this.logout(); },
+    for(const c of ['xp','plan','pro','slips','users']) this.d[c]=(this.d[c]||[]).filter(x=>x.id!==uid); this.persist(); return this.logout(); },
   watchDoc(col,id,cb){ return this.watch(col,[],r=>cb(r.find(x=>x.id===id)||null)); },
   redeem(code){ this.sync(); const c=(this.d.codes||[]).find(x=>x.id===code); if(!c) return Promise.reject({code:'bad'}); if(c.used) return Promise.reject({code:'used'});
     const now=Date.now(),me=this.meId,P=this.d.pro=this.d.pro||[],cur=P.find(x=>x.id===me),base=cur&&cur.until>now?cur.until:now,life=!c.days||(cur&&cur.until===0);
@@ -2163,7 +2166,7 @@ const FB = {
     if(this.authKind()==='password') await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,pw||''));
     else await u.reauthenticateWithPopup(new firebase.auth.GoogleAuthProvider());
     for(const c of ['scores','rscores']){ const q=await f.collection(c).where('uid','==',uid).get(); await Promise.all(q.docs.map(d=>d.ref.delete())); }
-    for(const c of ['xp','plan','pro']) await f.collection(c).doc(uid).delete().catch(()=>{});
+    for(const c of ['xp','plan','pro','slips']) await f.collection(c).doc(uid).delete().catch(()=>{});
     await f.collection('users').doc(uid).delete();
     await u.delete(); },
   watch(col,f,cb){ let q=this.fs.collection(col); f.forEach(x=>{ q=q.where(x[0],x[1],x[2]); });
@@ -2215,7 +2218,7 @@ function onMe(me){
 function startSubs(){
   subs.forEach(u=>u()); subs=[]; seenTasks=null; SEEN={}; RG.wk=null; PL.uid=''; if(MN.un){ MN.un(); MN.un=null; } MN.mid=null; T.loaded={}; Object.values(SH.subs).forEach(u=>u()); SH.subs={}; SH.docs={}; G.wk=null;
   const me=T.me,adm=isAdmin(),lead=me.role==='lead';
-  if(LEARN){ subs.push(api.watchDoc('pro',me.uid,d=>{ T.pro=d; rr(); })); subs.push(api.watchDoc('lconf','main',d=>{ T.lconf=d||{}; rr(); })); if(adm) subs.push(api.watch('codes',[],r=>{ T.codes=r; rr(); })); }
+  if(LEARN){ subs.push(api.watchDoc('pro',me.uid,d=>{ const was=isPro(); T.pro=d; if(!was&&isPro()&&T.slip) toast(L3('สลิปผ่านแล้ว ปลดล็อก Pro เรียบร้อย 🎉','Slip approved: Pro unlocked 🎉','付款已确认，Pro 已解锁 🎉'),'ok'); rr(); })); subs.push(api.watchDoc('slips',me.uid,d=>{ T.slip=d; rr(); })); if(adm) subs.push(api.watch('slips',[['status','==','wait']],r=>{ T.slips=r; rr(); })); subs.push(api.watchDoc('lconf','main',d=>{ T.lconf=d||{}; rr(); })); if(adm) subs.push(api.watch('codes',[],r=>{ T.codes=r; rr(); })); }
   if(me.role==='pending'||LEARN){ T.users=[]; T.tasks=[]; T.leaves=[]; T.ots=[]; T.away=[]; T.swaps=[]; T.posts={}; T.chat={}; T.loaded={tasks:1,leaves:1,ots:1,posts:1,chat:1};
     subs.push(api.watch('scores',[['week','==',weekKey()]],r=>{ T.scores=r; rr(); }));
     subs.push(api.watch('rscores',[['week','==',weekKey()]],r=>{ T.rscores=r; rr(); }));
@@ -2350,7 +2353,7 @@ function render(){
   if(!isTeam()&&!PERSONAL_VIEWS.includes(view)) view='home';
   if(LEARN?!LEARN_VIEWS.includes(view):LANG_VIEWS.includes(view)) view='home';
   const qv=$('#qIn')?$('#qIn').value:'',qf=document.activeElement&&document.activeElement.id==='qIn';
-  const V={codes:vCodes,phrase:vPhrase,phrasel:vPhraseL,account:vAccount,hskx:vHskX,flash:vFlash,wordle:vWordle,dummy:vDummy,otdash:vOtDash,exam:vExam,quiz:vQuiz,team:vTeam,game:vGame,stories:vStories,story:vStory,free:vFree,home:vHome,tasks:vTasks,chat:vChat,money:vMoney,more:vMore,leave:vLeave,leavetab:vLeaveTab,party:vParty,room:vRoom,c4local:vC4Local,draw:vDraw,quotes:vQuotes,quote:vQuote,g2048:v2048,planner:vPlanner,repair:vRepair,machine:vMachine,speed:vSpeed,riddle:vRiddle,match:vMatch,dash:vDash,zh:vZh,zhgame:vZhGame,zhlesson:vZhLesson,zhstory:vZhStory,ot:vOt,posts:vPosts,approve:vApprove,members:vMembers};
+  const V={codes:vCodes,slips:vSlips,phrase:vPhrase,phrasel:vPhraseL,account:vAccount,hskx:vHskX,flash:vFlash,wordle:vWordle,dummy:vDummy,otdash:vOtDash,exam:vExam,quiz:vQuiz,team:vTeam,game:vGame,stories:vStories,story:vStory,free:vFree,home:vHome,tasks:vTasks,chat:vChat,money:vMoney,more:vMore,leave:vLeave,leavetab:vLeaveTab,party:vParty,room:vRoom,c4local:vC4Local,draw:vDraw,quotes:vQuotes,quote:vQuote,g2048:v2048,planner:vPlanner,repair:vRepair,machine:vMachine,speed:vSpeed,riddle:vRiddle,match:vMatch,dash:vDash,zh:vZh,zhgame:vZhGame,zhlesson:vZhLesson,zhstory:vZhStory,ot:vOt,posts:vPosts,approve:vApprove,members:vMembers};
   const keepBottom = view==='chat' && (innerHeight+scrollY >= document.body.scrollHeight-120 || render.lastView!=='chat');
   if(view==='chat'&&room) ls.set('seen-'+room,String(Date.now()));
   const html=(V[view]||vHome)(); if(render.lastView===view&&main.firstChild&&!render.full) morph(main,html); else main.innerHTML=html; render.full=false; main.classList.toggle('anim',render.lastView!==view); try{ if(view==='draw'||view==='room') drawAfter(); if(view==='otdash') odFilter(OD.q); if(view==='codes') codesAfter(); if(LEARN&&!isPro()) main.querySelectorAll('[data-act]').forEach(el=>{ if(locked(el.dataset.act,el.dataset)) el.classList.add('lk'); }); if(view==='dummy'&&window.DMY) DMY.after(); }catch(e){}
@@ -2784,7 +2787,7 @@ function vLearnMore(){
   ${demoBanner()}<section class="card"><button class="row acct" data-act="go" data-v="account">${av(u,'lg')}<span class="t"><b>${esc(me.name)}</b><small>${esc(me.email||'')}</small><small>${proBadge()||esc(proLine)}</small></span>${ic('r')}</button></section>
   <h3 class="setg">${L3('สมาชิก','Membership','会员')}</h3><section class="card">
    ${setRow('payOpen','','spark',isPro()?proLine:(PLAY?L3('กรอกรหัส Pro','Enter a Pro code','输入 Pro 兑换码'):L3('ปลดล็อก Pro','Unlock Pro','解锁 Pro')),isPro()?ic('r'):valR(PLAY?'':L3('ดูราคา','See price','看价格')))}
-   ${isAdmin()?setRow('go','codes','check',L3('แอดมิน: รหัสปลดล็อกและราคา','Admin: unlock codes & price','管理员：兑换码和价格')):''}</section>
+   ${isAdmin()?setRow('go','slips','clip',L3('สลิปรอตรวจ','Slips to check','待确认付款'),(T.slips||[]).length?`<span class="bdg">${T.slips.length}</span>${ic('r')}`:undefined)+setRow('go','codes','check',L3('แอดมิน: รหัสปลดล็อกและราคา','Admin: unlock codes & price','管理员：兑换码和价格')):''}</section>
   <h3 class="setg">${L3('การเรียน','Learning','学习')}</h3><section class="card">
    ${setRow('prefAuto','','vol',L3('อ่านออกเสียงอัตโนมัติ','Read words aloud automatically','自动朗读'),swi(autoSay()))}
    ${setRow('prefSpeed','','clock',L3('ความเร็วเสียงอ่าน','Voice speed','朗读速度'),valR(slowVoice()?L3('ช้า','Slow','慢'):L3('ปกติ','Normal','正常')))}</section>
@@ -2824,14 +2827,36 @@ function paySheet(){
    <ul class="pro-l"><li>${L3('ประโยคคุยในชีวิตประจำวันครบ 15 สถานการณ์ (300+ ประโยค)','All 15 everyday-English situations (300+ phrases)','全部 15 个日常英语场景（300+ 句）')}</li><li>${L3('HSK 2–6 เพิ่มอีก 4,800+ คำ พร้อมข้อสอบทุกชุด','HSK 2–6: 4,800+ more words with every set exam','HSK 2–6：再加 4,800+ 词及所有测验')}</li><li>${L3('แฟลชการ์ดอังกฤษครบทุกหมวด และข้อสอบ TOEIC/IELTS ทุกระดับ','Every English flashcard topic and all TOEIC/IELTS levels','全部英语单词卡和托业/雅思全部级别')}</li><li>${L3('นิทานอังกฤษ-จีน และบทเรียนพูดจีนทั้งหมด','All English & Chinese stories and speaking lessons','全部英语/中文故事和口语课')}</li><li>${L3('Wordle โหมดฝึกไม่จำกัด (ฟรีวันละ 2 เกม)','Unlimited Wordle practice (free: 2 a day)','无限 Wordle 练习（免费每天 2 局）')}</li></ul>
    ${pro?`<p class="pos" style="font-weight:700">${L3('คุณใช้ Pro อยู่แล้ว ขอบคุณที่สนับสนุน 🙏','You already have Pro. Thank you! 🙏','你已是 Pro，谢谢支持 🙏')}</p>`:PLAY?'':price&&pp?`<div class="pro-p"><b>${money(price).replace(/\.00$/,'')} ฿</b> <span>${esc(c.term||L3('ใช้ได้ตลอด','lifetime','永久'))}</span></div>
    <div class="ppqr" id="ppqr" aria-label="PromptPay QR"></div>
-   <ol class="pro-s"><li>${L3('สแกน QR ด้วยแอปธนาคาร (PromptPay) แล้วจ่าย','Scan with your banking app (PromptPay) and pay','用银行 App 扫码（PromptPay）付款')}</li><li>${L3('ส่งสลิป + อีเมลนี้ให้แอดมิน','Send the slip and this email to the admin','把付款截图和这个邮箱发给管理员')}: <b>${esc(T.me.email||T.me.name)}</b></li><li>${L3('ได้รหัสแล้วกรอกด้านล่าง','Enter the code you receive below','收到兑换码后在下面输入')}</li></ol>
-   ${c.line?`<a class="btn full" href="${escR(lineUrl(c.line))}" target="_blank" rel="noopener noreferrer">${L3('ส่งสลิปทาง LINE','Send the slip on LINE','通过 LINE 发送')}</a>`:''}`:`<p class="note">${L3('ยังไม่เปิดขาย ติดต่อแอดมินเพื่อขอรหัส','Not on sale yet: ask the admin for a code','尚未开售：请联系管理员')}</p>`}
+   <ol class="pro-s"><li>${L3('สแกน QR ด้วยแอปธนาคาร (PromptPay) แล้วจ่าย','Scan with your banking app (PromptPay) and pay','用银行 App 扫码（PromptPay）付款')}</li><li>${L3('แนบรูปสลิปด้านล่าง','Attach the slip below','在下面上传付款截图')}</li><li>${L3('แอดมินตรวจแล้ว Pro จะปลดล็อกให้เอง ไม่ต้องกรอกรหัส','Once the admin checks it, Pro unlocks by itself: no code needed','管理员确认后自动解锁 Pro，无需兑换码')}</li></ol>${slipBox()}
+   ${c.line?`<a class="btn ghost full" href="${escR(lineUrl(c.line))}" target="_blank" rel="noopener noreferrer">${L3('มีปัญหา? ทักแอดมินทาง LINE','A problem? Message the admin on LINE','有问题？LINE 联系管理员')}</a>`:''}`:`<p class="note">${L3('ยังไม่เปิดขาย ติดต่อแอดมินเพื่อขอรหัส','Not on sale yet: ask the admin for a code','尚未开售：请联系管理员')}</p>`}
    <h3 style="margin-top:16px">${PLAY?L3('กรอกรหัสปลดล็อก Pro','Enter your Pro unlock code','输入 Pro 兑换码'):L3('มีรหัสปลดล็อกแล้ว?','Have an unlock code?','已有兑换码？')}</h3><form id="rdF" class="rdf"><input id="rdIn" placeholder="XD-XXXX-XXXX" autocomplete="off" autocapitalize="characters" maxlength="14" aria-label="${L3('รหัสปลดล็อก','Unlock code','兑换码')}"><button class="btn" type="submit">${L3('ปลดล็อก','Unlock','解锁')}</button></form>`,async el=>{
     const box=el.querySelector('#ppqr'); if(box){ try{ const q=await qrSvg(ppPayload(pp,price)); box.innerHTML=q.createSvgTag({cellSize:5,margin:3,scalable:true}); }catch(e){ box.innerHTML=`<p style="color:#111;text-align:center;padding-top:80px">PromptPay<br><b>${esc(pp)}</b></p>`; } }
+    const si=el.querySelector('#proSlipIn'); if(si) si.onchange=async()=>{ const f=si.files&&si.files[0]; if(!f) return;
+      if(!/^image\//.test(f.type)){ toast(L3('เลือกไฟล์รูปภาพ','Pick an image file','请选择图片'),'err'); return; }
+      const lb=el.querySelector('.slipup'); if(lb) lb.classList.add('busy');
+      try{ let img=await shrinkImg(f,900,.6); if(img.length>150000) img=await shrinkImg(f,700,.45); if(img.length>150000) throw new Error('big');
+        await api.set('slips',T.me.uid,{img,amt:price,at:Date.now(),status:'wait',name:String(T.me.name||'').slice(0,40)});
+        toast(L3('ส่งสลิปแล้ว รอแอดมินตรวจ','Slip sent: waiting for the admin','已提交，等待管理员确认'),'ok'); closeSheet(); }
+      catch(x){ if(lb) lb.classList.remove('busy'); toast(L3('ส่งสลิปไม่สำเร็จ ลองใหม่อีกครั้ง','Could not send the slip: try again','提交失败，请重试'),'err'); } };
     el.querySelector('#rdF').onsubmit=async e=>{ e.preventDefault(); const code=codeNorm(el.querySelector('#rdIn').value); if(code.length<10){ toast(L3('รหัสไม่ครบ','The code is too short','兑换码不完整'),'err'); return; }
       const b=e.target.querySelector('button'); b.disabled=true;
       try{ await api.redeem(code); closeSheet(); toast(L3('ปลดล็อก Pro แล้ว ขอบคุณครับ 🎉','Pro unlocked. Thank you! 🎉','已解锁 Pro，谢谢！🎉'),'ok'); }
       catch(x){ b.disabled=false; toast(x&&x.code==='used'?L3('รหัสนี้ถูกใช้ไปแล้ว','This code has already been used','兑换码已被使用'):x&&x.code==='bad'?L3('ไม่พบรหัสนี้ ตรวจอีกครั้ง','Code not found: check it again','找不到兑换码'):L3('ปลดล็อกไม่สำเร็จ ลองใหม่อีกครั้ง','Could not unlock: try again','解锁失败，请重试'),'err'); } }; });
+}
+// Slip upload: the learner attaches a transfer slip, the admin approves it and Pro unlocks (no code to send)
+function slipBox(){ const x=T.slip;
+  if(x&&x.status==='wait') return `<div class="slipst wait">${ic('clock')}<span><b>${L3('ส่งสลิปแล้ว รอแอดมินตรวจ','Slip sent: waiting for the admin','已提交，等待确认')}</b><small>${L3('ปกติไม่เกินไม่กี่ชั่วโมง Pro จะปลดล็อกให้เองเมื่อผ่าน','Usually within a few hours. Pro unlocks by itself once approved','通常几小时内，通过后自动解锁')}</small></span></div>`;
+  const no=x&&x.status==='no'?`<div class="slipst no">${ic('x')}<span><b>${L3('สลิปที่ส่งมาไม่ผ่าน','Your slip was not approved','付款截图未通过')}</b><small>${L3('ตรวจยอดเงินแล้วแนบใหม่ หรือทักแอดมินทาง LINE','Check the amount and attach it again, or message the admin','请核对金额后重新上传，或联系管理员')}</small></span></div>`:'';
+  return no+`<label class="btn full slipup">${ic('img')} ${L3('แนบสลิปการโอน','Attach the transfer slip','上传转账截图')}<input id="proSlipIn" type="file" accept="image/*" hidden></label>`; }
+const SL={};
+function vSlips(){
+  if(!isAdmin()){ view='home'; return vLearnHome(); }
+  const L=(T.slips||[]).slice().sort((a,b)=>(a.at||0)-(b.at||0)),price=num((T.lconf||{}).price);
+  return head(L3('สลิปรอตรวจ','Slips to check','待确认付款'),`<p class="sub">${L.length} ${L3('รายการ','waiting','条')}</p>`)+(L.length?L.map(x=>`<section class="card slipc">
+   <div class="sliphd"><b>${esc(x.name||'-')}</b><small>${x.at?esc(sd(ymd(new Date(x.at)))+' '+new Date(x.at).toTimeString().slice(0,5)):''} · ${L3('ยอดที่ต้องจ่าย','Price','应付')} ${money(num(x.amt)||price).replace(/\.00$/,'')} ฿</small></div>
+   ${x.img?`<button class="slipimg" data-act="slipZoom" data-id="${x.id}"><img src="${escR(x.img)}" alt="${L3('สลิป','Slip','付款截图')}"></button>`:''}
+   <p class="note">${L3('ตรวจในแอปธนาคารว่าเงินเข้าจริง ยอดตรง และวันเวลาตรงก่อนอนุมัติ','Check in your banking app that the money arrived, the amount and time match, before approving','批准前请在银行 App 确认已到账、金额和时间正确')}</p>
+   <div class="acts"><button class="btn ghost" data-act="slipNo" data-id="${x.id}">${L3('ไม่ผ่าน','Reject','拒绝')}</button><button class="btn" data-act="slipOk" data-id="${x.id}">${ic('check')} ${L3('อนุมัติ ปลดล็อก Pro','Approve: unlock Pro','批准并解锁 Pro')}</button></div></section>`).join(''):`<section class="card"><p class="note">${L3('ไม่มีสลิปรอตรวจ','No slips waiting','没有待确认的付款')}</p></section>`);
 }
 const CD={f:'free'};
 function vCodes(){
@@ -4323,7 +4348,7 @@ document.addEventListener('visibilitychange',()=>{
 const isTeam = () => !!T.me && T.me.role!=='pending';
 /* XD Learn: free tier + Pro unlock codes */
 const LANG_VIEWS=['phrase','phrasel','flash','wordle','hskx','zh','zhgame','zhlesson','zhstory','game','stories','story','exam','quiz','match'];
-const LEARN_VIEWS=['home','more','free','codes','account',...LANG_VIEWS,'dummy','party','room','c4local','draw','quotes','quote','g2048','planner','riddle'];
+const LEARN_VIEWS=['home','more','free','codes','account','slips',...LANG_VIEWS,'dummy','party','room','c4local','draw','quotes','quote','g2048','planner','riddle'];
 const isPro=()=>!LEARN||isAdmin()||!!(T.pro&&(T.pro.until===0||T.pro.until>Date.now()));
 // Free tier: enough to really use the app every day; Pro = the advanced half
 const FREE={phrase:4, hsk:1, story:4, zhLesson:4, zhStory:2, wdPractice:2, exam:['general:easy','general:mid','toeic:easy','ielts:easy'],
@@ -4342,7 +4367,7 @@ function locked(a,d){ if(!LEARN||isPro()) return false;
   if(a==='wdMode') return d.m==='practice'&&!wdLoad().practice&&wdFreeLeft()<=0;
   if(a==='wdNew') return wdFreeLeft()<=0;
   return false; }
-const PERSONAL_VIEWS = ['home','codes','phrase','phrasel','account','hskx','flash','wordle','dummy','party','room','c4local','draw','quotes','quote','g2048','planner','leavetab','speed','riddle','match','zh','zhgame','zhlesson','zhstory','money','free','game','stories','story','exam','quiz','more'];
+const PERSONAL_VIEWS = ['home','codes','slips','phrase','phrasel','account','hskx','flash','wordle','dummy','party','room','c4local','draw','quotes','quote','g2048','planner','leavetab','speed','riddle','match','zh','zhgame','zhlesson','zhstory','money','free','game','stories','story','exam','quiz','more'];
 const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
 function appBtn([a,v,l,i,c,b,sub]){
   return `<button class="app" data-act="${a}" data-v="${esc(v)}" data-k="${esc(v)}" data-type="${esc(v)}"${sub?` data-sub="${sub}"`:''}><span class="ic ${c}">${ic(i)}</span><span class="al">${l}</span>${b?`<span class="dot">${b>99?'99+':b}</span>`:''}</button>`;
@@ -5110,6 +5135,10 @@ const ACT={
     if(EX.i+1>=EX.qs.length){ const k=`ex-${EX.k}-${EX.lv}`,b=ls.get(k); if(b==null||b===''||EX.score>num(b)) ls.set(k,String(EX.score)); } render(); },
   exNext:()=>{ EX.i++; EX.pick=null; if(EX.i>=EX.qs.length&&EX.score) addXP(EX.score*3,'exam'); render(); scrollTo(0,0); },
   joinTeam:d=>run(api.upd('users',T.me.uid,{mode:d.v})).then(ok=>ok&&toast(d.v==='team'?'ส่งคำขอเข้าทีมแล้ว รอแอดมินอนุมัติ':'ยกเลิกคำขอแล้ว',d.v==='team'?'ok':'info')),
+  slipZoom:d=>{ const x=(T.slips||[]).find(s=>s.id===d.id); if(x&&x.img) sheet(L3('สลิป','Slip','付款截图'),`<img src="${escR(x.img)}" alt="" style="width:100%;border-radius:12px">`); },
+  slipOk:async d=>{ if(SL[d.id]) return; SL[d.id]=1; try{ await api.set('pro',d.id,{code:'SLIP',at:Date.now(),until:0}); await api.upd('slips',d.id,{status:'ok',img:''}); toast(L3('อนุมัติแล้ว ลูกค้าได้ Pro ทันที','Approved: the customer has Pro now','已批准，客户已获得 Pro'),'ok'); }
+    catch(e){ toast(L3('อนุมัติไม่สำเร็จ','Could not approve','批准失败'),'err'); } finally{ delete SL[d.id]; } },
+  slipNo:async d=>{ try{ await api.upd('slips',d.id,{status:'no',img:''}); toast(L3('แจ้งลูกค้าว่าไม่ผ่านแล้ว','Marked as not approved','已标记为未通过')); }catch(e){ toast(L3('บันทึกไม่สำเร็จ','Could not save','保存失败'),'err'); } },
   phOpen:d=>{ PH.id=d.id; ACT.go({v:'phrasel'}); },
   prefAuto:()=>{ PREF.set('autosay',!autoSay()); render(); },
   prefSpeed:()=>{ PREF.set('speed',slowVoice()?'normal':'slow'); render(); say('Hello'); },

@@ -100,6 +100,8 @@ service cloud.firestore {
       allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
       allow list: if isAdmin();
       allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);   // part of deleting one's own account
+      // the admin grants Pro directly when approving a payment slip
+      allow create, update: if isAdmin() && d().keys().hasOnly(['code', 'at', 'until']) && d().code is string && d().until is int;
       allow create, update: if signedIn() && request.auth.uid == uid
                     && d().keys().hasOnly(['code', 'at', 'until']) && d().code is string && d().until is int
                     && exists(codePath(d().code)) && get(codePath(d().code)).data.used == false
@@ -113,6 +115,20 @@ service cloud.firestore {
       allow read: if true;
       allow write: if isAdmin() && d().keys().hasOnly(['price', 'term', 'pp', 'line', 'at'])
                    && d().price is number && str(d().term, 30) && str(d().pp, 13) && str(d().line, 120);
+    }
+
+    // Payment slips: a learner uploads one slip image for review; only an admin approves or rejects it
+    match /slips/{uid} {
+      allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow create, update: if signedIn() && request.auth.uid == uid
+                    && d().keys().hasOnly(['img', 'amt', 'at', 'status', 'name'])
+                    && d().status == 'wait' && isImg(d().img, 160000)
+                    && d().amt is number && d().at is int && str(d().name, 40)
+                    && (resource == null || resource.data.status != 'ok');
+      allow update: if isAdmin() && onlyChanges(['status', 'img'])
+                    && d().status in ['ok', 'no'] && d().img == '';
+      allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
     }
   }
 }

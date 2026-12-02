@@ -98,6 +98,22 @@ await check('learner cannot write someone else\'s XP', 'deny', () => setDoc(doc(
 await check('learner cannot read someone else\'s planner', 'deny', () => getDoc(doc(db('eve'), 'plan/bob')));
 await check('room cannot be created in someone else\'s name', 'deny', () => setDoc(doc(db('eve'), 'rooms/ABCDE'), { code: 'ABCDE', host: 'bob', guest: '', status: 'wait', game: 'c4', hostName: 'b' }));
 await check('unknown collections are closed', 'deny', () => setDoc(doc(db('eve'), 'tasks/x'), { title: 'x' }));
+// --- payment slips: learner uploads, only the admin approves
+const IMG = 'data:image/jpeg;base64,' + 'A'.repeat(400);
+const slip = (o = {}) => ({ img: IMG, amt: 49, at: Date.now(), status: 'wait', name: 'Alice', ...o });
+await check('learner can upload own slip', 'allow', () => setDoc(doc(db('alice'), 'slips/alice'), slip()));
+await check('learner cannot mark own slip approved', 'deny', () => setDoc(doc(db('alice'), 'slips/alice'), slip({ status: 'ok' })));
+await check('learner cannot upload a slip for someone else', 'deny', () => setDoc(doc(db('eve'), 'slips/alice'), slip()));
+await check('slip must be an image', 'deny', () => setDoc(doc(db('alice'), 'slips/alice'), slip({ img: 'javascript:alert(1)' })));
+await check('learner cannot see other slips', 'deny', () => getDoc(doc(db('eve'), 'slips/alice')));
+await check('learner cannot list slips', 'deny', () => getDocs(collection(db('eve'), 'slips')));
+await check('learner cannot grant Pro without a code', 'deny', () => setDoc(doc(db('alice'), 'pro/alice'), { code: 'SLIP', at: 1, until: 0 }));
+await check('admin can list slips', 'allow', () => getDocs(collection(db('admin'), 'slips')));
+await check('admin can grant Pro for a slip', 'allow', () => setDoc(doc(db('admin'), 'pro/alice'), { code: 'SLIP', at: 1, until: 0 }));
+await check('admin can approve a slip', 'allow', () => updateDoc(doc(db('admin'), 'slips/alice'), { status: 'ok', img: '' }));
+await check('approved slip cannot be re-uploaded', 'deny', () => setDoc(doc(db('alice'), 'slips/alice'), slip()));
+await check('learner can delete own slip', 'allow', () => deleteDoc(doc(db('alice'), 'slips/alice')));
+
 // --- account deletion (Google Play requirement): own data only
 await check('learner cannot delete someone else\'s score', 'deny', () => deleteDoc(doc(db('alice'), 'scores/eve_2026-W49')));
 await check('learner cannot delete someone else\'s XP', 'deny', () => deleteDoc(doc(db('alice'), 'xp/eve')));
