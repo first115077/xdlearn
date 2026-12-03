@@ -2339,7 +2339,7 @@ function vLogin(){
   <label class="f" for="ap">รหัสผ่าน</label><input id="ap" name="pw" type="password" required minlength="6" autocomplete="${reg?'new-password':'current-password'}">
   <div class="acts"><button class="btn" type="submit">${reg?'สมัครสมาชิก':'เข้าสู่ระบบ'}</button></div></form>
   <div class="acts" style="margin-top:6px"><button class="lnk" data-act="authMode">${reg?'มีบัญชีแล้ว? เข้าสู่ระบบ':'ยังไม่มีบัญชี? สมัครใหม่'}</button>${reg?'':`<button class="lnk" data-act="forgot">ลืมรหัสผ่าน</button>`}</div>
-  <p class="note">สมัครแล้วใช้ส่วนตัวได้ทันที (จดรายรับ-รายจ่าย เงินเดือน OT เกม) ถ้าจะใช้กับทีม กด "ขอเข้าทีม" ในหน้าแรก</p></section>
+  <p class="note">${LEARN?L3('สมัครฟรี ใช้ได้ทันที บทเรียนและความคืบหน้าจะซิงก์ทุกเครื่องที่ล็อกอิน','Free sign-up, ready to use: your lessons and progress sync to every device you sign in on','免费注册，立即可用：学习进度会同步到你登录的每台设备'):'สมัครแล้วใช้ส่วนตัวได้ทันที (จดรายรับ-รายจ่าย เงินเดือน OT เกม) ถ้าจะใช้กับทีม กด "ขอเข้าทีม" ในหน้าแรก'}</p></section>
   ${standaloneMode()?'':`<section class="card">${deferred?`<button class="btn full" data-act="doInstall">${ic('dl')} ติดตั้งแอป</button>`:`<a class="btn ghost full" href="install.html">${ic('dl')} ติดตั้งแอปลงมือถือ</a>`}</section>`}</div>`;
 }
 function bindLogin(){
