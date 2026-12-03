@@ -2112,8 +2112,14 @@ const FB = {
     for(const c of ['xp','plan','pro','slips','tokens']) await f.collection(c).doc(uid).delete().catch(()=>{});
     await f.collection('users').doc(uid).delete();
     await u.delete(); },
+  // a brand-new account's profile is still being written when the first listeners start, so the rules
+  // briefly refuse them: retry quietly a few times before telling the user anything
   watch(col,f,cb){ let q=this.fs.collection(col); f.forEach(x=>{ q=q.where(x[0],x[1],x[2]); });
-    return q.onSnapshot(s=>cb(s.docs.map(d=>({id:d.id,...d.data()}))),e=>{ console.warn(col,e); toast('โหลดข้อมูล ('+col+') ไม่ได้: '+e.code); }); },
+    let un=null,dead=false,tries=0;
+    const go=()=>{ un=q.onSnapshot(s=>{ tries=0; cb(s.docs.map(d=>({id:d.id,...d.data()}))); },e=>{ if(dead) return;
+      if(e.code==='permission-denied'&&tries<5){ tries++; setTimeout(()=>{ if(!dead) go(); },1200*tries); return; }
+      console.warn(col,e); toast('โหลดข้อมูล ('+col+') ไม่ได้: '+e.code); }); };
+    go(); return ()=>{ dead=true; if(un) un(); }; },
   add(col,o){ return this.fs.collection(col).add(o); },
   set(col,id,o){ return this.fs.collection(col).doc(id).set(o); },
   async get(col,id){ const d=await this.fs.collection(col).doc(id).get(); return d.exists?{id:d.id,...d.data()}:null; },
