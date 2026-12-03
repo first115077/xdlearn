@@ -67,6 +67,8 @@ a{color:var(--blue)}
 .row:last-child{border-bottom:0}
 .row .t{flex:1}.row .t b{display:block;font-weight:600;overflow-wrap:anywhere}.row .t small{color:var(--mute);font-size:13px;display:block}
 .row .amt{font:600 16px Prompt;white-space:nowrap}
+.newtag{position:absolute;top:2px;right:8px;background:linear-gradient(90deg,#f43f5e,#f97316);color:#fff;font:800 10px Prompt,system-ui;padding:1px 6px;border-radius:99px;box-shadow:0 2px 6px #0004}
+.gohint{display:flex;gap:12px;align-items:center;width:calc(100% - 32px);text-align:left;color:inherit}.gohint span{display:grid;flex:1}.gohint small{color:var(--mute)}.gohint>svg:first-child{color:var(--blue)}
 .slipban{display:flex;gap:12px;align-items:center;width:calc(100% - 32px);text-align:left;color:inherit}.slipban span{display:grid;flex:1}.slipban small{color:var(--mute)}.slipban.no b{color:var(--red)}
 .zvh{padding-left:20px;margin:10px 0 14px}.zvh li{margin:6px 0}
 .slipup.busy{opacity:.6;pointer-events:none}.slipst{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:12px;margin:10px 0;background:color-mix(in srgb,currentColor 6%,transparent)}
@@ -2313,10 +2315,10 @@ function render(){
   const qi=$('#qIn'); if(qi&&qv){ qi.value=qv; } if(qi&&qf) qi.focus();
   nav.hidden=false;
   const u=unread(),o=myOpen();
-  const navs=LEARN?[['home','home','หน้าแรก',0],['flash','book','แฟลชการ์ด',0],['zh','chat','ภาษาจีน',0],['free','spark','เกม',0],['more','gear','ตั้งค่า',0]]:isTeam()?[['home','home','หน้าแรก',0],['tasks','clip','รายการงาน',o],['chat','chat','แชท',u],['money','wallet','เงิน&OT',0],['free','spark','ยามว่าง',0],['more','more','เพิ่มเติม',isLead()?pendingAppr().length:0]]:[['home','home','หน้าแรก',0],['money','wallet','เงิน&OT',0],['free','spark','ยามว่าง',0],['more','more','เพิ่มเติม',0]];
+  const navs=LEARN?[['home','home',L3('เรียน','Learn','学习'),0],['free','spark',L3('เกม','Games','游戏'),0],['planner','cal',L3('แพลนเนอร์','Planner','计划'),plLeft(todayK())],['more','gear',L3('ตั้งค่า','Settings','设置'),0]]:isTeam()?[['home','home','หน้าแรก',0],['tasks','clip','รายการงาน',o],['chat','chat','แชท',u],['money','wallet','เงิน&OT',0],['free','spark','ยามว่าง',0],['more','more','เพิ่มเติม',isLead()?pendingAppr().length:0]]:[['home','home','หน้าแรก',0],['money','wallet','เงิน&OT',0],['free','spark','ยามว่าง',0],['more','more','เพิ่มเติม',0]];
   nav.style.gridTemplateColumns=`repeat(${navs.length},minmax(0,1fr))`;
   nav.innerHTML=navs
-    .map(([v,i,l,b])=>`<button data-act="go" data-v="${v}" class="${view===v?'on':''}" aria-label="${l}">${ic(i)}${l}${b?`<span class="dot">${b>99?'99+':b}</span>`:''}</button>`).join('');
+    .map(([v,i,l,b])=>`<button data-act="go" data-v="${v}" class="${(LEARN?tabOf(view):view)===v?'on':''}" aria-label="${l}">${ic(i)}${l}${b?`<span class="dot">${b>99?'99+':b}</span>`:''}</button>`).join('');
   comp.classList.toggle('on',view==='chat');
   if(view==='chat'){ ls.set('seen-'+room,String(Date.now())); if(keepBottom) scrollTo(0,document.body.scrollHeight); }
   nav.querySelectorAll('button').forEach(b=>{ const k=b.dataset.v,dt=b.querySelector('.dot'),n=dt?num(dt.textContent):0; if(n>(render.badges[k]||0)&&dt) dt.classList.add('pop'); render.badges[k]=n; });
@@ -2696,17 +2698,21 @@ function proBadge(){ if(!LEARN) return ''; const p=T.pro; if(isAdmin()&&!p) retu
   return isPro()?`<span class="probadge">PRO${p&&p.until?' · '+L3('ถึง ','until ','至 ')+sd(ymd(new Date(p.until))):''}</span>`:''; }
 function vLearnHome(){
   const me=T.me,pro=isPro();
-  const en=[['phGo','en','คุยในชีวิตประจำวัน','chat','c-green',0],['go','talk','บทสนทนาการ์ตูน','play','c-pink',0],['go','flash','แฟลชการ์ด','book','c-blue',0],['go','wordle','Wordle','grid','c-amber',0],['go','game','เกมทายคำ','spark','c-indigo',0],['go','match','จับคู่คำ','swap','c-violet',0],['go','stories','นิทานอังกฤษ','clip','c-green',0],['go','exam','TOEIC / IELTS','check','c-amber',0],['go','quotes','คำคมอังกฤษ','spark','c-pink',0]];
-  const zh=[['phGo','zh','คุยในชีวิตประจำวัน','chat','c-red',0],['hsOpen','','HSK 1–6','book','c-red',0],['zhGo','talk','ฝึกพูดจีน','mic','c-red',0],['zhGo','story','นิทานจีน','clip','c-red',0],['zhGo','game','เกมคำจีน','spark','c-red',0]];
-  const fun=[['go','party','เล่นกับเพื่อน','users','c-violet',0],['go','draw','วาดตามคำบอก','img','c-pink',0],['go','g2048','2048','grid','c-amber',0],['go','riddle','ทายปริศนา','bulb','c-pink',0],['go','planner','แพลนเนอร์','check','c-indigo',plLeft(todayK())]];
+  const en=[['go','talk',L3('บทสนทนาการ์ตูน','Cartoon talks','动画对话'),'play','c-pink',0,'new'],['phGo','en',L3('ประโยคในชีวิตประจำวัน','Everyday phrases','日常用语'),'chat','c-green',0],['go','flash',L3('แฟลชการ์ด','Flashcards','单词卡'),'book','c-blue',0],['go','stories',L3('นิทานอังกฤษ','English stories','英语故事'),'clip','c-teal',0],['go','exam','TOEIC / IELTS','check','c-amber',0],['go','quotes',L3('คำคมอังกฤษ','English quotes','英语名言'),'mega','c-violet',0]];
+  const zh=[['phGo','zh',L3('ประโยคในชีวิตประจำวัน','Everyday phrases','日常用语'),'chat','c-red',0],['hsOpen','',L3('คำศัพท์ HSK 1–6','HSK 1–6 words','HSK 1–6 词汇'),'book','c-red',0],['zhGo','talk',L3('ฝึกพูดจีน','Speaking','口语'),'mic','c-red',0],['zhGo','story',L3('นิทานจีน','Chinese stories','中文故事'),'clip','c-red',0]];
   return `<header class="hero"><div class="toprow">${av(userOf(me.uid)||me)}<div class="who"><small>${L3('สวัสดี','Hello','你好')}</small><b>${esc(me.name)}</b><span class="tag"><i></i>XD Learn ${proBadge()}</span></div>
     <button class="ib" data-act="lang" aria-label="ภาษา" style="font:600 14px Prompt">${({th:'TH',en:'EN',zh:'中'})[LANG]}</button></div></header>
-  ${demoBanner()}${xpCard(true)}${!pro&&T.slip&&T.slip.status==='no'?`<button class="card slipban no" data-act="payOpen">${ic('x')}<span><b>${L3('สลิปไม่ผ่าน','Slip not approved','付款截图未通过')}</b><small>${esc(whyTxt(T.slip.why)||L3('แตะเพื่อดูรายละเอียดและแนบใหม่','Tap for details and to try again','点按查看并重新上传'))}</small></span>${ic('r')}</button>`:!pro&&T.slip&&T.slip.status==='wait'?`<button class="card slipban" data-act="payOpen">${ic('clock')}<span><b>${L3('ส่งสลิปแล้ว รอแอดมินตรวจ','Slip sent: waiting for the admin','已提交，等待确认')}</b><small>${L3('Pro จะปลดล็อกให้เองเมื่อผ่าน','Pro unlocks by itself once approved','通过后自动解锁 Pro')}</small></span></button>`:''}${pro?'':`<section class="card probuy"><div><b>⭐ ${L3('ปลดล็อก Pro','Unlock Pro','解锁 Pro')}</b><small>${L3('ประโยคคุย 15 สถานการณ์ · HSK 2–6 · แฟลชการ์ดทุกหมวด · TOEIC/IELTS ทุกระดับ · นิทานทั้งหมด · Wordle ไม่จำกัด','15 everyday situations · HSK 2–6 · every flashcard topic · all TOEIC/IELTS levels · all stories · unlimited Wordle','15 个日常场景 · HSK 2–6 · 全部单词卡 · 托业/雅思全部级别 · 全部故事 · 无限 Wordle')}</small></div><button class="btn sm" data-act="payOpen">${PLAY?L3('ใส่รหัส','Enter code','输入兑换码'):L3('ดูราคา','See price','看价格')}</button></section>`}
+  ${demoBanner()}${xpCard(false)}
   ${section('🇬🇧 '+L3('ภาษาอังกฤษ','English','英语'),'pl',en)}
   ${section('🇨🇳 '+L3('ภาษาจีน','Chinese','中文'),'pp',zh)}
+  ${!pro&&T.slip&&T.slip.status==='no'?`<button class="card slipban no" data-act="payOpen">${ic('x')}<span><b>${L3('สลิปไม่ผ่าน','Slip not approved','付款截图未通过')}</b><small>${esc(whyTxt(T.slip.why)||L3('แตะเพื่อดูรายละเอียดและแนบใหม่','Tap for details and to try again','点按查看并重新上传'))}</small></span>${ic('r')}</button>`:!pro&&T.slip&&T.slip.status==='wait'?`<button class="card slipban" data-act="payOpen">${ic('clock')}<span><b>${L3('ส่งสลิปแล้ว รอแอดมินตรวจ','Slip sent: waiting for the admin','已提交，等待确认')}</b><small>${L3('Pro จะปลดล็อกให้เองเมื่อผ่าน','Pro unlocks by itself once approved','通过后自动解锁 Pro')}</small></span></button>`:''}${pro?'':`<section class="card probuy"><div><b>⭐ ${L3('ปลดล็อก Pro','Unlock Pro','解锁 Pro')}</b><small>${L3('ข้อสอบ TOEIC และ IELTS ทุกระดับ ทำได้ไม่จำกัด · ส่วนอื่นในแอปใช้ฟรีทั้งหมด','Unlimited TOEIC and IELTS practice at every level · everything else is free','托业和雅思全部级别无限练习 · 其他内容全部免费')}</small></div><button class="btn sm" data-act="payOpen">${PLAY?L3('ใส่รหัส','Enter code','输入兑换码'):L3('ดูราคา','See price','看价格')}</button></section>`}
   ${dwCard()}
-  ${section(L3('เกม & อื่นๆ','Games & more','游戏和其他'),'pt',fun)}`;
+  <button class="card gohint" data-act="go" data-v="free">${ic('spark')}<span><b>${L3('เกมฝึกคำศัพท์ อยู่ที่แท็บ "เกม"','Word games are in the Games tab','单词游戏在「游戏」页')}</b><small>Wordle · ${L3('เกมทายคำ · จับคู่คำ · เกมคำจีน · วาดตามคำบอก','Guess the word · Match · Chinese game · Drawing','猜词 · 配对 · 中文游戏 · 画画')}</small></span>${ic('r')}</button>`;
 }
+// Learn app: which bottom tab a page belongs to, and where its back button leads
+const GAME_VIEWS=['free','wordle','game','match','zhgame','party','room','c4local','draw','g2048','riddle'];
+const SET_VIEWS=['more','account','codes','slips'];
+const tabOf=v=>GAME_VIEWS.includes(v)||(v==='zh'&&ZS.tab==='game')?'free':SET_VIEWS.includes(v)?'more':v==='planner'?'planner':'home';
 // Animated conversations: short stories where cartoon characters act out each line (talk.js, loaded on demand)
 const TK={id:'',i:0,auto:false};
 function needTalk(){ if(window.TALK) return ''; if(!needTalk.l){ needTalk.l=1; loadScript('talk.js').then(()=>{ needTalk.l=0; render(); }).catch(()=>{ needTalk.l=0; toast(L3('โหลดบทสนทนาไม่ได้ ลองใหม่อีกครั้ง','Could not load the conversations','无法加载对话'),'err'); }); }
@@ -3237,6 +3243,23 @@ const LEISURE=[
   {icon:'play',color:'c-red',title:'ดูหนังสั้น AI',desc:'ซีรีส์และหนังสั้นออนไลน์ สมัครสมาชิกและเลือกแพ็กเกจเองที่เว็บ',url:'https://ahmuayseries.com/login',host:'ahmuayseries.com'}
 ];
 function vFree(){
+  if(!LEARN) return vFreeOffice();
+  const row=(v,icn,col,t,d,act='go')=>`<button class="row" data-act="${act}" data-v="${v}"><span class="tile" style="min-height:0;padding:0;border:0;box-shadow:none;background:none"><span class="ic ${col}">${ic(icn)}</span></span><span class="t"><b>${t}</b><small>${d}</small></span>${ic('r')}</button>`;
+  return `<header class="hero sm"><div class="toprow"><h1>${L3('เกม','Games','游戏')}</h1></div></header>
+  <section class="card"><h2>🇬🇧 ${L3('เกมคำศัพท์อังกฤษ','English word games','英语单词游戏')}</h2>
+  ${row('wordle','grid','c-amber','Wordle',L3('ทายคำ 5 ตัวอักษรใน 6 ครั้ง มีคำใหม่ทุกวัน','Guess the 5-letter word in 6 tries, a new word every day','6 次内猜出 5 个字母的单词，每天一个新词'))}
+  ${row('game','eye','c-indigo',L3('เกมทายคำ','Guess the word','猜单词'),L3('ดูคำแปลแล้วเดาตัวอักษรทีละตัว','Read the meaning and guess the letters','看意思猜字母'))}
+  ${row('match','swap','c-violet',L3('จับคู่คำ','Match the words','单词配对'),L3('จับคู่คำอังกฤษกับคำแปลให้เร็วที่สุด','Match English words with their meanings, fast','尽快把英语和意思配对'))}</section>
+  <section class="card"><h2>🇨🇳 ${L3('เกมภาษาจีน','Chinese game','中文游戏')}</h2>
+  ${row('game','spark','c-red',L3('เกมคำจีน','Chinese word game','中文单词游戏'),L3('ฟังเสียงหรือดูภาพ แล้วเลือกคำจีนที่ถูก','Listen or look, then pick the right Chinese word','听或看图，选出正确的中文'),'zhGo')}</section>
+  <section class="card"><h2>🎉 ${L3('เล่นสนุก','Just for fun','休闲')}</h2>
+  ${row('party','users','c-violet',L3('เล่นกับเพื่อน','Play with a friend','和朋友玩'),L3('เรียง 4 · แข่งตอบศัพท์ · แข่งวาดรูป สร้างห้องแล้วส่งรหัสให้เพื่อน','Connect 4, word race, drawing duel: make a room and send the code','四子棋、单词赛、画画对决：建房间发代码'))}
+  ${row('draw','img','c-pink',L3('วาดตามคำบอก','Draw from memory','凭记忆画画'),L3('จำภาพแล้ววาดให้เหมือน แอปให้คะแนนเต็ม 10','Memorise a picture, draw it, get a score out of 10','记住图片再画出来，满分 10 分'))}
+  ${row('riddle','bulb','c-amber',L3('ทายปริศนา','Riddles','猜谜'),L3('อะไรเอ่ย? เลือกภาพที่ถูก พร้อมคำศัพท์อังกฤษ','What am I? Pick the right picture, with English words','我是什么？选出正确的图片'))}
+  ${row('g2048','gauge','c-blue','2048',L3('ปัดรวมตัวเลขให้ถึง 2048','Slide and merge the numbers up to 2048','滑动合并数字到 2048'))}</section>
+  ${xpCard(true)}${xpBoard()}`;
+}
+function vFreeOffice(){
   return `<header class="hero sm"><div class="toprow"><h1>${LEARN?L3('เกม & พักผ่อน','Games','游戏'):'ยามว่าง'}</h1></div></header>
   ${xpCard(true)}${quoteDaily()}${LEARN?'':learnPromo()}
   <section class="card">
@@ -3360,7 +3383,7 @@ const zhIcon=n=>{ const sv=(ZH.icons||{})[n]; if(sv) return `<svg viewBox="0 0 3
 function zhPool(){ if(zhPool.c&&zhPool.n===(ZH.hsk||[]).length) return zhPool.c; const have=new Set(ZH.words.map(w=>w.h));
   zhPool.c=ZH.words.concat((ZH.hsk||[]).filter(x=>x[5]&&!have.has(x[0])).map(x=>({i:'hsk-'+x[0],h:x[0],p:x[1],m:x[2],tr:x[3],e:x[5]}))); zhPool.n=(ZH.hsk||[]).length; return zhPool.c; }
 function vZh(){
-  const hd=`<header class="hero sm"><div class="toprow"><button class="ib" data-act="go" data-v="free" aria-label="กลับ">${ic('l')}</button><h1>ภาษาจีน</h1></div>
+  const hd=`<header class="hero sm"><div class="toprow"><button class="ib" data-act="go" data-v="${LEARN?(ZS.tab==='game'?'free':'home'):'free'}" aria-label="กลับ">${ic('l')}</button><h1>ภาษาจีน</h1></div>
   <div class="chips"><button class="chip ${ZS.tab==='hsk'?'on':''}" data-act="zhTab" data-t="hsk">คำศัพท์ HSK</button><button class="chip ${ZS.tab==='talk'?'on':''}" data-act="zhTab" data-t="talk">ฝึกพูด</button><button class="chip ${ZS.tab==='story'?'on':''}" data-act="zhTab" data-t="story">นิทานสุภาษิต</button><button class="chip ${ZS.tab==='game'?'on':''}" data-act="zhTab" data-t="game">เกมคำศัพท์</button></div></header>`;
   const w=zhNeed('zh'); if(w) return hd+w;
   if(ZS.tab==='hsk'){ const w2=needHsk(); if(w2) return hd+w2; const L=HSK[HS.lv],N=Math.ceil(L.length/50); HS.set=Math.min(HS.set,N-1);
@@ -3832,7 +3855,7 @@ function qCard(i,big){ const q=LEI.quotes[i],f=qFav().has(i);
 function quoteDaily(){ return `<section class="card"><div class="hd"><h2>คำคมวันนี้</h2><button class="lnk" data-act="go" data-v="quotes">${L3(`ดูทั้งหมด ${LEI.quotes.length} บท →`,`All ${LEI.quotes.length} quotes →`,`全部 ${LEI.quotes.length} 条 →`)}</button></div>${qCard(qToday(),true)}</section>`; }
 function vQuotes(){
   const fav=qFav(),L=LEI.quotes.map((q,i)=>i).filter(i=>QT.c==='all'||(QT.c==='fav'?fav.has(i):LEI.quotes[i].c===QT.c));
-  return `<header class="hero sm"><div class="toprow"><button class="ib" data-act="go" data-v="free" aria-label="กลับ">${ic('l')}</button><h1>คำคมภาษาอังกฤษ</h1></div>
+  return `<header class="hero sm"><div class="toprow"><button class="ib" data-act="go" data-v="${LEARN?'home':'free'}" aria-label="กลับ">${ic('l')}</button><h1>คำคมภาษาอังกฤษ</h1></div>
   <div class="chips">${QCAT.map(([k,l])=>`<button class="chip ${QT.c===k?'on':''}" data-act="qCat" data-c="${k}">${l}</button>`).join('')}</div></header>
   <section class="card">${L.length?L.map(i=>qCard(i)).join('<hr class="qhr">'):`<div class="empty">${L3('ยังไม่มีคำคมที่ชอบ กด ☆ เพื่อเก็บไว้','No favourites yet. Tap ☆ to save one.','还没有收藏，点 ☆ 收藏')}</div>`}</section>`;
 }
@@ -4096,7 +4119,7 @@ document.addEventListener('submit',e=>{ if(e.target.id!=='joinF') return; e.prev
 const SR={read:ls.get('s-rd')!=='0',mean:ls.get('s-mn')!=='0',id:null};
 const artOf = k => ''+(LEI.art[k]||'')+'';
 function vStories(){
-  return `<header class="hero sm"><div class="toprow"><button class="ib" data-act="go" data-v="free" aria-label="กลับ">${ic('l')}</button><h1>อ่านนิทานภาษาอังกฤษ</h1></div></header>
+  return `<header class="hero sm"><div class="toprow"><button class="ib" data-act="go" data-v="${LEARN?'home':'free'}" aria-label="กลับ">${ic('l')}</button><h1>อ่านนิทานภาษาอังกฤษ</h1></div></header>
   <section class="card">${LEI.stories.map(x=>`<button class="row" data-act="story" data-id="${x.id}"><span class="thumb">${artOf(x.art)}</span><span class="t"><b>${esc(x.en)}</b><small>${esc(x.th)}</small>${rdBadge('en-'+x.id)}</span>${ic('r')}</button>`).join('')}</section>
   <p class="note" style="margin:0 18px">แตะคำเพื่อฟังเสียง</p>`;
 }
@@ -4384,7 +4407,7 @@ function locked(a,d){ if(!LEARN||isPro()) return false;
 const PERSONAL_VIEWS = ['talk','talkp','home','codes','slips','phrase','phrasel','account','hskx','flash','wordle','party','room','c4local','draw','quotes','quote','g2048','planner','leavetab','speed','riddle','match','zh','zhgame','zhlesson','zhstory','money','free','game','stories','story','exam','quiz','more'];
 const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
 function appBtn([a,v,l,i,c,b,sub]){
-  return `<button class="app" data-act="${a}" data-v="${esc(v)}" data-k="${esc(v)}" data-type="${esc(v)}"${sub?` data-sub="${sub}"`:''}><span class="ic ${c}">${ic(i)}</span><span class="al">${l}</span>${b?`<span class="dot">${b>99?'99+':b}</span>`:''}</button>`;
+  return `<button class="app" data-act="${a}" data-v="${esc(v)}" data-k="${esc(v)}" data-type="${esc(v)}"${sub?` data-sub="${sub}"`:''}><span class="ic ${c}">${ic(i)}</span><span class="al">${l}</span>${b?`<span class="dot">${b>99?'99+':b}</span>`:''}${sub==='new'?`<span class="newtag">${L3('ใหม่','NEW','新')}</span>`:''}</button>`;
 }
 const section = (title,kind,items,extra='') => `<section class="card sec"><div class="sech"><span class="pill ${kind}">${title}</span>${extra}</div><div class="apps">${items.map(appBtn).join('')}</div></section>`;
 function joinCard(){
@@ -4542,7 +4565,7 @@ function vWallet(){
 const EX={k:null,lv:null,qs:[],i:0,pick:null,score:0,wrong:[]};
 const LV={easy:'ง่าย',mid:'กลาง',hard:'ยาก'};
 function vExam(){
-  return `<header class="hero sm"><div class="toprow"><button class="ib" data-act="go" data-v="free" aria-label="กลับ">${ic('l')}</button><h1>ข้อสอบภาษาอังกฤษ</h1></div></header>
+  return `<header class="hero sm"><div class="toprow"><button class="ib" data-act="go" data-v="${LEARN?'home':'free'}" aria-label="กลับ">${ic('l')}</button><h1>ข้อสอบภาษาอังกฤษ</h1></div></header>
   ${Object.entries(EXAMS).map(([k,e])=>`<section class="card exc"><div class="hd"><div><h2>${escR(e.name)}</h2><small class="note" style="margin:0">${e.sub}</small></div>${LEARN&&!isPro()&&EX_PRO.includes(k)?(exTrialLeft()>0?`<span class="st doing">${L3(`ทดลองฟรี เหลือ ${exTrialLeft()} ข้อ`,`Free trial: ${exTrialLeft()} left`,`免费试用：剩 ${exTrialLeft()} 题`)}</span>`:`<span class="st pending">Pro</span>`):'<span class="st todo">10 ข้อ/ชุด</span>'}</div>
   <div class="lvs">${Object.keys(e.levels).map(lv=>{ const best=ls.get(`ex-${k}-${lv}`); return `<button class="lv lv-${lv}" data-act="exStart" data-k="${k}" data-v="${lv}"><b>${LV[lv]}</b><small>${best!=null&&best!==''?'ดีที่สุด '+best+'/10':'ยังไม่เคยทำ'}</small></button>`; }).join('')}</div></section>`).join('')}
   <p class="note" style="margin:0 18px">ข้อสอบฝึกที่เขียนขึ้นตามแนวข้อสอบจริง ไม่ใช่ข้อสอบทางการ · มีเฉลยภาษาไทยทุกข้อ</p>`;
@@ -5033,7 +5056,7 @@ const ACT={
   ltSrc:d=>{ LT.src=d.s; render(); },
   ltUnlock:()=>gate(()=>render()),
   go:d=>{ if(d.v==='money'&&!PIN.ok) return gate(()=>ACT.go(d)); view=d.v; if(view==='money'&&d.sub) msub=d.sub; closeSheet(); try{ history.pushState({v:view},''); }catch(e){} render(); scrollTo(0,0); },
-  back:()=>{ ACT.go({v:'home'}); },
+  back:()=>{ ACT.go({v:LEARN&&GAME_VIEWS.includes(view)?'free':'home'}); },
   close:closeSheet,
   theme:()=>{ const dark=applyTheme(); THEME=dark?'light':'dark'; ls.set('theme',THEME); applyTheme(); render(); },
   gk:d=>gGuess(d.l),
