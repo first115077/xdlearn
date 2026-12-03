@@ -5059,7 +5059,7 @@ const ACT={
   fcFlip:()=>{ if(Date.now()-(FC.dragAt||0)<450) return; /* a swipe is not a tap */ FC.flip=!FC.flip; render(); if(FC.flip){ const dk=fcDeck(FC.deck),x=dk&&dk.cards.map(k=>fcCard(FC.deck,k)).find(k=>k.id===FC.order[FC.i]); if(x) fcSpeak(x); } },
   fcSay:()=>{ const dk=fcDeck(FC.deck),x=dk&&dk.cards.map(k=>fcCard(FC.deck,k)).find(k=>k.id===FC.order[FC.i]); if(x) fcSpeak(x); },
   fcYes:()=>{ const id=FC.order[FC.i]; if(id==null) return; const k=new Set(fcKnown(FC.deck)); k.add(id); fcSetKnown(FC.deck,[...k]); FC.i++; FC.flip=false; if(FC.i>=FC.order.length) addXP(10,'แฟลชการ์ด'); render(); ACT.fcSayNext(); },
-  fcNo:()=>{ const id=FC.order[FC.i]; if(id==null) return; FC.order.splice(FC.i,1); FC.order.splice(Math.min(FC.order.length,FC.i+3),0,id); FC.flip=false; render(); ACT.fcSayNext(); },
+  fcNo:()=>{ const id=FC.order[FC.i]; if(id==null) return; FC.order.splice(FC.i,1); const lo=FC.i+(FC.order.length-FC.i>1?1:0); FC.order.splice(lo+Math.floor(Math.random()*(FC.order.length-lo+1)),0,id); FC.flip=false; render(); ACT.fcSayNext(); },
   fcSayNext:()=>{ const dk=fcDeck(FC.deck); if(!dk||FC.i>=FC.order.length) return; const x=dk.cards.map(k=>fcCard(FC.deck,k)).find(k=>k.id===FC.order[FC.i]); if(x&&!FC.rev&&(!LEARN||autoSay())) setTimeout(()=>fcSpeak(x),200); },
   fcAgain:()=>{ fcStart(FC.deck); render(); },
   fcReset:()=>{ fcSetKnown(FC.deck,[]); fcStart(FC.deck); render(); },
