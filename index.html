@@ -68,6 +68,7 @@ a{color:var(--blue)}
 .row .t{flex:1}.row .t b{display:block;font-weight:600;overflow-wrap:anywhere}.row .t small{color:var(--mute);font-size:13px;display:block}
 .row .amt{font:600 16px Prompt;white-space:nowrap}
 .slipban{display:flex;gap:12px;align-items:center;width:calc(100% - 32px);text-align:left;color:inherit}.slipban span{display:grid;flex:1}.slipban small{color:var(--mute)}.slipban.no b{color:var(--red)}
+.zvh{padding-left:20px;margin:10px 0 14px}.zvh li{margin:6px 0}
 .slipup.busy{opacity:.6;pointer-events:none}.slipst{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:12px;margin:10px 0;background:color-mix(in srgb,currentColor 6%,transparent)}
 .slipst span{display:grid}.slipst small{color:var(--mute)}.slipst.no b{color:var(--red)}.slipc .sliphd{display:grid;margin-bottom:8px}.slipc .sliphd small{color:var(--mute)}
 .slipimg{display:block;width:100%;padding:0;border:0;background:none}.slipimg img{width:100%;max-height:420px;object-fit:contain;border-radius:12px;background:#fff}.row .bdg{background:var(--red);color:#fff;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700}
@@ -181,6 +182,7 @@ textarea{min-height:88px;resize:vertical}
 .sw{width:58px;height:34px;border-radius:99px;background:linear-gradient(135deg,#7dd3fc,#3b82f6);position:relative;flex:none;transition:background .3s}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;background:#fde047;box-shadow:0 0 0 3px rgba(255,255,255,.5);transition:transform .3s cubic-bezier(.3,1.4,.5,1),background .3s}
 .sw.on{background:linear-gradient(135deg,#312e81,#1e1b4b)}.sw.on::after{transform:translateX(24px);background:#f8fafc;box-shadow:inset -7px -3px 0 #c7d2fe}
+.sw.plain{background:color-mix(in srgb,currentColor 22%,transparent)}.sw.plain::after{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}.sw.plain.on{background:linear-gradient(90deg,#0891b2,#7c3aed)}.sw.plain.on::after{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}
 @media (prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
 .login{min-height:100dvh;display:flex;flex-direction:column}
 .login .hero{padding-bottom:110px;text-align:center}
@@ -2725,7 +2727,7 @@ function vPhraseL(){
 const PREF={ get(k,d){ const v=ls.get('pref-'+k); return v==null?d:v==='1'?true:v==='0'?false:v; }, set(k,v){ ls.set('pref-'+k,v===true?'1':v===false?'0':String(v)); } };
 const autoSay=()=>PREF.get('autosay',true), slowVoice=()=>PREF.get('speed','normal')==='slow';
 function setRow(a,v,i,l,right,cls=''){ return `<button class="row ${cls}" data-act="${a}" data-v="${v}"><span class="bub">${ic(i)}</span><span class="t"><b>${l}</b></span>${right===undefined?ic('r'):right}</button>`; }
-const swi=on=>`<span class="sw ${on?'on':''}" role="switch" aria-checked="${!!on}"></span>`, valR=t=>`<span class="val">${t}</span>${ic('r')}`;
+const swi=(on,day)=>`<span class="sw ${day?'':'plain'} ${on?'on':''}" role="switch" aria-checked="${!!on}"></span>`, valR=t=>`<span class="val">${t}</span>${ic('r')}`;
 function vLearnMore(){
   const me=T.me,p=T.pro,u=userOf(me.uid)||me,c=T.lconf||{};
   const proLine=isPro()?((isAdmin()&&!p)?L3('แอดมิน · ใช้ได้ทุกอย่าง','Admin · everything unlocked','管理员 · 全部解锁'):(p&&p.until?L3('Pro · ใช้ได้ถึง ','Pro · until ','Pro · 至 ')+sd(ymd(new Date(p.until))):L3('Pro · ใช้ได้ถาวร','Pro · lifetime','Pro · 永久'))):L3('ใช้แบบฟรี','Free plan','免费版');
@@ -2739,9 +2741,10 @@ function vLearnMore(){
    ${setRow('notif','','bell',L3('แจ้งเตือนเข้ามือถือ','Phone notifications','手机通知'),swi(NOTIF.on()))}</section>
   <h3 class="setg">${L3('การเรียน','Learning','学习')}</h3><section class="card">
    ${setRow('prefAuto','','vol',L3('อ่านออกเสียงอัตโนมัติ','Read words aloud automatically','自动朗读'),swi(autoSay()))}
-   ${setRow('prefSpeed','','clock',L3('ความเร็วเสียงอ่าน','Voice speed','朗读速度'),valR(slowVoice()?L3('ช้า','Slow','慢'):L3('ปกติ','Normal','正常')))}</section>
+   ${setRow('prefSpeed','','clock',L3('ความเร็วเสียงอ่าน','Voice speed','朗读速度'),valR(slowVoice()?L3('ช้า','Slow','慢'):L3('ปกติ','Normal','正常')))}
+   ${setRow('zhVoiceHelp','','vol',L3('เสียงอ่านภาษาจีน','Chinese voice','中文语音'),valR(zhVoice()?L3('พร้อม ✓','Ready ✓','已就绪 ✓'):L3('ยังไม่มี','Missing','未安装')))}</section>
   <h3 class="setg">${L3('การแสดงผล','Display','显示')}</h3><section class="card">
-   ${setRow('theme','','moon','โหมดกลางคืน',swi(applyTheme()))}
+   ${setRow('theme','','moon','โหมดกลางคืน',swi(applyTheme(),1))}
    ${setRow('lang','','globe','ภาษา',valR(langName))}</section>
   <h3 class="setg">${L3('ช่วยเหลือและข้อมูล','Help & about','帮助与关于')}</h3><section class="card">
    ${setRow('contact','','chat',L3('ติดต่อเรา','Contact us','联系我们'),valR(c.line?'LINE':L3('อีเมล','Email','邮件')))}
@@ -3294,7 +3297,21 @@ const zhOk=()=>{ try{ return new Set(JSON.parse(ls.get('zh-ok')||'[]')); }catch(
 function zhVoice(){ try{ return speechSynthesis.getVoices().find(v=>/^zh(-|_)?(CN|Hans)?/i.test(v.lang)&&!/HK|TW/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/^zh/i.test(v.lang)); }catch(e){ return null; } }
 function sayZh(t,slow){
   try{ const u=new SpeechSynthesisUtterance(t); u.lang='zh-CN'; const v=zhVoice(); if(v) u.voice=v; u.rate=(slow??(ZS.slow||(LEARN&&slowVoice())))?.55:.85; speechSynthesis.cancel(); speechSynthesis.speak(u);
-    if(!v&&speechSynthesis.getVoices().length&&!ZS.warned){ ZS.warned=1; toast('ไม่พบเสียงภาษาจีนในเครื่อง ติดตั้ง "Google Text-to-Speech" แล้วเพิ่มภาษาจีน'); } }catch(e){}
+    if(!v&&speechSynthesis.getVoices().length&&!ZS.warned){ ZS.warned=1; zhVoiceHelp(); } }catch(e){}
+}
+// No Chinese voice on this phone: explain how to add one (Android lists only the voices of its default speech engine)
+function zhVoiceHelp(){
+  const and=/Android/i.test(navigator.userAgent),ios=/iPhone|iPad/i.test(navigator.userAgent),sam=/Samsung|SM-/i.test(navigator.userAgent);
+  const steps=ios?[L3('เปิด การตั้งค่า → การช่วยการเข้าถึง → เนื้อหาที่พูด → เสียง','Open Settings → Accessibility → Spoken Content → Voices','打开 设置 → 辅助功能 → 朗读内容 → 声音'),L3('เลือก จีน (จีนแผ่นดินใหญ่) แล้วดาวน์โหลดเสียง','Pick Chinese (China mainland) and download a voice','选择 中文（中国大陆）并下载语音'),L3('กลับมาที่แอปแล้วกดฟังใหม่','Come back and tap the speaker again','返回 App 再点喇叭')]
+    :[L3('ติดตั้งหรืออัปเดตแอป "Speech Services by Google" (ปุ่มด้านล่าง)','Install or update "Speech Services by Google" (button below)','安装或更新「Google 语音服务」（下方按钮）'),
+      sam?L3('ตั้งค่า → การจัดการทั่วไป → ภาษา → เสียงพูดจากข้อความ → เครื่องมือที่ต้องการ: เลือก Google','Settings → General management → Language → Text-to-speech → Preferred engine: Google','设置 → 常规管理 → 语言 → 文字转语音 → 首选引擎：Google')
+         :L3('ตั้งค่า → ระบบ → ภาษา → เอาต์พุตการอ่านออกเสียง → เครื่องมือที่ต้องการ: เลือก Google','Settings → System → Languages → Text-to-speech output → Preferred engine: Google','设置 → 系统 → 语言 → 文字转语音输出 → 首选引擎：Google'),
+      L3('กดรูปเฟืองข้าง Google → ติดตั้งข้อมูลเสียง → จีน (จีนกลาง) → ดาวน์โหลด','Tap the gear next to Google → Install voice data → Chinese (Mandarin) → download','点 Google 旁的齿轮 → 安装语音数据 → 中文（普通话）→ 下载'),
+      L3('ปิดแอปแล้วเปิดใหม่ แล้วกดฟังอีกครั้ง','Close and reopen the app, then tap the speaker again','关闭并重新打开 App，再点喇叭')];
+  sheet(L3('เพิ่มเสียงภาษาจีนในเครื่อง','Add a Chinese voice to this phone','为手机添加中文语音'),`<p class="note">${L3('มือถือเครื่องนี้ยังไม่มีเสียงอ่านภาษาจีน จึงอ่านตัวจีนออกเสียงไม่ได้ ตั้งค่าครั้งเดียวก็ใช้ได้ตลอด (ฟรี)','This phone has no Chinese voice yet, so it cannot read Chinese aloud. Set it up once (free)','这台手机还没有中文语音，所以无法朗读中文。只需设置一次（免费）')}</p>
+    <ol class="zvh">${steps.map(t=>`<li>${t}</li>`).join('')}</ol>
+    ${and?`<a class="btn full" href="https://play.google.com/store/apps/details?id=com.google.android.tts" target="_blank" rel="noopener noreferrer">${ic('dl')} ${L3('เปิด Speech Services by Google','Open Speech Services by Google','打开 Google 语音服务')}</a>`:''}
+    <button class="btn ghost full" style="margin-top:8px" data-act="zhVoiceTest">${ic('vol')} ${L3('ทดสอบเสียง: 你好','Test: 你好','试听：你好')}</button>`);
 }
 function zhNeed(v){
   if(window.ZH) return '';
@@ -5085,6 +5102,8 @@ const ACT={
   phGo:d=>{ PH.lang=d.v==='zh'?'zh':'en'; ACT.go({v:'phrase'}); },
   phLang:d=>{ PH.lang=d.v==='zh'?'zh':'en'; render(); },
   phOpen:d=>{ PH.id=d.id; ACT.go({v:'phrasel'}); },
+  zhVoiceHelp:()=>zhVoiceHelp(),
+  zhVoiceTest:()=>{ ZS.warned=1; sayZh('你好'); if(!zhVoice()) toast(L3('ยังไม่พบเสียงภาษาจีน ลองปิดแล้วเปิดแอปใหม่หลังตั้งค่า','No Chinese voice yet: reopen the app after setting it up','仍未找到中文语音，设置后请重新打开 App'),'err'); else toast(L3('พบเสียงภาษาจีนแล้ว ✓','Chinese voice found ✓','已找到中文语音 ✓'),'ok'); },
   prefAuto:()=>{ PREF.set('autosay',!autoSay()); render(); },
   prefSpeed:()=>{ PREF.set('speed',slowVoice()?'normal':'slow'); render(); say('Hello'); },
   contact:()=>{ const c=T.lconf||{}; if(c.line) window.open(lineUrl(c.line),'_blank','noopener'); else location.href='mailto:wongsapat17884@gmail.com?subject=XD%20Learn'; },
