@@ -2782,7 +2782,7 @@ const codeShow=id=>id.replace(/^(..)(....)(....)$/,'$1-$2-$3');
 function paySheet(){
   const c=T.lconf||{},price=num(c.price),pp=String(c.pp||'').replace(/\D/g,''),pro=isPro();
   sheet(L3('ปลดล็อก Pro','Unlock Pro','解锁 Pro'),`<div class="pro-h">⭐ XD Learn Pro</div>
-   <ul class="pro-l"><li>${L3('ประโยคคุยในชีวิตประจำวัน อังกฤษและจีน ครบ 15 สถานการณ์ (300+ ประโยค)','All 15 everyday situations in English and Chinese (300+ phrases)','全部 15 个日常场景，英语和中文（300+ 句）')}</li><li>${L3('HSK 2–6 เพิ่มอีก 4,800+ คำ พร้อมข้อสอบทุกชุด','HSK 2–6: 4,800+ more words with every set exam','HSK 2–6：再加 4,800+ 词及所有测验')}</li><li>${L3('แฟลชการ์ดอังกฤษครบทุกหมวด และข้อสอบ TOEIC/IELTS ทุกระดับ','Every English flashcard topic and all TOEIC/IELTS levels','全部英语单词卡和托业/雅思全部级别')}</li><li>${L3('นิทานอังกฤษ-จีน และบทเรียนพูดจีนทั้งหมด','All English & Chinese stories and speaking lessons','全部英语/中文故事和口语课')}</li><li>${L3('Wordle โหมดฝึกไม่จำกัด (ฟรีวันละ 2 เกม)','Unlimited Wordle practice (free: 2 a day)','无限 Wordle 练习（免费每天 2 局）')}</li></ul>
+   <ul class="pro-l"><li>${L3('ข้อสอบฝึก TOEIC และ IELTS ทุกระดับ (ง่าย กลาง ยาก) ทำได้ไม่จำกัด','Unlimited TOEIC and IELTS practice at every level (easy, medium, hard)','托业和雅思全部级别（易/中/难）无限练习')}</li><li>${L3('สุ่มชุดใหม่ทุกครั้ง มีเฉลยภาษาไทยทุกข้อ พร้อมฟังเสียง','A fresh set every time, with a Thai explanation and audio for every question','每次随机新题，每题都有泰语解析和发音')}</li><li>${L3('บัญชีฟรีทดลองได้ 10 ข้อ ส่วนเนื้อหาอื่นในแอปใช้ฟรีทั้งหมด','Free accounts get a 10-question trial; everything else in the app is free','免费账户可试做 10 题；应用其他内容全部免费')}</li></ul>
    ${pro?`<p class="pos" style="font-weight:700">${L3('คุณใช้ Pro อยู่แล้ว ขอบคุณที่สนับสนุน 🙏','You already have Pro. Thank you! 🙏','你已是 Pro，谢谢支持 🙏')}</p>`:PLAY?'':price&&pp?`<div class="pro-p"><b>${money(price).replace(/\.00$/,'')} ฿</b> <span>${esc(c.term||L3('ใช้ได้ตลอด','lifetime','永久'))}</span></div>
    <div class="ppqr" id="ppqr" aria-label="PromptPay QR"></div>
    <ol class="pro-s"><li>${L3('สแกน QR ด้วยแอปธนาคาร (PromptPay) แล้วจ่าย','Scan with your banking app (PromptPay) and pay','用银行 App 扫码（PromptPay）付款')}</li><li>${L3('แนบรูปสลิปด้านล่าง','Attach the slip below','在下面上传付款截图')}</li><li>${L3('แอดมินตรวจแล้ว Pro จะปลดล็อกให้เอง ไม่ต้องกรอกรหัส','Once the admin checks it, Pro unlocks by itself: no code needed','管理员确认后自动解锁 Pro，无需兑换码')}</li></ol>${slipBox()}
@@ -4317,21 +4317,15 @@ const LANG_VIEWS=['phrase','phrasel','flash','wordle','hskx','zh','zhgame','zhle
 const LEARN_VIEWS=['home','more','free','codes','account','slips',...LANG_VIEWS,'party','room','c4local','draw','quotes','quote','g2048','planner','riddle'];
 const isPro=()=>!LEARN||isAdmin()||!!(T.pro&&(T.pro.until===0||T.pro.until>Date.now()));
 // Free tier: enough to really use the app every day; Pro = the advanced half
-const FREE={phrase:4, hsk:1, story:4, zhLesson:4, zhStory:2, wdPractice:2, exam:['general:easy','general:mid','toeic:easy','ielts:easy'],
+const FREE={examTrial:10, phrase:4, hsk:1, story:4, zhLesson:4, zhStory:2, wdPractice:2, exam:['general:easy','general:mid','toeic:easy','ielts:easy'],
   decks:['en-home','en-food','en-animal','en-body','en-color','en-family','en-school','en-clothes','en-weather','en-nature','zh-pic']};
 function wdFreeLeft(){ let o={}; try{ o=JSON.parse(ls.get('wd-pfree')||'{}'); }catch(e){} return o.d===ymd(new Date())?Math.max(0,FREE.wdPractice-(o.n||0)):FREE.wdPractice; }
 function wdFreeUse(){ if(isPro()) return; const t=ymd(new Date()); let o={}; try{ o=JSON.parse(ls.get('wd-pfree')||'{}'); }catch(e){} ls.set('wd-pfree',JSON.stringify({d:t,n:(o.d===t?o.n||0:0)+1})); }
+// Pro locks only the TOEIC and IELTS exams; every account gets a one-time free trial of 10 questions
+const EX_PRO=['toeic','ielts'];
+function exTrialLeft(){ return Math.max(0,FREE.examTrial-num(ls.get('ex-trial'))); }
 function locked(a,d){ if(!LEARN||isPro()) return false;
-  if(a==='exStart') return !FREE.exam.includes(d.k+':'+d.v);          // General easy+mid · TOEIC/IELTS easy
-  if(a==='story') return LEI.stories.findIndex(x=>x.id===d.id)>=FREE.story;
-  if(a==='zhLesson') return !!window.ZH&&ZH.lessons.findIndex(l=>l.id===d.id)>=FREE.zhLesson;
-  if(a==='zhStory') return !!window.ZH&&ZH.stories.findIndex(x=>x.id===d.id)>=FREE.zhStory;
-  if(a==='hsLv'||a==='hxStart') return +d.l>FREE.hsk;
-  if(a==='phOpen') return phIdx(d.id)>=FREE.phrase;
-  if(a==='fcOpen'&&/^(en|zh)-ph-/.test(d.d||'')) return phIdx(String(d.d).slice(6))>=FREE.phrase;
-  if(a==='fcOpen'){ const m=/^hsk(\d)/.exec(d.d||''); return m?+m[1]>FREE.hsk:!FREE.decks.includes(d.d); }   // 10 everyday English topics + basic Chinese
-  if(a==='wdMode') return d.m==='practice'&&!wdLoad().practice&&wdFreeLeft()<=0;
-  if(a==='wdNew') return wdFreeLeft()<=0;
+  if(a==='exStart') return EX_PRO.includes(d.k)&&exTrialLeft()<=0;
   return false; }
 const PERSONAL_VIEWS = ['home','codes','slips','phrase','phrasel','account','hskx','flash','wordle','party','room','c4local','draw','quotes','quote','g2048','planner','leavetab','speed','riddle','match','zh','zhgame','zhlesson','zhstory','money','free','game','stories','story','exam','quiz','more'];
 const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
@@ -4495,13 +4489,14 @@ const EX={k:null,lv:null,qs:[],i:0,pick:null,score:0,wrong:[]};
 const LV={easy:'ง่าย',mid:'กลาง',hard:'ยาก'};
 function vExam(){
   return `<header class="hero sm"><div class="toprow"><button class="ib" data-act="go" data-v="free" aria-label="กลับ">${ic('l')}</button><h1>ข้อสอบภาษาอังกฤษ</h1></div></header>
-  ${Object.entries(EXAMS).map(([k,e])=>`<section class="card exc"><div class="hd"><div><h2>${escR(e.name)}</h2><small class="note" style="margin:0">${e.sub}</small></div><span class="st todo">10 ข้อ/ชุด</span></div>
+  ${Object.entries(EXAMS).map(([k,e])=>`<section class="card exc"><div class="hd"><div><h2>${escR(e.name)}</h2><small class="note" style="margin:0">${e.sub}</small></div>${LEARN&&!isPro()&&EX_PRO.includes(k)?(exTrialLeft()>0?`<span class="st doing">${L3(`ทดลองฟรี เหลือ ${exTrialLeft()} ข้อ`,`Free trial: ${exTrialLeft()} left`,`免费试用：剩 ${exTrialLeft()} 题`)}</span>`:`<span class="st pending">Pro</span>`):'<span class="st todo">10 ข้อ/ชุด</span>'}</div>
   <div class="lvs">${Object.keys(e.levels).map(lv=>{ const best=ls.get(`ex-${k}-${lv}`); return `<button class="lv lv-${lv}" data-act="exStart" data-k="${k}" data-v="${lv}"><b>${LV[lv]}</b><small>${best!=null&&best!==''?'ดีที่สุด '+best+'/10':'ยังไม่เคยทำ'}</small></button>`; }).join('')}</div></section>`).join('')}
   <p class="note" style="margin:0 18px">ข้อสอบฝึกที่เขียนขึ้นตามแนวข้อสอบจริง ไม่ใช่ข้อสอบทางการ · มีเฉลยภาษาไทยทุกข้อ</p>`;
 }
 function exStart(k,lv){
   EX.k=k; EX.lv=lv; EX.i=0; EX.pick=null; EX.score=0; EX.wrong=[];
-  const bank=EXAMS[k].levels[lv],pick=deckDraw('ex-'+k+'-'+lv,bank.map((_,i)=>i),10);
+  EX.trial=LEARN&&!isPro()&&EX_PRO.includes(k);
+  const bank=EXAMS[k].levels[lv],pick=deckDraw('ex-'+k+'-'+lv,bank.map((_,i)=>i),EX.trial?Math.max(1,Math.min(10,exTrialLeft())):10);
   EX.qs=pick.map(i=>bank[i]).map(q=>{ const ord=shuffle([0,1,2,3]); return {q:q[0],o:ord.map(i=>q[1][i]),a:ord.indexOf(q[2]),ex:q[3]}; });
 }
 function vQuiz(){
@@ -4511,7 +4506,7 @@ function vQuiz(){
     const pct=EX.score/n,stars=pct>=.9?3:pct>=.6?2:pct>=.3?1:0;
     return top+`<section class="card res"><div class="stars">${[0,1,2].map(i=>`<span class="${i<stars?'on':''}">★</span>`).join('')}</div><div class="big num">${EX.score}/${n}</div>
     <p>${pct>=.9?'ยอดเยี่ยม!':pct>=.6?'เก่งมาก ฝึกอีกนิดก็เต็ม':'ไม่เป็นไร ลองอ่านเฉลยแล้วทำใหม่'}</p>
-    <div class="acts"><button class="btn ghost" data-act="go" data-v="exam">เลือกชุดอื่น</button><button class="btn" data-act="exStart" data-k="${EX.k}" data-v="${EX.lv}">ทำใหม่</button></div></section>
+    ${EX.trial&&exTrialLeft()<=0?`<p class="note">${L3('ใช้สิทธิ์ทดลองฟรี 10 ข้อครบแล้ว ข้อสอบ TOEIC และ IELTS ทำต่อได้ไม่จำกัดเมื่อเป็น Pro','Your 10 free trial questions are used: Pro unlocks unlimited TOEIC and IELTS practice','10 道免费试题已用完：Pro 可无限练习托业和雅思')}</p><div class="acts"><button class="btn ghost" data-act="go" data-v="exam">${L3('เลือกชุดอื่น','Other sets','其他题组')}</button><button class="btn" data-act="payOpen">⭐ ${L3('ปลดล็อก Pro','Unlock Pro','解锁 Pro')}</button></div>`:`<div class="acts"><button class="btn ghost" data-act="go" data-v="exam">เลือกชุดอื่น</button><button class="btn" data-act="exStart" data-k="${EX.k}" data-v="${EX.lv}">ทำใหม่</button></div>`}</section>
     ${EX.wrong.length?`<section class="card"><h2>ข้อที่ตอบผิด</h2>${EX.wrong.map(q=>`<div class="rv"><b>${esc(q.q)}</b><p class="pos">✓ ${esc(q.o[q.a])}</p><p class="note" style="margin:2px 0 0">${esc(q.ex)}</p></div>`).join('')}</section>`:''}`;
   }
   const q=EX.qs[EX.i],p=EX.pick;
@@ -5096,7 +5091,7 @@ const ACT={
   wDay:d=>{ W.day=d.k; render(); },
   wMon:d=>{ const [y,m]=(W.m||todayK().slice(0,7)).split('-').map(Number); W.m=ymd(new Date(y,m-1+(+d.n),1)).slice(0,7); W.day=W.m===todayK().slice(0,7)?todayK():W.m+'-01'; render(); },
   exStart:d=>{ exStart(d.k,d.v); ACT.go({v:'quiz'}); },
-  exPick:d=>{ if(EX.pick!=null) return; const q=EX.qs[EX.i]; EX.pick=+d.v; if(EX.pick===q.a){ EX.score++; try{ navigator.vibrate&&navigator.vibrate(20); }catch(e){} } else { EX.wrong.push(q); try{ navigator.vibrate&&navigator.vibrate([40,40,40]); }catch(e){} }
+  exPick:d=>{ if(EX.pick!=null) return; const q=EX.qs[EX.i]; EX.pick=+d.v; if(EX.trial) ls.set('ex-trial',String(num(ls.get('ex-trial'))+1)); if(EX.pick===q.a){ EX.score++; try{ navigator.vibrate&&navigator.vibrate(20); }catch(e){} } else { EX.wrong.push(q); try{ navigator.vibrate&&navigator.vibrate([40,40,40]); }catch(e){} }
     if(EX.i+1>=EX.qs.length){ const k=`ex-${EX.k}-${EX.lv}`,b=ls.get(k); if(b==null||b===''||EX.score>num(b)) ls.set(k,String(EX.score)); } render(); },
   exNext:()=>{ EX.i++; EX.pick=null; if(EX.i>=EX.qs.length&&EX.score) addXP(EX.score*3,'exam'); render(); scrollTo(0,0); },
   joinTeam:d=>run(api.upd('users',T.me.uid,{mode:d.v})).then(ok=>ok&&toast(d.v==='team'?'ส่งคำขอเข้าทีมแล้ว รอแอดมินอนุมัติ':'ยกเลิกคำขอแล้ว',d.v==='team'?'ok':'info')),
