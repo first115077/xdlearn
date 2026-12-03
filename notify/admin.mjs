@@ -46,5 +46,14 @@ for (const u of all) {
   const ref = db.doc('users/' + u.uid), d = await ref.get();
   if (d.exists && !d.data().email) { await ref.update({ email: e }); filled++; }
 }
+// lifetime Pro for the listed emails (e.g. the Google Play review account), once that login exists
+let proMade = 0, proWait = 0;
+for (const email of (cfg.pro || []).map(e => String(e).toLowerCase())) {
+  const u = all.find(x => emailsOf(x).includes(email));
+  if (!u) { proWait++; continue; }
+  const ref = db.doc('pro/' + u.uid), d = await ref.get();
+  if (!d.exists || d.data().until !== 0) { await ref.set({ code: 'GRANT', at: Date.now(), until: 0 }); proMade++; }
+}
+console.log(`::notice title=pro::${proMade} granted lifetime Pro, ${proWait} listed but not signed up yet`);
 const prov = {}; for (const u of all) for (const p of (u.providerData.length ? u.providerData.map(p => p.providerId) : ['none'])) prov[p] = (prov[p] || 0) + 1;
 console.log(`::notice title=admins::${made} made admin, ${already} already admin, ${noLogin} with no login under that email, ${noProfile} logged in but no profile yet; ${all.length} logins (${Object.entries(prov).map(([k, v]) => k + ' ' + v).join(', ')}; ${all.filter(u => !u.email).length} without a top-level email); ${filled} profile emails filled in`);
