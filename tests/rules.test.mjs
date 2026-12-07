@@ -124,6 +124,12 @@ await check('learner cannot save a token for someone else', 'deny', () => setDoc
 await check('learner cannot read someone else\'s token', 'deny', () => getDoc(doc(db('alice'), 'tokens/eve')));
 
 // --- account deletion (Google Play requirement): own data only
+// leaderboard growth limits
+await check('XP cannot jump by a huge amount in one write', 'deny', () => setDoc(doc(db('eve'), 'xp/eve'), { uid: 'eve', xp: 90000000, wkxp: 1, streak: 1, best: 1, wk: 'w', last: 'd', name: 'e', team: '' }));
+await check('normal XP write is allowed', 'allow', () => setDoc(doc(db('eve'), 'xp/eve'), { uid: 'eve', xp: 120, wkxp: 120, streak: 1, best: 1, wk: 'w', last: 'd', name: 'e', team: '' }));
+await check('XP may grow a little', 'allow', () => setDoc(doc(db('eve'), 'xp/eve'), { uid: 'eve', xp: 300, wkxp: 300, streak: 1, best: 1, wk: 'w', last: 'd', name: 'e', team: '' }));
+await check('XP may not grow by 50,000 at once', 'deny', () => setDoc(doc(db('eve'), 'xp/eve'), { uid: 'eve', xp: 50300, wkxp: 300, streak: 1, best: 1, wk: 'w', last: 'd', name: 'e', team: '' }));
+await check('weekly score cannot start at 999,999', 'deny', () => setDoc(doc(db('eve'), 'scores/eve_2026-W50'), { uid: 'eve', week: '2026-W50', score: 999999, words: 1, name: 'eve', team: '' }));
 await check('learner cannot delete someone else\'s score', 'deny', () => deleteDoc(doc(db('alice'), 'scores/eve_2026-W49')));
 await check('learner cannot delete someone else\'s XP', 'deny', () => deleteDoc(doc(db('alice'), 'xp/eve')));
 await check('learner cannot delete someone else\'s account', 'deny', () => deleteDoc(doc(db('alice'), 'users/eve')));

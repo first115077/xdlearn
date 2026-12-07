@@ -14,6 +14,8 @@ service cloud.firestore {
     function isImg(v, max) { return v is string && v.size() < max && v.matches('^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$'); }
     function onlyChanges(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
     function d() { return request.resource.data; }
+    // leaderboard numbers may only grow a little per write (stops someone posting a made-up score)
+    function grows(f, first, step) { return resource == null ? d()[f] <= first : d()[f] <= resource.data[f] + step; }
 
     // Users sign up as learners (role 'pending', mode 'learn'); only an admin can change roles
     match /users/{uid} {
@@ -22,7 +24,8 @@ service cloud.firestore {
                     && d().keys().hasOnly(['name', 'email', 'role', 'team', 'mode', 'createdAt'])
                     && d().role == 'pending' && d().team == ''
                     && (!('mode' in d()) || d().mode in ['personal', 'team', 'learn'])
-                    && str(d().name, 40) && d().name.size() > 0;
+                    && str(d().name, 40) && d().name.size() > 0
+                    && (!('email' in d()) || str(d().email, 120)) && (!('createdAt' in d()) || d().createdAt is int);
       allow update: if (isAdmin()
                         && d().role in ['pending', 'staff', 'lead', 'admin']
                         && (!('mode' in d()) || d().mode in ['personal', 'team', 'learn'])
@@ -41,8 +44,8 @@ service cloud.firestore {
       allow read: if signedIn() && exists(userDoc(request.auth.uid));
       allow create, update: if signedIn() && exists(userDoc(request.auth.uid)) && d().uid == request.auth.uid
                     && id == request.auth.uid + '_' + d().week
-                    && d().score is int && d().score >= 0 && d().score <= 1000000
-                    && d().words is int && d().words >= 0
+                    && d().score is int && d().score >= 0 && d().score <= 1000000 && grows('score', 20000, 5000)
+                    && d().words is int && d().words >= 0 && d().words <= 100000
                     && str(d().name, 40) && str(d().team, 40);
       allow delete: if signedIn() && resource.data.uid == request.auth.uid;
     }
@@ -50,16 +53,16 @@ service cloud.firestore {
       allow read: if signedIn() && exists(userDoc(request.auth.uid));
       allow create, update: if signedIn() && exists(userDoc(request.auth.uid)) && d().uid == request.auth.uid
                     && id == request.auth.uid + '_' + d().week
-                    && d().score is int && d().score >= 0 && d().score <= 1000000
-                    && d().words is int && d().words >= 0
+                    && d().score is int && d().score >= 0 && d().score <= 1000000 && grows('score', 20000, 5000)
+                    && d().words is int && d().words >= 0 && d().words <= 100000
                     && str(d().name, 40) && str(d().team, 40);
       allow delete: if signedIn() && resource.data.uid == request.auth.uid;
     }
     match /xp/{id} {
       allow read: if signedIn() && exists(userDoc(request.auth.uid));
       allow create, update: if signedIn() && exists(userDoc(request.auth.uid)) && id == request.auth.uid && d().uid == request.auth.uid
-                    && d().xp is int && d().xp >= 0 && d().xp <= 100000000
-                    && d().wkxp is int && d().wkxp >= 0 && d().streak is int && d().best is int
+                    && d().xp is int && d().xp >= 0 && d().xp <= 100000000 && grows('xp', 1000000, 5000)
+                    && d().wkxp is int && d().wkxp >= 0 && d().wkxp <= d().xp && d().streak is int && d().streak >= 0 && d().streak <= 100000 && d().best is int && d().best <= 100000
                     && str(d().wk, 12) && str(d().last, 12) && str(d().name, 40) && str(d().team, 40);
       allow delete: if signedIn() && id == request.auth.uid;
     }

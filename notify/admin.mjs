@@ -30,7 +30,9 @@ console.log(`::notice title=price::Pro price set to ${price} THB (${term || 'no 
 const all = (await auth.listUsers(1000)).users;
 const emailsOf = u => [u.email, ...(u.providerData || []).map(p => p.email)].filter(Boolean).map(e => e.toLowerCase());
 let made = 0, already = 0, noLogin = 0, noProfile = 0, filled = 0;
-for (const email of (cfg.admins || []).map(e => String(e).toLowerCase())) {
+// admin emails can also come from the ADMIN_EMAILS secret (comma separated) so they need not sit in the public repo
+const ADMINS = [...(cfg.admins || []), ...String(process.env.ADMIN_EMAILS || '').split(',')].map(e => String(e).trim().toLowerCase()).filter(Boolean);
+for (const email of ADMINS) {
   const u = all.find(x => emailsOf(x).includes(email));
   if (!u) { noLogin++; continue; }
   const ref = db.doc('users/' + u.uid), d = await ref.get();

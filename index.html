@@ -2,6 +2,8 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#07060f">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2371,7 +2373,7 @@ function vLogin(){
   <p class="or">หรือใช้อีเมล</p>
   <form id="authF">${reg?`<label class="f" for="an">ชื่อที่แสดง</label><input id="an" name="name" required maxlength="40" autocomplete="name">`:''}
   <label class="f" for="ae">อีเมล</label><input id="ae" name="email" type="email" required autocomplete="email">
-  <label class="f" for="ap">รหัสผ่าน</label><input id="ap" name="pw" type="password" required minlength="6" autocomplete="${reg?'new-password':'current-password'}">
+  <label class="f" for="ap">รหัสผ่าน</label><input id="ap" name="pw" type="password" required minlength="${reg?8:6}" autocomplete="${reg?'new-password':'current-password'}">
   <div class="acts"><button class="btn" type="submit">${reg?'สมัครสมาชิก':'เข้าสู่ระบบ'}</button></div></form>
   <div class="acts" style="margin-top:6px"><button class="lnk" data-act="authMode">${reg?'มีบัญชีแล้ว? เข้าสู่ระบบ':'ยังไม่มีบัญชี? สมัครใหม่'}</button>${reg?'':`<button class="lnk" data-act="forgot">ลืมรหัสผ่าน</button>`}</div>
   <p class="note">${LEARN?L3('สมัครฟรี ใช้ได้ทันที บทเรียนและความคืบหน้าจะซิงก์ทุกเครื่องที่ล็อกอิน','Free sign-up, ready to use: your lessons and progress sync to every device you sign in on','免费注册，立即可用：学习进度会同步到你登录的每台设备'):'สมัครแล้วใช้ส่วนตัวได้ทันที (จดรายรับ-รายจ่าย เงินเดือน OT เกม) ถ้าจะใช้กับทีม กด "ขอเข้าทีม" ในหน้าแรก'}</p></section>
