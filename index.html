@@ -84,6 +84,8 @@ a{color:var(--blue)}
 .topal{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:4px}.topal button{border:1px solid var(--line);background:none;color:inherit;border-radius:8px;padding:6px 0;font:600 12px Prompt;cursor:pointer}.topal button.on{background:var(--soft);border-color:var(--blue)}.topal button.cur{outline:2px solid var(--blue)}
 .toscores{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.toscores div{background:var(--soft);border-radius:12px;padding:8px;display:grid}.toparts{display:grid;gap:6px;text-align:left;margin:8px 0}.toparts div{display:grid;grid-template-columns:1.6fr 1fr auto;gap:8px;align-items:center;font-size:13px}.toparts i{height:8px;border-radius:9px;background:var(--line);overflow:hidden}.toparts em{display:block;height:100%;background:var(--green)}
 .torev{border-top:1px solid var(--line);padding:8px 0;font-size:14px}.torev p{margin:4px 0}
+.okb{flex:none;width:30px;height:30px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;box-shadow:0 0 0 3px color-mix(in srgb,var(--green) 25%,transparent)}.okb svg{width:18px;height:18px;stroke-width:3}.row.isdone .t b{color:var(--green)}
+.grlv{display:inline-block;background:var(--violet,#7c3aed);color:#fff;border-radius:8px;padding:1px 8px;font-size:14px;margin-right:4px;vertical-align:2px}.grq{font:600 19px/1.6 Prompt,system-ui;margin:6px 0 14px}.grbl{display:inline-block;min-width:70px;border-bottom:3px solid var(--blue);text-align:center;color:var(--blue);padding:0 6px}.grbl.ok{color:var(--green);border-color:var(--green)}.grbl.bad{color:var(--red);border-color:var(--red)}.grwhy{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:14px}
 .tkcats{display:flex;gap:6px;overflow-x:auto;padding:0 16px 10px;scrollbar-width:none}.tkcats::-webkit-scrollbar{display:none}.tkcats button{flex:none;border:1px solid var(--line);background:var(--card);color:inherit;border-radius:99px;padding:6px 12px;font:700 13px Prompt,system-ui;cursor:pointer}.tkcats button.on{background:var(--blue);border-color:var(--blue);color:#fff}
 .tkws{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
 .tkw{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 8px;border-radius:16px;background:var(--soft);border:1px solid var(--line);color:inherit;font:inherit;cursor:pointer;text-align:center}
@@ -2331,6 +2333,7 @@ function morph(el,html){ const t=document.createElement('template'); t.innerHTML
 function render(){
   if(T.booted) hideSplash();
   if(view!=='talkp'&&TK.auto&&window.TALK){ TK.auto=false; TALK.stop(); }
+  if(view!=='gramp'&&GR.auto&&window.TALK){ GR.auto=false; TALK.stop(); }
   const nav=$('#nav'),comp=$('#composer'); document.documentElement.lang=LANG; $('#msgIn').placeholder=tr('พิมพ์ข้อความ…'); $('#viewImg').alt=tr('รูปขยาย');
   if(!T.booted){ main.innerHTML=`<div class="login"><header class="hero"><img class="logo gl" src="learn-icon.svg" alt=""><h1 class="xd">${LEARN?'XD <span>Learn</span>':'Team <span>XD</span>'}</h1><p>กำลังโหลด…</p></header></div>`; nav.hidden=true; comp.classList.remove('on'); return; }
   if(!T.me){ main.innerHTML=vLogin(); nav.hidden=true; comp.classList.remove('on'); bindLogin(); return; }
@@ -2338,7 +2341,7 @@ function render(){
   if(!isTeam()&&!PERSONAL_VIEWS.includes(view)) view='home';
   if(LEARN?!LEARN_VIEWS.includes(view):LANG_VIEWS.includes(view)) view='home';
   const qv=$('#qIn')?$('#qIn').value:'',qf=document.activeElement&&document.activeElement.id==='qIn';
-  const V={listen:vListen,sbuild:vSbuild,toeic:vToeic,spell:vSpell,abc:vAbc,talk:vTalk,talkp:vTalkP,codes:vCodes,slips:vSlips,phrase:vPhrase,phrasel:vPhraseL,account:vAccount,hskx:vHskX,flash:vFlash,wordle:vWordle,otdash:vOtDash,exam:vExam,quiz:vQuiz,team:vTeam,game:vGame,stories:vStories,story:vStory,free:vFree,home:vHome,tasks:vTasks,chat:vChat,money:vMoney,more:vMore,leave:vLeave,leavetab:vLeaveTab,party:vParty,room:vRoom,c4local:vC4Local,draw:vDraw,quotes:vQuotes,quote:vQuote,g2048:v2048,planner:vPlanner,repair:vRepair,machine:vMachine,speed:vSpeed,riddle:vRiddle,match:vMatch,dash:vDash,zh:vZh,zhgame:vZhGame,zhlesson:vZhLesson,zhstory:vZhStory,ot:vOt,posts:vPosts,approve:vApprove,members:vMembers};
+  const V={gram:vGram,gramp:vGramP,listen:vListen,sbuild:vSbuild,toeic:vToeic,spell:vSpell,abc:vAbc,talk:vTalk,talkp:vTalkP,codes:vCodes,slips:vSlips,phrase:vPhrase,phrasel:vPhraseL,account:vAccount,hskx:vHskX,flash:vFlash,wordle:vWordle,otdash:vOtDash,exam:vExam,quiz:vQuiz,team:vTeam,game:vGame,stories:vStories,story:vStory,free:vFree,home:vHome,tasks:vTasks,chat:vChat,money:vMoney,more:vMore,leave:vLeave,leavetab:vLeaveTab,party:vParty,room:vRoom,c4local:vC4Local,draw:vDraw,quotes:vQuotes,quote:vQuote,g2048:v2048,planner:vPlanner,repair:vRepair,machine:vMachine,speed:vSpeed,riddle:vRiddle,match:vMatch,dash:vDash,zh:vZh,zhgame:vZhGame,zhlesson:vZhLesson,zhstory:vZhStory,ot:vOt,posts:vPosts,approve:vApprove,members:vMembers};
   const keepBottom = view==='chat' && (innerHeight+scrollY >= document.body.scrollHeight-120 || render.lastView!=='chat');
   if(view==='chat'&&room) ls.set('seen-'+room,String(Date.now()));
   const html=(V[view]||vHome)(); if(render.lastView===view&&main.firstChild&&!render.full) morph(main,html); else main.innerHTML=html; render.full=false; main.classList.toggle('anim',render.lastView!==view); try{ if(view==='draw'||view==='room') drawAfter(); if(view==='otdash') odFilter(OD.q); if(view==='codes') codesAfter(); if(LEARN&&!isPro()) main.querySelectorAll('[data-act]').forEach(el=>{ if(locked(el.dataset.act,el.dataset)) el.classList.add('lk'); }); }catch(e){}
@@ -2730,7 +2733,7 @@ function proBadge(){ if(!LEARN) return ''; const p=T.pro; if(isAdmin()&&!p) retu
   return isPro()?`<span class="probadge">PRO${p&&p.until?' · '+L3('ถึง ','until ','至 ')+sd(ymd(new Date(p.until))):''}</span>`:''; }
 function vLearnHome(){
   const me=T.me,pro=isPro();
-  const en=[['go','talk',L3('บทสนทนาการ์ตูน','Cartoon talks','动画对话'),'play','c-pink',0,'new'],['phGo','en',L3('ประโยคในชีวิตประจำวัน','Everyday phrases','日常用语'),'chat','c-green',0],['go','spell',L3('สะกดคำ','Spelling','拼写'),'grid','c-indigo',0,'new'],['go','flash',L3('แฟลชการ์ด','Flashcards','单词卡'),'book','c-blue',0],['go','stories',L3('นิทานอังกฤษ','English stories','英语故事'),'clip','c-teal',0],['go','exam','TOEIC / IELTS','check','c-amber',0],['go','quotes',L3('คำคมอังกฤษ','English quotes','英语名言'),'mega','c-violet',0]];
+  const en=[['go','talk',L3('บทสนทนาการ์ตูน','Cartoon talks','动画对话'),'play','c-pink',0],['go','gram',L3('ไวยากรณ์การ์ตูน A1–C1','Cartoon grammar A1–C1','动画语法 A1–C1'),'book','c-violet',0,'new'],['phGo','en',L3('ประโยคในชีวิตประจำวัน','Everyday phrases','日常用语'),'chat','c-green',0],['go','spell',L3('สะกดคำ','Spelling','拼写'),'grid','c-indigo',0,'new'],['go','flash',L3('แฟลชการ์ด','Flashcards','单词卡'),'book','c-blue',0],['go','stories',L3('นิทานอังกฤษ','English stories','英语故事'),'clip','c-teal',0],['go','exam','TOEIC / IELTS','check','c-amber',0],['go','quotes',L3('คำคมอังกฤษ','English quotes','英语名言'),'mega','c-violet',0]];
   const zh=[['phGo','zh',L3('ประโยคในชีวิตประจำวัน','Everyday phrases','日常用语'),'chat','c-red',0],['hsOpen','',L3('คำศัพท์ HSK 1–6','HSK 1–6 words','HSK 1–6 词汇'),'book','c-red',0],['zhGo','talk',L3('ฝึกพูดจีน','Speaking','口语'),'mic','c-red',0],['zhGo','story',L3('นิทานจีน','Chinese stories','中文故事'),'clip','c-red',0]];
   return `<header class="hero"><div class="toprow">${av(userOf(me.uid)||me)}<div class="who"><small>${L3('สวัสดี','Hello','你好')}</small><b>${esc(me.name)}</b><span class="tag"><i></i>XD Learn ${proBadge()}</span></div>
     <button class="ib" data-act="lang" aria-label="ภาษา" style="font:600 14px Prompt">${({th:'TH',en:'EN',zh:'中'})[LANG]}</button></div></header>
@@ -2757,7 +2760,7 @@ function vTalk(){
   return h+`<p class="note" style="margin:0 18px 10px">${L3('ดูตัวละครคุยกันเป็นเรื่องราว ฟังเสียงของแต่ละคน แล้วลองพูดตาม','Watch the characters talk through a story, listen to each voice and repeat','看角色们演一段小故事，听每个人的声音并跟读')}</p>
   ${(()=>{ const done=TALK.stories.filter(s=>ls.get('tk-'+s.id)).length; return `<section class="card" style="padding:12px 16px"><div class="qp"><span>${L3('ดูจบแล้ว','Watched','已看完')} ${done}/${TALK.stories.length} ${L3('เรื่อง','stories','个故事')}</span></div><div class="bar" style="margin-top:6px"><i style="width:${done/TALK.stories.length*100}%;background:var(--green)"></i></div></section>`; })()}
   <div class="tkcats">${[['all',L3('ทั้งหมด','All','全部')]].concat(Object.entries(TALK.cats).map(([c,t])=>[c,LANG==='th'?t[0]:t[1]])).map(([c,t])=>`<button class="${(TK.cat||'all')===c?'on':''}" data-act="tkCat" data-v="${c}">${esc(t)}</button>`).join('')}</div>
-  ${Object.entries(TALK.cats).filter(([c])=>!TK.cat||TK.cat==='all'||TK.cat===c).map(([c,t])=>{ const all=TALK.stories.filter(s=>s.cat===c),ss=TK.cat===c?all:all.slice(0,5); return all.length?`<section class="card"><h2>${esc(LANG==='th'?t[0]:t[1])} <small style="color:var(--mute);font-weight:600">· ${all.filter(s=>ls.get('tk-'+s.id)).length}/${all.length}</small></h2>${ss.map(s=>`<button class="row" data-act="tkOpen" data-id="${s.id}"><span class="tkth32">${TALK.icon(s.icon,34)}</span><span class="t"><b>${esc(tkTitle(s))}</b><small>${esc(LANG==='th'?s.en:s.th)} · ${s.lines.length} ${L3('ประโยค','lines','句')}${ls.get('tk-'+s.id)?' · ✓':''}</small></span>${ic('r')}</button>`).join('')}${ss.length<all.length?`<button class="btn ghost full" style="margin-top:8px" data-act="tkCat" data-v="${c}">${L3('ดูทั้งหมด','See all','查看全部')} ${all.length} ${L3('เรื่อง','stories','个')} ${ic('r')}</button>`:''}</section>`:''; }).join('')}`;
+  ${Object.entries(TALK.cats).filter(([c])=>!TK.cat||TK.cat==='all'||TK.cat===c).map(([c,t])=>{ const all=TALK.stories.filter(s=>s.cat===c),ss=TK.cat===c?all:all.slice(0,5); return all.length?`<section class="card"><h2>${esc(LANG==='th'?t[0]:t[1])} <small style="color:var(--mute);font-weight:600">· ${all.filter(s=>ls.get('tk-'+s.id)).length}/${all.length}</small></h2>${ss.map(s=>`<button class="row${ls.get('tk-'+s.id)?' isdone':''}" data-act="tkOpen" data-id="${s.id}"><span class="tkth32">${TALK.icon(s.icon,34)}</span><span class="t"><b>${esc(tkTitle(s))}</b><small>${esc(LANG==='th'?s.en:s.th)} · ${s.lines.length} ${L3('ประโยค','lines','句')}</small></span>${ls.get('tk-'+s.id)?okBadge():ic('r')}</button>`).join('')}${ss.length<all.length?`<button class="btn ghost full" style="margin-top:8px" data-act="tkCat" data-v="${c}">${L3('ดูทั้งหมด','See all','查看全部')} ${all.length} ${L3('เรื่อง','stories','个')} ${ic('r')}</button>`:''}</section>`:''; }).join('')}`;
 }
 function vTalkP(){
   const wait=needTalk(); if(wait) return head(L3('บทสนทนาการ์ตูน','Animated conversations','动画对话'))+wait;
@@ -2790,6 +2793,52 @@ function tkSet(i){ const st=window.TALK&&TALK.stories.find(s=>s.id===TK.id); if(
 function tkPlay(){ const st=window.TALK&&TALK.stories.find(s=>s.id===TK.id); if(!st) return; const id=st.id,i=TK.i,L=st.lines[i];
   TALK.speak(L[1],st.cast[L[0]],tkSpeed(),()=>{ if(!TK.auto||view!=='talkp'||TK.id!==id||TK.i!==i) return;
     if(i<st.lines.length-1||st.words) setTimeout(()=>{ if(TK.auto&&view==='talkp'&&TK.id===id&&TK.i===i) tkSet(i+1); },Math.round(900/tkSpeed())); else { TK.auto=false; render(); } }); }
+// Cartoon grammar: Ms. Ann teaches one point per lesson at the chalkboard, then a 5-question check (grammar.js)
+const GR={id:'',i:0,auto:false,lv:'',quiz:null};
+const okBadge=()=>`<span class="okb" role="img" aria-label="${L3('เรียนแล้ว','Done','已完成')}">${ic('check')}</span>`;
+function needGram(){ const w=needTalk(); if(w) return w; if(window.GRAM) return ''; if(!needGram.l){ needGram.l=1; loadScript('grammar.js').then(()=>{ needGram.l=0; render(); }).catch(()=>{ needGram.l=0; toast(L3('โหลดบทเรียนไม่ได้ ลองใหม่อีกครั้ง','Could not load the lessons','无法加载课程'),'err'); }); }
+  return `<section class="card"><p class="note">${L3('กำลังโหลด…','Loading…','加载中…')}</p></section>`; }
+const grScore=g=>+(ls.get('gr-'+g.id)||0), grDone=g=>grScore(g)>=3, grT=g=>LANG==='th'?g.th:g.en, grSt=g=>g._st||(g._st=GRAM.story(g));
+const grPlain=t=>t.replace(/[*~^]/g,'').split('|').join(' · ');
+function vGram(){
+  const h=head(L3('ไวยากรณ์การ์ตูน','Cartoon grammar','动画语法')),w=needGram(); if(w) return h+w;
+  const G=GRAM.lessons,done=G.filter(grDone).length,cur=GR.lv||'all';
+  return h+`<p class="note" style="margin:0 18px 10px">${L3('ครูแอนสอนทีละเรื่องบนกระดาน ฟังเสียงตัวอย่าง แล้วทำแบบฝึก 5 ข้อ ถูก 3 ข้อขึ้นไปได้ติ๊กเขียว','Ms. Ann explains one point at the board. Listen, then try 5 questions: 3 right earns the green tick','安老师在黑板上讲解，听例句后做 5 道题，答对 3 道即通过')}</p>
+  <section class="card" style="padding:12px 16px"><div class="qp"><span>${L3('เรียนผ่านแล้ว','Passed','已通过')} ${done}/${G.length} ${L3('บท','lessons','课')}</span></div><div class="bar" style="margin-top:6px"><i style="width:${done/G.length*100}%;background:var(--green)"></i></div></section>
+  <div class="tkcats">${[['all',L3('ทั้งหมด','All','全部')]].concat(GRAM.levels.map(l=>[l[0],l[0]+' '+(LANG==='th'?l[1]:l[2])])).map(([c,t])=>`<button class="${cur===c?'on':''}" data-act="grLv" data-v="${c}">${esc(t)}</button>`).join('')}</div>
+  ${GRAM.levels.filter(l=>cur==='all'||cur===l[0]).map(l=>{ const LL=G.filter(g=>g.lv===l[0]); return `<section class="card"><h2><span class="grlv">${l[0]}</span>${esc(LANG==='th'?l[1]:l[2])} <small style="color:var(--mute);font-weight:600">· ${LL.filter(grDone).length}/${LL.length}</small></h2>${LANG==='th'?`<p class="note" style="margin-top:0">${esc(l[3])}</p>`:''}${LL.map(g=>{ const sc=ls.get('gr-'+g.id),ok=grDone(g); return `<button class="row${ok?' isdone':''}" data-act="grOpen" data-id="${g.id}"><span class="tkth32" style="font-size:28px;line-height:34px">${g.emo}</span><span class="t"><b>${esc(grT(g))}</b><small>${esc(LANG==='th'?g.en:g.th)} · ${g.steps.length} ${L3('ขั้น','steps','步')}${sc!=null?` · ${L3('คะแนน','score','得分')} ${sc}/5`:''}</small></span>${ok?okBadge():ic('r')}</button>`; }).join('')}</section>`; }).join('')}`;
+}
+function vGramP(){
+  const w=needGram(); if(w) return head(L3('ไวยากรณ์การ์ตูน','Cartoon grammar','动画语法'))+w;
+  const g=GRAM.lessons.find(x=>x.id===GR.id); if(!g){ view='gram'; return vGram(); }
+  const hd=`<header class="hero sm"><div class="toprow"><button class="ib" data-act="${GR.quiz?'grBack':'go'}" data-v="gram" aria-label="${L3('กลับ','Back','返回')}">${ic('l')}</button><h1>${g.lv} · ${esc(grT(g))}</h1></div></header>`;
+  if(GR.quiz) return hd+grQuizHTML(g);
+  const n=g.steps.length,i=Math.max(0,Math.min(GR.i,n-1)),s=g.steps[i];
+  return hd+`<section class="card tkc">${TALK.stageHTML(grSt(g),i,tkSpeed())}
+    <div class="tkcap" style="--c:#7c3aed"><span class="tkwho">${L3('ครูแอน','Ms. Ann','安老师')} <small>${L3('ขั้นที่','Step','第')} ${i+1}/${n}</small></span><p class="tken">${esc(s[1])}</p><p class="tkth">${esc(s[2])}</p></div>
+    <div class="tkctl"><button class="ib" data-act="grPrev" ${i?'':'disabled'} aria-label="${L3('ก่อนหน้า','Previous','上一步')}">${ic('l')}</button><button class="btn ghost" data-act="grSay">${ic('vol')} ${L3('ฟังซ้ำ','Again','再听')}</button><button class="btn" data-act="grAuto">${GR.auto?'⏸ '+L3('หยุด','Pause','暂停'):'▶ '+L3('เล่นต่อ','Play all','连播')}</button><button class="ib" data-act="grNext" ${i<n-1?'':'disabled'} aria-label="${L3('ถัดไป','Next','下一步')}">${ic('r')}</button></div>
+    <div class="tkspd">${L3('ความเร็วเสียง','Speed','语速')} ${TKSP.map(([v,l])=>`<button class="${tkSpeed()===v?'on':''}" data-act="grSpd" data-v="${v}" aria-pressed="${tkSpeed()===v}">${l}</button>`).join('')}</div>
+    <div class="tkdots">${g.steps.map((_,k)=>`<i class="${k===i?'on':k<i?'done':''}"></i>`).join('')}</div>
+    ${i===n-1?`<div class="tkend"><b>✏️ ${L3('ถึงตาคุณลองทำแล้ว','Your turn','轮到你了')}</b><div class="acts"><button class="btn ghost" data-act="grGo" data-i="0">${L3('ดูอีกครั้ง','Watch again','再看一遍')}</button><button class="btn" data-act="grQuiz">📝 ${L3('แบบฝึก 5 ข้อ','5-question check','5 道练习')}</button></div></div>`:`<button class="btn ghost full" style="margin-top:10px" data-act="grQuiz">📝 ${L3('ข้ามไปทำแบบฝึก','Skip to the questions','直接做练习')}</button>`}</section>
+  <section class="card"><h2>${L3('สรุปบทนี้','Lesson summary','本课总结')}</h2>${g.steps.map((x,k)=>`<button class="tkrow${k===i?' on':''}" data-act="grGo" data-i="${k}" style="--c:#7c3aed"><span class="nm">${k+1}</span><span class="tx"><b>${esc(grPlain(x[0]))}</b><small>${esc(x[2])}</small></span></button>`).join('')}</section>`;
+}
+function grQuizStart(g){ GR.auto=false; if(window.TALK) TALK.stop();
+  GR.quiz={i:0,pick:-1,score:0,q:shuffle(g.quiz.slice()).map(([s,o,why])=>{ const oo=shuffle(o.map((x,k)=>({x,k}))); return {s,o:oo.map(y=>y.x),a:oo.findIndex(y=>y.k===0),why}; })}; }
+function grQuizHTML(g){
+  const Q=GR.quiz,n=Q.q.length;
+  if(Q.i>=n){ const pass=Q.score>=3,idx=GRAM.lessons.indexOf(g),nx=GRAM.lessons[idx+1];
+    return `<section class="card res"><div class="big num" style="color:${pass?'var(--green)':'var(--amber,#d97706)'}">${Q.score}/${n}</div><p>${pass?'🎉 '+L3('ผ่านแล้ว! ได้ติ๊กเขียวบทนี้','Passed! This lesson gets a green tick','通过了！本课已打勾'):L3('เกือบแล้ว ลองดูบทเรียนอีกรอบแล้วทำใหม่นะ','Almost. Watch the lesson again and retry','差一点，再看一遍课程后重试')}</p>
+    <div class="acts"><button class="btn ghost" data-act="grQuiz">${L3('ทำอีกครั้ง','Try again','再做一次')}</button><button class="btn ghost" data-act="grBack">${L3('ดูบทเรียน','Watch lesson','看课程')}</button></div>${nx?`<button class="btn full" style="margin-top:10px" data-act="grOpen" data-id="${nx.id}">${L3('บทถัดไป','Next lesson','下一课')}: ${esc(grT(nx))} ${ic('r')}</button>`:''}</section>`; }
+  const q=Q.q[Q.i],p=Q.pick,ans=p>=0,blank=`<span class="grbl ${ans?(p===q.a?'ok':'bad'):''}">${ans?esc(q.o[q.a]):'&nbsp;'}</span>`;
+  return `<section class="card"><div class="qp"><span>${L3('ข้อ','Question','第')} ${Q.i+1}/${n}</span><span>✓ ${Q.score}</span></div><div class="bar" style="margin:6px 0 4px"><i style="width:${Q.i/n*100}%"></i></div>
+    <p class="grq">${esc(q.s).split('___').join(blank)}</p>
+    <div class="opts">${q.o.map((o,k)=>`<button class="opt ${ans?(k===q.a?'ok':k===p?'bad':'dim'):''}" data-act="grAns" data-k="${k}" ${ans?'disabled':''}><span class="ol">${'ABC'[k]}</span><span>${esc(o)}</span></button>`).join('')}</div>
+    ${ans?`<div class="grwhy">${p===q.a?'✅ '+L3('ถูกต้อง','Correct','正确'):'❌ '+L3('คำตอบคือ','Answer:','答案：')+' <b>'+esc(q.o[q.a])+'</b>'} · ${esc(q.why)}</div><button class="btn full" style="margin-top:10px" data-act="grQNext">${Q.i<n-1?L3('ข้อต่อไป','Next','下一题'):L3('ดูผล','See result','看结果')} ${ic('r')}</button>`:''}</section>`;
+}
+function grSet(i){ const g=window.GRAM&&GRAM.lessons.find(x=>x.id===GR.id); if(!g) return; GR.i=Math.max(0,Math.min(i,g.steps.length-1)); render.full=true; render(); grPlay(); }
+function grPlay(){ const g=window.GRAM&&GRAM.lessons.find(x=>x.id===GR.id); if(!g||GR.quiz) return; const id=g.id,i=GR.i;
+  TALK.speak(g.steps[i][1],'teacher',tkSpeed(),()=>{ if(!GR.auto||view!=='gramp'||GR.id!==id||GR.i!==i||GR.quiz) return;
+    if(i<g.steps.length-1) setTimeout(()=>{ if(GR.auto&&view==='gramp'&&GR.id===id&&GR.i===i&&!GR.quiz) grSet(i+1); },Math.round(2600/tkSpeed())); else { GR.auto=false; render(); } }); }
 function confirmSheet(msg,yes){ sheet(L3('ยืนยัน','Confirm','确认'),`<p>${esc(msg)}</p><div class="acts"><button class="btn ghost" data-act="close">${L3('ยกเลิก','Cancel','取消')}</button><button class="btn" id="cfYes">${L3('ตกลง','OK','确定')}</button></div>`,el=>{ el.querySelector('#cfYes').onclick=()=>{ closeSheet(); yes(); }; }); }
 // Listen and pick: hear a word, tap its picture (10 rounds, time bonus)
 const GL={q:[],i:0,score:0,streak:0,pick:-1,t0:0};
@@ -4602,7 +4651,7 @@ document.addEventListener('visibilitychange',()=>{
 /* ================= personal vs team ================= */
 const isTeam = () => !!T.me && T.me.role!=='pending';
 /* XD Learn: free tier + Pro unlock codes */
-const LANG_VIEWS=['listen','sbuild','toeic','spell','abc','talk','talkp','phrase','phrasel','flash','wordle','hskx','zh','zhgame','zhlesson','zhstory','game','stories','story','exam','quiz','match'];
+const LANG_VIEWS=['gram','gramp','listen','sbuild','toeic','spell','abc','talk','talkp','phrase','phrasel','flash','wordle','hskx','zh','zhgame','zhlesson','zhstory','game','stories','story','exam','quiz','match'];
 const LEARN_VIEWS=['home','more','free','codes','account','slips',...LANG_VIEWS,'party','room','c4local','draw','quotes','quote','g2048','planner','riddle'];
 const isPro=()=>!LEARN||isAdmin()||!!(T.pro&&(T.pro.until===0||T.pro.until>Date.now()));
 // Free tier: enough to really use the app every day; Pro = the advanced half
@@ -4616,7 +4665,7 @@ function exTrialLeft(){ return Math.max(0,FREE.examTrial-num(ls.get('ex-trial'))
 function locked(a,d){ if(!LEARN||isPro()) return false;
   if(a==='exStart') return EX_PRO.includes(d.k)&&exTrialLeft()<=0;
   return false; }
-const PERSONAL_VIEWS = ['listen','sbuild','toeic','spell','abc','talk','talkp','home','codes','slips','phrase','phrasel','account','hskx','flash','wordle','party','room','c4local','draw','quotes','quote','g2048','planner','leavetab','speed','riddle','match','zh','zhgame','zhlesson','zhstory','money','free','game','stories','story','exam','quiz','more'];
+const PERSONAL_VIEWS = ['gram','gramp','listen','sbuild','toeic','spell','abc','talk','talkp','home','codes','slips','phrase','phrasel','account','hskx','flash','wordle','party','room','c4local','draw','quotes','quote','g2048','planner','leavetab','speed','riddle','match','zh','zhgame','zhlesson','zhstory','money','free','game','stories','story','exam','quiz','more'];
 const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
 function appBtn([a,v,l,i,c,b,sub]){
   return `<button class="app" data-act="${a}" data-v="${esc(v)}" data-k="${esc(v)}" data-type="${esc(v)}"${sub?` data-sub="${sub}"`:''}><span class="ic ${c}">${ic(i)}</span><span class="al">${l}</span>${b?`<span class="dot">${b>99?'99+':b}</span>`:''}${sub==='new'?`<span class="newtag">${L3('ใหม่','NEW','新')}</span>`:''}</button>`;
@@ -5407,6 +5456,15 @@ const ACT={
   spNext:()=>{ SPL.i++; if(SPL.i>=SPL.q.length){ if(SPL.lv&&!SPL.story){ const b=num(ls.get('sp-best-'+SPL.lv)); if(SPL.perfect>b) ls.set('sp-best-'+SPL.lv,String(SPL.perfect)); } if(SPL.perfect) addXP(SPL.perfect*2,'สะกดคำ'); } else spNew(); render(); scrollTo(0,0); },
   abcSay:d=>{ const a=ABC.find(x=>x[0]===d.k); if(a) say(`${a[0].toUpperCase()}. ${a[0].toUpperCase()} is for ${a[1]}.`); },
   tkCat:d=>{ TK.cat=d.v; render(); scrollTo(0,0); },
+  grLv:d=>{ GR.lv=d.v==='all'?'':d.v; render(); },
+  grOpen:d=>{ if(window.TALK) TALK.stop(); GR.id=d.id; GR.i=0; GR.auto=false; GR.quiz=null; ACT.go({v:'gramp'}); scrollTo(0,0); setTimeout(grPlay,350); },
+  grGo:d=>grSet(+d.i), grNext:()=>grSet(GR.i+1), grPrev:()=>grSet(GR.i-1), grSay:()=>grPlay(),
+  grAuto:()=>{ GR.auto=!GR.auto; if(!GR.auto){ TALK.stop(); render(); return; } const g=GRAM.lessons.find(x=>x.id===GR.id); if(g&&GR.i>=g.steps.length-1) grSet(0); else { render(); grPlay(); } },
+  grSpd:d=>{ ls.set('tk-speed',String(d.v)); render.full=true; render(); grPlay(); },
+  grQuiz:()=>{ const g=GRAM.lessons.find(x=>x.id===GR.id); if(!g) return; grQuizStart(g); render.full=true; render(); scrollTo(0,0); },
+  grBack:()=>{ GR.quiz=null; GR.i=0; render.full=true; render(); scrollTo(0,0); },
+  grAns:d=>{ const Q=GR.quiz; if(!Q||Q.pick>=0) return; Q.pick=+d.k; const q=Q.q[Q.i]; if(Q.pick===q.a) Q.score++; render(); },
+  grQNext:()=>{ const Q=GR.quiz; if(!Q) return; Q.i++; Q.pick=-1; if(Q.i>=Q.q.length){ const g=GRAM.lessons.find(x=>x.id===GR.id); if(Q.score>grScore(g)||ls.get('gr-'+g.id)==null) ls.set('gr-'+g.id,String(Math.max(Q.score,grScore(g)))); if(Q.score>=3&&onceToday('gr-'+g.id)) addXP(15,'ไวยากรณ์การ์ตูน'); } render.full=true; render(); },
   tkSpd:d=>{ ls.set('tk-speed',String(d.v)); render.full=true; render(); tkPlay(); },
   toBegin:d=>{ const pro=isPro(); if(d.v!=='part'&&!pro){ toast(L3('สอบเต็มชุดสำหรับสมาชิก Pro · ฝึกทีละพาร์ทได้ฟรี 10 ข้อ','The full test is for Pro members · try a part for free','完整测试仅限 Pro'),'warn'); ACT.payOpen&&ACT.payOpen(); return; }
     if(d.v==='part'&&!pro&&exTrialLeft()<=0){ toast(L3('ใช้สิทธิ์ทดลองฟรีครบแล้ว','Free trial used up','免费试用已用完'),'warn'); ACT.payOpen&&ACT.payOpen(); return; }

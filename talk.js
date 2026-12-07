@@ -154,10 +154,10 @@ function bgOf(sc, cur = {}) {
       f: `<rect x="-4" y="150" width="22" height="90" rx="3" fill="#b45309"/><rect x="382" y="150" width="22" height="90" rx="3" fill="#b45309"/>` };
     case 'classroom': return {
       b: room('#fef3c7', '#fcd9a8', '#b4530933') + `<rect y="150" width="400" height="26" fill="#fde68a"/>` +
-        `<rect x="34" y="24" width="222" height="96" rx="4" fill="#92400e"/><rect x="41" y="31" width="208" height="82" fill="#14532d"/><rect x="41" y="113" width="208" height="5" fill="#a16207"/>` +
+        (sc.lesson ? boardBig(sc.board || '') : `<rect x="34" y="24" width="222" height="96" rx="4" fill="#92400e"/><rect x="41" y="31" width="208" height="82" fill="#14532d"/><rect x="41" y="113" width="208" height="5" fill="#a16207"/>` +
         (sc.board ? `<text x="145" y="${sc.boardIcons ? 57 : 80}" text-anchor="middle" font-size="20" font-weight="800" fill="#f0fdf4" font-family="Prompt,system-ui">${esc(sc.board)}</text>` : '') +
-        (sc.boardIcons || []).map((n, i, a) => icon(n, 145 + (i - (a.length - 1) / 2) * 46, 88, 30, cur.boardIcons ? 'pop' : '', .25 * i)).join('') +
-        clockFace(282, 40, 15) + win(318, 30, 64, 80, 'day') + icon('potted-plant', 16, 150, 30),
+        (sc.boardIcons || []).map((n, i, a) => icon(n, 145 + (i - (a.length - 1) / 2) * 46, 88, 30, cur.boardIcons ? 'pop' : '', .25 * i)).join('')) +
+        (sc.lesson ? win(300, 26, 84, 70, 'day') : clockFace(282, 40, 15) + win(318, 30, 64, 80, 'day') + icon('potted-plant', 16, 150, 30)),
       f: '' };
     case 'canteen': return {
       b: room('#ffedd5', '#e7e5e4') + `<g opacity=".3">${Array.from({ length: 20 }, (_, i) => `<rect x="${i * 20}" y="120" width="19" height="19" fill="none" stroke="#c2410c"/>`).join('')}</g>` +
@@ -284,6 +284,20 @@ function tableFor(bg, x, y, s) {
   return `<rect x="${x - w / 2}" y="${top}" width="${w}" height="${y + 6 - top}" rx="3" fill="#fff"/><path d="M${x - w / 2},${top + 6}h${w}" stroke="#ef4444" stroke-width="3" stroke-dasharray="6 6"/><rect x="${x - w / 2}" y="${top}" width="${w}" height="4" fill="#e5e7eb"/>`;
 }
 
+
+/* Big chalkboard for grammar lessons: lines split by |, *word* = yellow, ~word~ = red crossed out, ^word^ = sky blue */
+function boardBig(t) {
+  const L = t.split('|'), n = L.length, plain = x => x.replace(/[*~^]/g, '');
+  const maxc = Math.max(...L.map(x => [...plain(x)].length), 4);
+  const fs = Math.max(9, Math.min(24, 104 / n / 1.25, 236 / (maxc * .54)));
+  const lh = fs * 1.3, y0 = 84 - (n - 1) * lh / 2 + fs * .35;
+  const seg = x => x.split(/(\*[^*]+\*|~[^~]+~|\^[^^]+\^)/).filter(Boolean).map(p => {
+    const c = p[0], body = esc(p.slice(1, -1));
+    return c === '*' && p.endsWith('*') ? `<tspan fill="#fde047">${body}</tspan>` : c === '~' && p.endsWith('~') ? `<tspan fill="#fca5a5" text-decoration="line-through">${body}</tspan>` : c === '^' && p.endsWith('^') ? `<tspan fill="#7dd3fc">${body}</tspan>` : esc(p);
+  }).join('');
+  return `<rect x="10" y="16" width="276" height="140" rx="5" fill="#92400e"/><rect x="17" y="23" width="262" height="124" fill="#14532d"/><rect x="17" y="147" width="262" height="5" fill="#a16207"/>` +
+    `<g class="bd">${L.map((x, i) => `<text class="bdl" style="animation-delay:${(.15 + i * .18).toFixed(2)}s" x="148" y="${(y0 + i * lh).toFixed(1)}" text-anchor="middle" font-size="${fs.toFixed(1)}" font-weight="700" fill="#f0fdf4" font-family="Prompt,system-ui">${seg(x)}</text>`).join('')}</g>`;
+}
 /* ---------- scene resolution ---------- */
 const ENTRY = ['pop', 'driveIn', 'bounce', 'ring', 'rise', 'swing'];
 const KEEP_POSE = ['sit', 'eat', 'drink', 'read', 'write', 'sleep', 'sick', 'hungry', 'phone', 'fix', 'walk', 'sad'];
@@ -378,6 +392,8 @@ const CSS = `
 .tk .tp,.tk .ey,.tk .mt,.tk .ms{transform-box:fill-box;transform-origin:50% 50%}
 .tk .aL{transform:rotate(9deg)}.tk .aR{transform:rotate(-9deg)}
 .tk .ey{animation:tkBlink 4.2s infinite}
+.tk .bdl{transform-box:fill-box;transform-origin:0 50%;animation:tkChalk .45s both ease-out}
+@keyframes tkChalk{from{opacity:0;transform:translateX(-6px)}}
 @keyframes tkBlink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
 .tk .mt,.tk .msad{opacity:0}
 .tk .spk .mt{opacity:1;animation:tkTalk .2s infinite alternate}.tk .spk .ms,.tk .spk .msad{opacity:0}
@@ -1678,7 +1694,7 @@ const CATS = { home: ['ที่บ้านและชีวิตประจ
 function stageHTML(story, i, m = 1) {
   const r = scene(story, i), line = story.lines[i], c = CH[story.cast[line[0]]];
   let bub = '';
-  if (r.bub) {
+  if (r.bub && !story.noBub) {
     const est = Math.min(56, (line[1].length * 6.6 + 26) / 3.4); // rough bubble width in % of a phone-sized stage
     const half = Math.min(56, Math.max(24, est)) / 2, cx = Math.min(98 - half, Math.max(2 + half, r.bub.x));
     bub = `<div class="tk-bub${r.bub.mv === 'walkout' ? ' gone' : ''}" style="--c:${c.col};left:${cx}%;top:${r.bub.y}%;--d:${(r.bub.x - cx).toFixed(1)}"><b>${esc(c.n[0])}</b>${line[1].split(' ').map((w, k) => `<span class="w" style="--i:${k}">${esc(w)}</span>`).join(' ')}</div>`;
