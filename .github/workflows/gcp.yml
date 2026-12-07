@@ -1,0 +1,27 @@
+name: Harden Firebase project
+
+# Run by hand: turns on email enumeration protection and limits the web API key to the app's websites.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: notify
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: |
+          export WEB_KEY=$(grep -o 'apiKey: *"[^"]*"' ../config.js | sed 's/.*"\(.*\)"/\1/')
+          node gcp.mjs
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
