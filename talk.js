@@ -329,10 +329,12 @@ function scene(story, i) {
   const back = (S.props || []).filter(p => p[6] === 'b' || (p[0] === '!line'));
   const front = (S.props || []).filter(p => !(p[6] === 'b' || p[0] === '!line'));
   let chars = '', tables = '', bub = null, tags = [];
+  const cur = story.lines[i][3] || {}, fresh = i === 0 || !!cur.bg; let ek = 0;
   const order = Object.keys(story.cast).filter(k => S[k]).sort((a, b) => (S[a].z || 0) - (S[b].z || 0));
   for (const k of order) {
     const o = S[k], key = story.cast[k], s = scaleOf(key), x = o.x, y = o.y || GY;
-    chars += charSVG(key, o, x, y, k === spk);
+    const cs = charSVG(key, o, x, y, k === spk);
+    chars += fresh && !o.mv && !o.sit && o.p !== 'sleep' ? `<g class="ent ${x < 200 ? 'eL' : 'eR'}" style="animation-delay:${(ek++ * .25).toFixed(2)}s">${cs}</g>` : cs;
     if (o.sit && !o.noTable) tables += tableFor(S.bg, x, y, s);
     if (o.p === 'think') chars += custom('!q', x + 26 * s * (o.f || 1), y - 98 * s, 20);
     if (o.p === 'sleep') chars += `<rect x="${x - 64 * s}" y="${y - 15 * s}" width="${70 * s}" height="${28 * s}" rx="8" fill="#93c5fd"/><path d="M${x - 60 * s},${y - 6 * s}h${62 * s}M${x - 60 * s},${y + 4 * s}h${62 * s}" stroke="#bfdbfe" stroke-width="3"/>` + custom('!zzz', x - 96 * s, y - 30 * s, 22);
@@ -342,7 +344,7 @@ function scene(story, i) {
   }
   const rain = S.rain ? `<g class="rain" stroke="#e0f2fe" stroke-width="1.6" opacity=".75">${Array.from({ length: 46 }, (_, k) => `<path d="M${(k * 37) % 410},${(k * 53) % 260 - 20} l-5,14"/>`).join('')}</g>` : '';
   const svg = `<svg class="tk" viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${bg.b}${back.map(propSVG).join('')}${chars}${tables}${bg.f}${front.map(propSVG).join('')}${rain}</svg>`;
-  return { svg, bub, tags, S };
+  return { svg, bub, tags, S, fresh };
 }
 
 /* ---------- voices ---------- */
@@ -353,16 +355,17 @@ function enVoice() {
     return vs.find(v => /en(-|_)US/i.test(v.lang) && /google|samantha|natural/i.test(v.name)) || vs.find(v => /en(-|_)US/i.test(v.lang)) || vs[0] || null;
   } catch (e) { return null; }
 }
-function speak(text, key, slow, done) {
+function speak(text, key, sp, done) {
+  const m = typeof sp === 'number' ? sp : sp ? .7 : 1;
   try {
     const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US';
     const v = enVoice(); if (v) u.voice = v;
-    u.pitch = Math.max(.1, Math.min(2, (CH[key] || {}).pitch || 1)); u.rate = slow ? .62 : .88;
+    u.pitch = Math.max(.1, Math.min(2, (CH[key] || {}).pitch || 1)); u.rate = Math.max(.4, Math.min(1.6, .88 * m));
     let fired = false; const end = () => { if (!fired) { fired = true; done && done(); } };
     u.onend = end; u.onerror = end;
     speechSynthesis.cancel(); speechSynthesis.speak(u);
     // some phones never fire onend: fall back to a timer based on the length of the line
-    VO = setTimeout(end, Math.max(2500, text.length * (slow ? 120 : 85) + 1500));
+    VO = setTimeout(end, Math.max(2500, text.length * 85 / m + 1500));
   } catch (e) { setTimeout(() => done && done(), 2500); }
 }
 function stop() { try { clearTimeout(VO); speechSynthesis.cancel(); } catch (e) {} }
@@ -469,6 +472,21 @@ const CSS = `
 .tkrow .nm{flex:none;font:800 11px Prompt,system-ui;color:#fff;background:var(--c);border-radius:99px;padding:2px 8px;margin-top:2px}
 .tkrow span.tx b{display:block;font-weight:700}.tkrow span.tx small{color:var(--mute)}
 .tkth32 svg{display:block}
+.tk .ent{transform-box:view-box;transform-origin:0 0;animation:tkEnL 1.1s cubic-bezier(.25,.8,.35,1) both}.tk .ent.eR{animation-name:tkEnR}
+@keyframes tkEnL{from{transform:translateX(-170px)}to{transform:none}}@keyframes tkEnR{from{transform:translateX(170px)}to{transform:none}}
+.tk .ent .lL{animation:tkLeg .45s 2 linear}.tk .ent .lR{animation:tkLeg .45s -.22s 2 linear}
+.tk .ent .ch{animation:tkHop .28s 4 alternate ease-in-out}
+@keyframes tkHop{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+.tk-stage.fresh svg.tk{animation:tkScene .7s ease-out both}
+@keyframes tkScene{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:none}}
+.tk .p-stand:not(.spk) .hd,.tk .p-ok:not(.spk) .hd{animation:tkBreath 3.4s infinite ease-in-out}
+@keyframes tkBreath{0%,100%{transform:translateY(0)}50%{transform:translateY(1.2px)}}
+.tk-bub .w{display:inline-block;opacity:0;animation:tkW .22s calc(var(--bd,.15s) + var(--i) * var(--ws,.34s)) forwards}
+@keyframes tkW{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.tk-stage .tk-bub{animation-delay:calc(var(--bd,.15s) - .15s)}
+.tk-stage .tk-tag.on{animation:tkPulse 1.2s infinite ease-in-out}
+@keyframes tkPulse{0%,100%{box-shadow:0 0 0 2px #fff}50%{box-shadow:0 0 0 2px #fff,0 0 0 6px color-mix(in srgb,var(--c) 45%,transparent)}}
+.tkspd{display:flex;gap:4px;justify-content:center;align-items:center;margin:4px 0 2px;font-size:12px;color:var(--mute)}.tkspd button{border:1px solid var(--line);background:none;color:inherit;border-radius:99px;padding:3px 10px;font:700 12px Prompt,system-ui;cursor:pointer}.tkspd button.on{background:var(--blue);border-color:var(--blue);color:#fff}
 @media (prefers-reduced-motion:reduce){.tk *{animation-duration:.01s!important;animation-iteration-count:1!important}}
 .tk-bub{box-sizing:border-box;position:absolute;transform:translate(-50%,-100%);width:max-content;max-width:56%;background:#fff;color:#0f172a;border-radius:14px;padding:6px 10px;font:700 13px/1.3 Prompt,system-ui;box-shadow:0 4px 14px #0004;border:2.5px solid var(--c);animation:tkBub .35s cubic-bezier(.3,1.5,.5,1) both;z-index:2;text-align:center}
 .tk-bub::after{content:"";position:absolute;left:clamp(14px,calc(50% + var(--d,0) * 1cqw),calc(100% - 14px));bottom:-9px;width:14px;height:14px;background:#fff;border-right:2.5px solid var(--c);border-bottom:2.5px solid var(--c);transform:translateX(-50%) rotate(45deg)}
@@ -1016,16 +1034,16 @@ mk('bakery', 'shortcake', 'out', 'ซื้อเค้กที่ร้าน�
 );
 const CATS = { home: ['ที่บ้านและชีวิตประจำวัน', 'Home and daily life'], school: ['โรงเรียน', 'School'], work: ['ที่ทำงาน', 'At work'], out: ['ซื้อของและใช้บริการ', 'Shops and services'], travel: ['เดินทางและท่องเที่ยว', 'Getting around and travel'], health: ['สุขภาพ', 'Health'], fun: ['วันหยุดและเทศกาล', 'Free time and festivals'] };
 
-function stageHTML(story, i) {
+function stageHTML(story, i, m = 1) {
   const r = scene(story, i), line = story.lines[i], c = CH[story.cast[line[0]]];
   let bub = '';
   if (r.bub) {
     const est = Math.min(56, (line[1].length * 6.6 + 26) / 3.4); // rough bubble width in % of a phone-sized stage
     const half = Math.min(56, Math.max(24, est)) / 2, cx = Math.min(98 - half, Math.max(2 + half, r.bub.x));
-    bub = `<div class="tk-bub${r.bub.mv === 'walkout' ? ' gone' : ''}" style="--c:${c.col};left:${cx}%;top:${r.bub.y}%;--d:${(r.bub.x - cx).toFixed(1)}"><b>${esc(c.n[0])}</b>${esc(line[1])}</div>`;
+    bub = `<div class="tk-bub${r.bub.mv === 'walkout' ? ' gone' : ''}" style="--c:${c.col};left:${cx}%;top:${r.bub.y}%;--d:${(r.bub.x - cx).toFixed(1)}"><b>${esc(c.n[0])}</b>${line[1].split(' ').map((w, k) => `<span class="w" style="--i:${k}">${esc(w)}</span>`).join(' ')}</div>`;
   }
   const tags = r.tags.map(t => `<div class="tk-tag${t.spk ? ' on' : ''}${t.gone ? ' gone' : ''}" style="--c:${CH[t.key].col};left:${t.x}%">${esc(CH[t.key].n[0])}</div>`).join('');
-  return `<div class="tk-stage" data-k="${story.id}-${i}">${r.svg}${bub}${tags}</div>`;
+  return `<div class="tk-stage${r.fresh ? ' fresh' : ''}" data-k="${story.id}-${i}" style="--ws:${(.34 / m).toFixed(3)}s;--bd:${r.fresh ? .9 : .15}s">${r.svg}${bub}${tags}</div>`;
 }
 window.TALK = { stageHTML, cats: CATS, stories: STORIES, chars: CH, scene, speak, stop, icon: (n, s) => IC[n] ? `<svg viewBox="0 0 32 32" width="${s}" height="${s}" aria-hidden="true">${IC[n]}</svg>` : '' };
 })();

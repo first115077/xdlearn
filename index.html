@@ -2729,6 +2729,8 @@ const SET_VIEWS=['more','account','codes','slips'];
 const tabOf=v=>GAME_VIEWS.includes(v)||(v==='zh'&&ZS.tab==='game')?'free':SET_VIEWS.includes(v)?'more':v==='planner'?'planner':'home';
 // Animated conversations: short stories where cartoon characters act out each line (talk.js, loaded on demand)
 const TK={id:'',i:0,auto:false};
+const TKSP=[[.5,'0.5×'],[.75,'0.75×'],[1,'1×'],[1.25,'1.25×']];
+const tkSpeed=()=>{ const v=parseFloat(ls.get('tk-speed')); return TKSP.some(x=>x[0]===v)?v:(slowVoice()?.75:1); };
 function needTalk(){ if(window.TALK) return ''; if(!needTalk.l){ needTalk.l=1; loadScript('talk.js').then(()=>{ needTalk.l=0; render(); }).catch(()=>{ needTalk.l=0; toast(L3('โหลดบทสนทนาไม่ได้ ลองใหม่อีกครั้ง','Could not load the conversations','无法加载对话'),'err'); }); }
   return `<section class="card"><p class="note">${L3('กำลังโหลด…','Loading…','加载中…')}</p></section>`; }
 const tkTitle=s=>LANG==='th'?s.th:s.en;
@@ -2745,9 +2747,10 @@ function vTalkP(){
   const n=st.lines.length,i=Math.max(0,Math.min(TK.i,n-1)),L=st.lines[i],ch=k=>TALK.chars[st.cast[k]],c=ch(L[0]),first=Object.keys(st.cast)[0];
   const nx=tkNextOf(st);
   return `<header class="hero sm"><div class="toprow"><button class="ib" data-act="go" data-v="talk" aria-label="${L3('กลับ','Back','返回')}">${ic('l')}</button><h1>${esc(tkTitle(st))}</h1></div></header>
-  <section class="card tkc">${TALK.stageHTML(st,i)}
+  <section class="card tkc">${TALK.stageHTML(st,i,tkSpeed())}
     <div class="tkcap" style="--c:${c.col}"><span class="tkwho">${esc(c.n[0])} <small>${esc(c.n[1])}</small></span><p class="tken">${esc(L[1])}</p><p class="tkth">${esc(L[2])}</p></div>
     <div class="tkctl"><button class="ib" data-act="tkPrev" ${i?'':'disabled'} aria-label="${L3('ประโยคก่อนหน้า','Previous line','上一句')}">${ic('l')}</button><button class="btn ghost" data-act="tkSay">${ic('vol')} ${L3('ฟังซ้ำ','Again','再听')}</button><button class="btn" data-act="tkAuto">${TK.auto?'⏸ '+L3('หยุด','Pause','暂停'):'▶ '+L3('เล่นต่อ','Play all','连播')}</button><button class="ib" data-act="tkNext" ${i<n-1||st.words?'':'disabled'} aria-label="${L3('ประโยคถัดไป','Next line','下一句')}">${ic('r')}</button></div>
+    <div class="tkspd">${L3('ความเร็วเสียง','Speed','语速')} ${TKSP.map(([v,l])=>`<button class="${tkSpeed()===v?'on':''}" data-act="tkSpd" data-v="${v}" aria-pressed="${tkSpeed()===v}">${l}</button>`).join('')}</div>
     <div class="tkdots">${st.lines.map((_,k)=>`<i class="${k===i?'on':k<i?'done':''}"></i>`).join('')}</div>
     ${i===n-1?`<div class="tkend"><b>🎉 ${L3('จบเรื่องแล้ว','The end','故事结束')}</b><div class="acts"><button class="btn ghost" data-act="tkGo" data-i="0">${L3('ดูอีกครั้ง','Watch again','再看一遍')}</button>${st.words?`<button class="btn" data-act="tkGo" data-i="${n}">📚 ${L3('คำศัพท์ในเรื่อง','Words from the story','故事单词')} ${ic('r')}</button>`:''}</div></div>`:''}</section>
   <section class="card"><h2>${L3('บทสนทนาทั้งหมด','The whole conversation','全部对话')}</h2>${st.lines.map((l,k)=>{ const cc=ch(l[0]); return `<button class="tkrow${l[0]===first?'':' r'}${k===i?' on':''}" data-act="tkGo" data-i="${k}" style="--c:${cc.col}"><span class="nm">${esc(cc.n[0])}</span><span class="tx"><b>${esc(l[1])}</b><small>${esc(l[2])}</small></span></button>`; }).join('')}</section>`;
@@ -2766,8 +2769,8 @@ function tkSet(i){ const st=window.TALK&&TALK.stories.find(s=>s.id===TK.id); if(
   if(TK.i===st.lines.length-1){ ls.set('tk-'+st.id,'1'); if(onceToday('tk-'+st.id)) addXP(10,'บทสนทนาการ์ตูน'); }
   render.full=true; render(); tkPlay(); }
 function tkPlay(){ const st=window.TALK&&TALK.stories.find(s=>s.id===TK.id); if(!st) return; const id=st.id,i=TK.i,L=st.lines[i];
-  TALK.speak(L[1],st.cast[L[0]],LEARN&&slowVoice(),()=>{ if(!TK.auto||view!=='talkp'||TK.id!==id||TK.i!==i) return;
-    if(i<st.lines.length-1||st.words) setTimeout(()=>{ if(TK.auto&&view==='talkp'&&TK.id===id&&TK.i===i) tkSet(i+1); },900); else { TK.auto=false; render(); } }); }
+  TALK.speak(L[1],st.cast[L[0]],tkSpeed(),()=>{ if(!TK.auto||view!=='talkp'||TK.id!==id||TK.i!==i) return;
+    if(i<st.lines.length-1||st.words) setTimeout(()=>{ if(TK.auto&&view==='talkp'&&TK.id===id&&TK.i===i) tkSet(i+1); },Math.round(900/tkSpeed())); else { TK.auto=false; render(); } }); }
 // Spelling for beginners: hear a word, see its picture, then build it letter by letter (or type it at the hard level)
 const SPL={lv:'',title:'',q:[],i:0,got:0,tiles:[],bad:-1,miss:0,hint:0,ok:false,perfect:0,typed:'',wrong:false};
 const SPLV=()=>({easy:[L3('เริ่มต้น','Starter','入门'),L3('คำ 3–4 ตัวอักษร เรียงตัวอักษรที่ให้มา','3–4 letter words: arrange the letters','3–4 个字母：排列字母'),[3,4]],mid:[L3('กลาง','Medium','中级'),L3('คำ 5–6 ตัวอักษร มีตัวหลอกปน','5–6 letter words with extra letters','5–6 个字母，有干扰字母'),[5,6]],hard:[L3('ยาก','Hard','高级'),L3('คำ 7 ตัวขึ้นไป ฟังแล้วพิมพ์เอง','7+ letters: listen and type it yourself','7 个字母以上：听写'),[7,10]]});
@@ -5264,6 +5267,7 @@ const ACT={
   spReveal:()=>{ const it=SPL.q[SPL.i]; SPL.ok=true; SPL.hint++; SPL.got=it.w.length; spSpell(it.w); render(); },
   spNext:()=>{ SPL.i++; if(SPL.i>=SPL.q.length){ if(SPL.lv&&!SPL.story){ const b=num(ls.get('sp-best-'+SPL.lv)); if(SPL.perfect>b) ls.set('sp-best-'+SPL.lv,String(SPL.perfect)); } if(SPL.perfect) addXP(SPL.perfect*2,'สะกดคำ'); } else spNew(); render(); scrollTo(0,0); },
   abcSay:d=>{ const a=ABC.find(x=>x[0]===d.k); if(a) say(`${a[0].toUpperCase()}. ${a[0].toUpperCase()} is for ${a[1]}.`); },
+  tkSpd:d=>{ ls.set('tk-speed',String(d.v)); render.full=true; render(); tkPlay(); },
   tkGo:d=>tkSet(+d.i), tkNext:()=>tkSet(TK.i+1), tkPrev:()=>tkSet(TK.i-1), tkSay:()=>tkPlay(),
   tkAuto:()=>{ TK.auto=!TK.auto; if(!TK.auto){ TALK.stop(); render(); return; } const st=TALK.stories.find(s=>s.id===TK.id); if(st&&TK.i>=st.lines.length-1){ TK.i=0; tkSet(0); } else { render(); tkPlay(); } },
   phLang:d=>{ PH.lang=d.v==='zh'?'zh':'en'; render(); },
