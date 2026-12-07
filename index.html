@@ -67,6 +67,7 @@ a{color:var(--blue)}
 .row:last-child{border-bottom:0}
 .row .t{flex:1}.row .t b{display:block;font-weight:600;overflow-wrap:anywhere}.row .t small{color:var(--mute);font-size:13px;display:block}
 .row .amt{font:600 16px Prompt;white-space:nowrap}
+.tkcats{display:flex;gap:6px;overflow-x:auto;padding:0 16px 10px;scrollbar-width:none}.tkcats::-webkit-scrollbar{display:none}.tkcats button{flex:none;border:1px solid var(--line);background:var(--card);color:inherit;border-radius:99px;padding:6px 12px;font:700 13px Prompt,system-ui;cursor:pointer}.tkcats button.on{background:var(--blue);border-color:var(--blue);color:#fff}
 .tkws{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
 .tkw{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 8px;border-radius:16px;background:var(--soft);border:1px solid var(--line);color:inherit;font:inherit;cursor:pointer;text-align:center}
 .tkw b{font-size:19px}.tkw small{color:var(--mute)}.tkw span{font-size:14px}.tkw>svg:last-child{width:16px;height:16px;color:var(--blue);margin-top:4px}.tkwp{height:58px;display:grid;place-items:center}
@@ -2738,7 +2739,8 @@ function vTalk(){
   const h=head(L3('บทสนทนาการ์ตูน','Animated conversations','动画对话')),wait=needTalk(); if(wait) return h+wait;
   return h+`<p class="note" style="margin:0 18px 10px">${L3('ดูตัวละครคุยกันเป็นเรื่องราว ฟังเสียงของแต่ละคน แล้วลองพูดตาม','Watch the characters talk through a story, listen to each voice and repeat','看角色们演一段小故事，听每个人的声音并跟读')}</p>
   ${(()=>{ const done=TALK.stories.filter(s=>ls.get('tk-'+s.id)).length; return `<section class="card" style="padding:12px 16px"><div class="qp"><span>${L3('ดูจบแล้ว','Watched','已看完')} ${done}/${TALK.stories.length} ${L3('เรื่อง','stories','个故事')}</span></div><div class="bar" style="margin-top:6px"><i style="width:${done/TALK.stories.length*100}%;background:var(--green)"></i></div></section>`; })()}
-  ${Object.entries(TALK.cats).map(([c,t])=>{ const ss=TALK.stories.filter(s=>s.cat===c); return ss.length?`<section class="card"><h2>${esc(LANG==='th'?t[0]:t[1])} <small style="color:var(--mute);font-weight:600">· ${ss.length}</small></h2>${ss.map(s=>`<button class="row" data-act="tkOpen" data-id="${s.id}"><span class="tkth32">${TALK.icon(s.icon,34)}</span><span class="t"><b>${esc(tkTitle(s))}</b><small>${esc(LANG==='th'?s.en:s.th)} · ${s.lines.length} ${L3('ประโยค','lines','句')}${ls.get('tk-'+s.id)?' · ✓':''}</small></span>${ic('r')}</button>`).join('')}</section>`:''; }).join('')}`;
+  <div class="tkcats">${[['all',L3('ทั้งหมด','All','全部')]].concat(Object.entries(TALK.cats).map(([c,t])=>[c,LANG==='th'?t[0]:t[1]])).map(([c,t])=>`<button class="${(TK.cat||'all')===c?'on':''}" data-act="tkCat" data-v="${c}">${esc(t)}</button>`).join('')}</div>
+  ${Object.entries(TALK.cats).filter(([c])=>!TK.cat||TK.cat==='all'||TK.cat===c).map(([c,t])=>{ const all=TALK.stories.filter(s=>s.cat===c),ss=TK.cat===c?all:all.slice(0,5); return all.length?`<section class="card"><h2>${esc(LANG==='th'?t[0]:t[1])} <small style="color:var(--mute);font-weight:600">· ${all.filter(s=>ls.get('tk-'+s.id)).length}/${all.length}</small></h2>${ss.map(s=>`<button class="row" data-act="tkOpen" data-id="${s.id}"><span class="tkth32">${TALK.icon(s.icon,34)}</span><span class="t"><b>${esc(tkTitle(s))}</b><small>${esc(LANG==='th'?s.en:s.th)} · ${s.lines.length} ${L3('ประโยค','lines','句')}${ls.get('tk-'+s.id)?' · ✓':''}</small></span>${ic('r')}</button>`).join('')}${ss.length<all.length?`<button class="btn ghost full" style="margin-top:8px" data-act="tkCat" data-v="${c}">${L3('ดูทั้งหมด','See all','查看全部')} ${all.length} ${L3('เรื่อง','stories','个')} ${ic('r')}</button>`:''}</section>`:''; }).join('')}`;
 }
 function vTalkP(){
   const wait=needTalk(); if(wait) return head(L3('บทสนทนาการ์ตูน','Animated conversations','动画对话'))+wait;
@@ -5267,6 +5269,7 @@ const ACT={
   spReveal:()=>{ const it=SPL.q[SPL.i]; SPL.ok=true; SPL.hint++; SPL.got=it.w.length; spSpell(it.w); render(); },
   spNext:()=>{ SPL.i++; if(SPL.i>=SPL.q.length){ if(SPL.lv&&!SPL.story){ const b=num(ls.get('sp-best-'+SPL.lv)); if(SPL.perfect>b) ls.set('sp-best-'+SPL.lv,String(SPL.perfect)); } if(SPL.perfect) addXP(SPL.perfect*2,'สะกดคำ'); } else spNew(); render(); scrollTo(0,0); },
   abcSay:d=>{ const a=ABC.find(x=>x[0]===d.k); if(a) say(`${a[0].toUpperCase()}. ${a[0].toUpperCase()} is for ${a[1]}.`); },
+  tkCat:d=>{ TK.cat=d.v; render(); scrollTo(0,0); },
   tkSpd:d=>{ ls.set('tk-speed',String(d.v)); render.full=true; render(); tkPlay(); },
   tkGo:d=>tkSet(+d.i), tkNext:()=>tkSet(TK.i+1), tkPrev:()=>tkSet(TK.i-1), tkSay:()=>tkPlay(),
   tkAuto:()=>{ TK.auto=!TK.auto; if(!TK.auto){ TALK.stop(); render(); return; } const st=TALK.stories.find(s=>s.id===TK.id); if(st&&TK.i>=st.lines.length-1){ TK.i=0; tkSet(0); } else { render(); tkPlay(); } },
