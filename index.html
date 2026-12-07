@@ -67,6 +67,17 @@ a{color:var(--blue)}
 .row:last-child{border-bottom:0}
 .row .t{flex:1}.row .t b{display:block;font-weight:600;overflow-wrap:anywhere}.row .t small{color:var(--mute);font-size:13px;display:block}
 .row .amt{font:600 16px Prompt;white-space:nowrap}
+.toeicc .hd{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.tobtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.tobtns .btn{justify-content:center}.tobtns .btn:first-child{grid-column:1/-1}
+.toprt{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}.toprt button{border:1px solid var(--line);background:var(--soft);color:inherit;border-radius:12px;padding:8px 6px;font:inherit;cursor:pointer;display:grid;text-align:center}.toprt small{color:var(--mute);font-size:11px}
+.topic{border-radius:14px;overflow:hidden;margin-bottom:10px}.topic svg{display:block;width:100%}
+.toplay{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.todoc{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:14.5px;line-height:1.55}.todoc b{display:block;color:var(--blue);font-size:12px;text-transform:uppercase;letter-spacing:.5px}.todoc p{margin:4px 0 0}.toblank{font-weight:800;color:var(--amber,#f59e0b)}
+.toq{margin:12px 0}.toqs{margin:0 0 6px;font-weight:600}.toopts{display:grid;gap:6px}.toopt{display:flex;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--card);color:inherit;border-radius:12px;padding:10px 12px;font:inherit;cursor:pointer}.toopt b{flex:none;width:26px;height:26px;border-radius:99px;display:grid;place-items:center;background:var(--soft)}
+.toopt.me{border-color:var(--blue)}.toopt.me b{background:var(--blue);color:#fff}.toopt.ok{border-color:var(--green)}.toopt.ok b{background:var(--green);color:#fff}.toopt.bad{border-color:var(--red)}.toopt.bad b{background:var(--red);color:#fff}
+.tonav{display:flex;justify-content:space-between;gap:8px;margin-top:14px}.toscript{margin-top:8px;font-size:14px}.toscript p{margin:4px 0}
+.topal{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:4px}.topal button{border:1px solid var(--line);background:none;color:inherit;border-radius:8px;padding:6px 0;font:600 12px Prompt;cursor:pointer}.topal button.on{background:var(--soft);border-color:var(--blue)}.topal button.cur{outline:2px solid var(--blue)}
+.toscores{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.toscores div{background:var(--soft);border-radius:12px;padding:8px;display:grid}.toparts{display:grid;gap:6px;text-align:left;margin:8px 0}.toparts div{display:grid;grid-template-columns:1.6fr 1fr auto;gap:8px;align-items:center;font-size:13px}.toparts i{height:8px;border-radius:9px;background:var(--line);overflow:hidden}.toparts em{display:block;height:100%;background:var(--green)}
+.torev{border-top:1px solid var(--line);padding:8px 0;font-size:14px}.torev p{margin:4px 0}
 .tkcats{display:flex;gap:6px;overflow-x:auto;padding:0 16px 10px;scrollbar-width:none}.tkcats::-webkit-scrollbar{display:none}.tkcats button{flex:none;border:1px solid var(--line);background:var(--card);color:inherit;border-radius:99px;padding:6px 12px;font:700 13px Prompt,system-ui;cursor:pointer}.tkcats button.on{background:var(--blue);border-color:var(--blue);color:#fff}
 .tkws{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
 .tkw{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 8px;border-radius:16px;background:var(--soft);border:1px solid var(--line);color:inherit;font:inherit;cursor:pointer;text-align:center}
@@ -2321,7 +2332,7 @@ function render(){
   if(!isTeam()&&!PERSONAL_VIEWS.includes(view)) view='home';
   if(LEARN?!LEARN_VIEWS.includes(view):LANG_VIEWS.includes(view)) view='home';
   const qv=$('#qIn')?$('#qIn').value:'',qf=document.activeElement&&document.activeElement.id==='qIn';
-  const V={spell:vSpell,abc:vAbc,talk:vTalk,talkp:vTalkP,codes:vCodes,slips:vSlips,phrase:vPhrase,phrasel:vPhraseL,account:vAccount,hskx:vHskX,flash:vFlash,wordle:vWordle,otdash:vOtDash,exam:vExam,quiz:vQuiz,team:vTeam,game:vGame,stories:vStories,story:vStory,free:vFree,home:vHome,tasks:vTasks,chat:vChat,money:vMoney,more:vMore,leave:vLeave,leavetab:vLeaveTab,party:vParty,room:vRoom,c4local:vC4Local,draw:vDraw,quotes:vQuotes,quote:vQuote,g2048:v2048,planner:vPlanner,repair:vRepair,machine:vMachine,speed:vSpeed,riddle:vRiddle,match:vMatch,dash:vDash,zh:vZh,zhgame:vZhGame,zhlesson:vZhLesson,zhstory:vZhStory,ot:vOt,posts:vPosts,approve:vApprove,members:vMembers};
+  const V={toeic:vToeic,spell:vSpell,abc:vAbc,talk:vTalk,talkp:vTalkP,codes:vCodes,slips:vSlips,phrase:vPhrase,phrasel:vPhraseL,account:vAccount,hskx:vHskX,flash:vFlash,wordle:vWordle,otdash:vOtDash,exam:vExam,quiz:vQuiz,team:vTeam,game:vGame,stories:vStories,story:vStory,free:vFree,home:vHome,tasks:vTasks,chat:vChat,money:vMoney,more:vMore,leave:vLeave,leavetab:vLeaveTab,party:vParty,room:vRoom,c4local:vC4Local,draw:vDraw,quotes:vQuotes,quote:vQuote,g2048:v2048,planner:vPlanner,repair:vRepair,machine:vMachine,speed:vSpeed,riddle:vRiddle,match:vMatch,dash:vDash,zh:vZh,zhgame:vZhGame,zhlesson:vZhLesson,zhstory:vZhStory,ot:vOt,posts:vPosts,approve:vApprove,members:vMembers};
   const keepBottom = view==='chat' && (innerHeight+scrollY >= document.body.scrollHeight-120 || render.lastView!=='chat');
   if(view==='chat'&&room) ls.set('seen-'+room,String(Date.now()));
   const html=(V[view]||vHome)(); if(render.lastView===view&&main.firstChild&&!render.full) morph(main,html); else main.innerHTML=html; render.full=false; main.classList.toggle('anim',render.lastView!==view); try{ if(view==='draw'||view==='room') drawAfter(); if(view==='otdash') odFilter(OD.q); if(view==='codes') codesAfter(); if(LEARN&&!isPro()) main.querySelectorAll('[data-act]').forEach(el=>{ if(locked(el.dataset.act,el.dataset)) el.classList.add('lk'); }); }catch(e){}
@@ -2773,6 +2784,88 @@ function tkSet(i){ const st=window.TALK&&TALK.stories.find(s=>s.id===TK.id); if(
 function tkPlay(){ const st=window.TALK&&TALK.stories.find(s=>s.id===TK.id); if(!st) return; const id=st.id,i=TK.i,L=st.lines[i];
   TALK.speak(L[1],st.cast[L[0]],tkSpeed(),()=>{ if(!TK.auto||view!=='talkp'||TK.id!==id||TK.i!==i) return;
     if(i<st.lines.length-1||st.words) setTimeout(()=>{ if(TK.auto&&view==='talkp'&&TK.id===id&&TK.i===i) tkSet(i+1); },Math.round(900/tkSpeed())); else { TK.auto=false; render(); } }); }
+function confirmSheet(msg,yes){ sheet(L3('ยืนยัน','Confirm','确认'),`<p>${esc(msg)}</p><div class="acts"><button class="btn ghost" data-act="close">${L3('ยกเลิก','Cancel','取消')}</button><button class="btn" id="cfYes">${L3('ตกลง','OK','确定')}</button></div>`,el=>{ el.querySelector('#cfYes').onclick=()=>{ closeSheet(); yes(); }; }); }
+// TOEIC-style mock test (toeic.js): 200 original questions in the real format, Listening read aloud, Reading timed
+const TO={run:null};
+const TOPARTS=[[1,'Photographs','ภาพถ่าย'],[2,'Question–Response','ถาม-ตอบ'],[3,'Conversations','บทสนทนา'],[4,'Talks','การพูดสั้นๆ'],[5,'Incomplete Sentences','เติมประโยค'],[6,'Text Completion','เติมข้อความ'],[7,'Reading Comprehension','อ่านจับใจความ']];
+function needToeic(){ if(window.TOEIC&&TOEIC.Q) return ''; if(!needToeic.l){ needToeic.l=1; loadScript('toeic.js').then(()=>{ needToeic.l=0; render(); }).catch(()=>{ needToeic.l=0; toast(L3('โหลดข้อสอบไม่ได้','Could not load the test','无法加载试题'),'err'); }); }
+  return `<section class="card"><p class="note">${L3('กำลังโหลดข้อสอบ…','Loading…','加载中…')}</p></section>`; }
+function toGroups(qs){ const G=[]; qs.forEach(q=>{ const last=G[G.length-1]; if(last&&last[0].g===q.g) last.push(q); else G.push([q]); }); return G; }
+function toStart(mode,part){ const Q=TOEIC.Q.filter(q=>mode==='full'||(mode==='L'&&q.p<=4)||(mode==='R'&&q.p>=5)||(mode==='part'&&q.p===part));
+  const qs=mode==='part'?Q.filter((q,_,a)=>true):Q;
+  let pick=qs; if(mode==='part'){ const G=toGroups(qs),gs=shuffle(G).slice(0,part<=2?10:part===5?15:part===7?5:4); pick=[].concat(...gs); }
+  TO.run={mode,part,ids:pick.map(q=>q.n),gi:0,ans:{},start:Date.now(),rEnd:0,heard:{},done:false};
+  if(mode==='R') TO.run.rEnd=Date.now()+75*60000;
+  toSave(); }
+const toQ=n=>TOEIC.Q[n-1];
+function toSave(){ try{ ls.set('toeic-run',JSON.stringify(TO.run)); }catch(e){} }
+function toLoad(){ if(TO.run) return TO.run; try{ const r=JSON.parse(ls.get('toeic-run')||'null'); if(r&&r.ids&&!r.done) TO.run=r; }catch(e){} return TO.run; }
+function toPicSVG(sc){ if(!window.TALK) return ''; const chars={}; Object.keys(sc.cast).forEach(k=>chars[k]=sc[k]);
+  const st={id:'p1',cast:sc.cast,lines:[['Z','','',Object.assign({bg:sc.bg},sc.st||{},{props:sc.props||[]},chars)]]}; return TALK.scene(st,0).svg; }
+let TOV=null;
+function toVoice(who){ try{ const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)); const us=vs.filter(v=>/US/i.test(v.lang)),gb=vs.filter(v=>/GB|AU/i.test(v.lang));
+  return who==='W'?(gb[0]||us[1]||vs[0]):(us[0]||vs[0]); }catch(e){ return null; } }
+function toSay(segs,done){ try{ speechSynthesis.cancel(); }catch(e){} clearTimeout(TOV); let k=0;
+  const next=()=>{ if(k>=segs.length){ done&&done(); return; } const [who,t]=segs[k++]; try{ const u=new SpeechSynthesisUtterance(t); u.lang='en-US'; const v=toVoice(who); if(v) u.voice=v; u.rate=.9; u.pitch=who==='W'?1.25:who==='M'?.8:1;
+    let f=0; const go=()=>{ if(f) return; f=1; clearTimeout(TOV); setTimeout(next,450); }; u.onend=go; u.onerror=go; speechSynthesis.speak(u); TOV=setTimeout(go,t.length*90+2500); }catch(e){ setTimeout(next,1500); } };
+  next(); }
+const L4='ABCD';
+function toAudio(G){ const q=G[0];
+  if(q.p===1) return [['N','Look at the picture.']].concat(q.o.map((o,k)=>['N',`(${L4[k]}) ${o}`]));
+  if(q.p===2) return [['M',q.say]].concat(q.o.map((o,k)=>['W',`(${L4[k]}) ${o}`]));
+  if(q.p===3) return q.conv.map(([w,t])=>[w,t]);
+  if(q.p===4) return [['W',q.talk]]; return []; }
+function toPlay(){ const r=TO.run; if(!r) return; const G=toCurG(); if(!G||G[0].p>4) return; const id=G[0].g;
+  r.playing=id; render(); toSay(toAudio(G),()=>{ if(TO.run&&TO.run.playing===id){ TO.run.playing=''; TO.run.heard[id]=1; toSave(); if(view==='toeic') render(); } }); }
+function toCurG(){ const r=TO.run; if(!r) return null; return toGroups(r.ids.map(toQ))[r.gi]; }
+function toScore(raw,sec){ if(!raw) return 5; const s=sec==='L'?raw*4.95+15:raw*4.95; return Math.max(5,Math.min(495,Math.round(s/5)*5)); }
+function vToeic(){
+  const back=`<header class="hero sm"><div class="toprow"><button class="ib" data-act="toQuit" aria-label="${L3('ออก','Exit','退出')}">${ic('l')}</button><h1>TOEIC ${L3('เสมือนจริง','mock test','模拟测试')}</h1></div></header>`;
+  const w=needToeic()||((TOEIC.Q||[]).some(q=>q.p===1)?needTalk():''); if(w) return back+w;
+  const r=toLoad(); if(!r){ view='exam'; return vExam(); }
+  const Gs=toGroups(r.ids.map(toQ)); if(r.done||r.gi>=Gs.length) return back+toResult(r,Gs);
+  const G=Gs[r.gi],q0=G[0],P=TOPARTS[q0.p-1],full=r.mode!=='part',listen=q0.p<=4;
+  if(full&&!listen&&!r.rEnd){ r.rEnd=Date.now()+75*60000; toSave(); }
+  const left=r.rEnd?Math.max(0,r.rEnd-Date.now()):0;
+  const answered=Object.keys(r.ans).length,total=r.ids.length;
+  const reveal=r.mode==='part'&&G.every(q=>r.ans[q.n]!=null);
+  const doc=q0.doc?q0.doc.map(d=>`<div class="todoc"><b>${esc(d.title)}</b><p>${esc(d.t).replace(/\[(\d)\]/g,'<span class="toblank">($1)</span>').replace(/\n/g,'<br>')}</p></div>`).join(''):'';
+  const heard=r.heard[q0.g],playing=r.playing===q0.g,canReplay=r.mode==='part'||!heard;
+  const qsHTML=G.map(q=>`<div class="toq"><p class="toqs"><b>${q.n}.</b> ${q.p===1||q.p===2?L3('เลือกคำตอบที่ได้ยิน','Choose the best answer','选择最佳答案'):esc(q.s)}</p>
+    <div class="toopts">${q.o.map((o,k)=>{ const me=r.ans[q.n]===k,ok=reveal&&k===q.a,bad=reveal&&me&&k!==q.a; return `<button class="toopt${me?' me':''}${ok?' ok':''}${bad?' bad':''}" data-act="toAns" data-n="${q.n}" data-k="${k}" ${reveal?'disabled':''}><b>${L4[k]}</b>${q.p<=2&&!reveal?'':`<span>${esc(o)}</span>`}</button>`; }).join('')}</div>
+    ${reveal&&q.note?`<p class="note">💡 ${esc(q.note)}</p>`:''}</div>`).join('');
+  const script=reveal&&listen?`<details class="toscript" open><summary>${L3('บทที่ได้ยิน','Transcript','听力原文')}</summary>${toAudio(G).map(([w,t])=>`<p>${w==='N'?'':`<b>${w==='W'?L3('ผู้หญิง','Woman','女'):L3('ผู้ชาย','Man','男')}:</b> `}${esc(t)}</p>`).join('')}</details>`:'';
+  return back+`<section class="card toc">
+    <div class="qp"><span>Part ${q0.p} · ${LANG==='th'?P[2]:P[1]}</span><span>${r.rEnd&&!listen?`⏱ <b id="toClock">${Math.floor(left/60000)}:${String(Math.floor(left/1000)%60).padStart(2,'0')}</b>`:`${answered}/${total}`}</span></div>
+    <div class="bar" style="margin:6px 0 12px"><i style="width:${r.gi/Gs.length*100}%;background:var(--blue)"></i></div>
+    ${q0.p===1?`<div class="topic">${toPicSVG(q0.pic)}</div>`:''}
+    ${listen?`<div class="toplay"><button class="btn${playing?' ghost':''}" data-act="toPlay" ${playing||!canReplay?'disabled':''}>${ic('vol')} ${playing?L3('กำลังเล่นเสียง…','Playing…','播放中…'):heard?L3('ฟังอีกครั้ง','Play again','再听一遍'):L3('ฟังเสียง','Play audio','播放音频')}</button>${full?`<small class="note">${L3('สอบจริงฟังได้ครั้งเดียว','In the real test you hear it once','正式考试只播放一次')}</small>`:''}</div>`:''}
+    ${doc}${qsHTML}${script}
+    <div class="tonav"><button class="btn ghost" data-act="toPrev" ${r.gi&&(!full||!listen)?'':'disabled'}>${ic('l')} ${L3('ก่อนหน้า','Back','上一题')}</button>
+      <button class="btn" data-act="toNext">${r.gi+1>=Gs.length?L3('ส่งคำตอบ','Finish','交卷'):L3('ถัดไป','Next','下一题')} ${ic('r')}</button></div>
+  </section>${full&&!listen?`<section class="card"><h2>${L3('ข้อสอบส่วน Reading','Reading questions','阅读题')}</h2><div class="topal">${Gs.map((g,k)=>g[0].p>=5?g.map(q=>`<button class="${r.ans[q.n]!=null?'on':''}${k===r.gi?' cur':''}" data-act="toGo" data-v="${k}">${q.n}</button>`).join(''):'').join('')}</div></section>`:''}`;
+}
+function toResult(r,Gs){ const all=[].concat(...Gs),ok=q=>r.ans[q.n]===q.a;
+  const L=all.filter(q=>q.p<=4),R=all.filter(q=>q.p>=5),lc=L.filter(ok).length,rc=R.filter(ok).length;
+  const full=r.mode==='full',sl=toScore(lc,'L'),sr=toScore(rc,'R');
+  if(full&&!r.saved){ r.saved=1; const b=num(ls.get('toeic-best')); if(sl+sr>b) ls.set('toeic-best',String(sl+sr)); addXP(Math.round((lc+rc)/4),'TOEIC'); toSave(); }
+  return `<section class="card res"><h2 style="margin-top:0">${L3('ผลสอบ','Your result','成绩')}</h2>
+    ${full||r.mode==='L'||r.mode==='R'?`<div class="big num">${full?sl+sr:r.mode==='L'?sl:sr}${full?'<small>/990</small>':'<small>/495</small>'}</div><p class="note">${L3('คะแนนประมาณการจากจำนวนข้อที่ถูก ไม่ใช่คะแนนทางการ','Estimated from your correct answers, not an official score','根据答对题数估算，非官方成绩')}</p>`:`<div class="big num">${lc+rc}/${all.length}</div>`}
+    <div class="toscores">${L.length?`<div><b>Listening</b><span>${lc}/${L.length}${full||r.mode==='L'?' · ≈'+sl:''}</span></div>`:''}${R.length?`<div><b>Reading</b><span>${rc}/${R.length}${full||r.mode==='R'?' · ≈'+sr:''}</span></div>`:''}</div>
+    <div class="toparts">${TOPARTS.map(([p,e,t])=>{ const qs=all.filter(q=>q.p===p); if(!qs.length) return ''; const c=qs.filter(ok).length; return `<div><span>Part ${p} ${LANG==='th'?t:e}</span><i><em style="width:${c/qs.length*100}%"></em></i><b>${c}/${qs.length}</b></div>`; }).join('')}</div>
+    <div class="acts"><button class="btn ghost" data-act="toQuit">${L3('กลับ','Back','返回')}</button><button class="btn" data-act="toReview">${L3('ดูเฉลยข้อที่ผิด','Review mistakes','查看错题')}</button></div></section>
+    ${r.review?`<section class="card"><h2>${L3('ข้อที่ตอบผิด','Mistakes','错题')}</h2>${all.filter(q=>!ok(q)).map(q=>`<div class="torev"><b>${q.n}. Part ${q.p}</b> ${q.s&&q.p>2?esc(q.s):''}<p>${L3('คุณตอบ','You','你的答案')}: ${r.ans[q.n]!=null?L4[r.ans[q.n]]+' '+esc(q.o[r.ans[q.n]]):'—'}<br><span class="pos">${L3('ที่ถูก','Answer','正确答案')}: ${L4[q.a]} ${esc(q.o[q.a])}</span></p>${q.note?`<p class="note">💡 ${esc(q.note)}</p>`:''}${q.p<=2?`<p class="note">${esc(q.p===2?q.say:'')}</p>`:''}</div>`).join('')||'<p>🎉</p>'}</section>`:''}`;
+}
+function toTick(){ clearInterval(toTick.t); toTick.t=setInterval(()=>{ const el=$('#toClock'),r=TO.run; if(!el||!r||!r.rEnd){ if(view!=='toeic') clearInterval(toTick.t); return; }
+  const left=Math.max(0,r.rEnd-Date.now()); el.textContent=`${Math.floor(left/60000)}:${String(Math.floor(left/1000)%60).padStart(2,'0')}`;
+  if(!left){ clearInterval(toTick.t); r.done=true; toSave(); toast(L3('หมดเวลาแล้ว ระบบส่งคำตอบให้แล้ว','Time is up. Your answers were submitted','时间到，已自动交卷'),'warn'); render(); } },1000); }
+function toeicCard(){ if(!LEARN) return ''; const r=toLoad(),best=ls.get('toeic-best'),pro=isPro();
+  return `<section class="card toeicc"><div class="hd"><div><h2>🎧 TOEIC ${L3('เสมือนจริง','Full Mock Test','全真模拟')}</h2><small class="note" style="margin:0">${L3('200 ข้อ · Listening 100 (อ่านออกเสียง) · Reading 100 จับเวลา 75 นาที · คะแนน 10–990','200 questions · Listening 100 (read aloud) · Reading 100 in 75 minutes · score 10–990','200 题 · 听力 100 · 阅读 100（75 分钟）· 10–990 分')}</small></div>${best?`<span class="st done">${L3('ดีที่สุด','Best','最佳')} ${best}</span>`:''}</div>
+    ${r&&!r.done?`<button class="btn full" data-act="toResume">▶ ${L3('ทำต่อจากที่ค้างไว้','Continue where you stopped','继续作答')} (${Object.keys(r.ans).length}/${r.ids.length})</button>`:''}
+    <div class="tobtns"><button class="btn" data-act="toBegin" data-v="full">${pro?'':'🔒 '}${L3('สอบเต็มชุด 200 ข้อ','Full test (200)','完整测试 200')}</button><button class="btn ghost" data-act="toBegin" data-v="L">${pro?'':'🔒 '}Listening 100</button><button class="btn ghost" data-act="toBegin" data-v="R">${pro?'':'🔒 '}Reading 100</button></div>
+    <p class="note" style="margin:10px 0 4px">${L3('ฝึกทีละพาร์ท (เฉลยทันที ฟังซ้ำได้)','Practise one part (answers shown, replay allowed)','分部练习（即时显示答案）')}${!pro?' · '+L3(`ทดลองฟรีเหลือ ${exTrialLeft()} ข้อ`,`${exTrialLeft()} free questions left`,`剩余 ${exTrialLeft()} 道免费题`):''}</p>
+    <div class="toprt">${TOPARTS.map(([p,e,t])=>`<button data-act="toBegin" data-v="part" data-k="${p}"><b>Part ${p}</b><small>${LANG==='th'?t:e}</small></button>`).join('')}</div>
+    <p class="note" style="margin:8px 0 0">${L3('ข้อสอบแต่งขึ้นใหม่ตามรูปแบบและจำนวนข้อของการสอบจริง ไม่ใช่ข้อสอบจริงของ ETS','Original questions in the real format and length; not official ETS questions','按真实考试形式原创，非 ETS 官方试题')}</p></section>`; }
 // Spelling for beginners: hear a word, see its picture, then build it letter by letter (or type it at the hard level)
 const SPL={lv:'',title:'',q:[],i:0,got:0,tiles:[],bad:-1,miss:0,hint:0,ok:false,perfect:0,typed:'',wrong:false};
 const SPLV=()=>({easy:[L3('เริ่มต้น','Starter','入门'),L3('คำ 3–4 ตัวอักษร เรียงตัวอักษรที่ให้มา','3–4 letter words: arrange the letters','3–4 个字母：排列字母'),[3,4]],mid:[L3('กลาง','Medium','中级'),L3('คำ 5–6 ตัวอักษร มีตัวหลอกปน','5–6 letter words with extra letters','5–6 个字母，有干扰字母'),[5,6]],hard:[L3('ยาก','Hard','高级'),L3('คำ 7 ตัวขึ้นไป ฟังแล้วพิมพ์เอง','7+ letters: listen and type it yourself','7 个字母以上：听写'),[7,10]]});
@@ -4466,7 +4559,7 @@ document.addEventListener('visibilitychange',()=>{
 /* ================= personal vs team ================= */
 const isTeam = () => !!T.me && T.me.role!=='pending';
 /* XD Learn: free tier + Pro unlock codes */
-const LANG_VIEWS=['spell','abc','talk','talkp','phrase','phrasel','flash','wordle','hskx','zh','zhgame','zhlesson','zhstory','game','stories','story','exam','quiz','match'];
+const LANG_VIEWS=['toeic','spell','abc','talk','talkp','phrase','phrasel','flash','wordle','hskx','zh','zhgame','zhlesson','zhstory','game','stories','story','exam','quiz','match'];
 const LEARN_VIEWS=['home','more','free','codes','account','slips',...LANG_VIEWS,'party','room','c4local','draw','quotes','quote','g2048','planner','riddle'];
 const isPro=()=>!LEARN||isAdmin()||!!(T.pro&&(T.pro.until===0||T.pro.until>Date.now()));
 // Free tier: enough to really use the app every day; Pro = the advanced half
@@ -4480,7 +4573,7 @@ function exTrialLeft(){ return Math.max(0,FREE.examTrial-num(ls.get('ex-trial'))
 function locked(a,d){ if(!LEARN||isPro()) return false;
   if(a==='exStart') return EX_PRO.includes(d.k)&&exTrialLeft()<=0;
   return false; }
-const PERSONAL_VIEWS = ['spell','abc','talk','talkp','home','codes','slips','phrase','phrasel','account','hskx','flash','wordle','party','room','c4local','draw','quotes','quote','g2048','planner','leavetab','speed','riddle','match','zh','zhgame','zhlesson','zhstory','money','free','game','stories','story','exam','quiz','more'];
+const PERSONAL_VIEWS = ['toeic','spell','abc','talk','talkp','home','codes','slips','phrase','phrasel','account','hskx','flash','wordle','party','room','c4local','draw','quotes','quote','g2048','planner','leavetab','speed','riddle','match','zh','zhgame','zhlesson','zhstory','money','free','game','stories','story','exam','quiz','more'];
 const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
 function appBtn([a,v,l,i,c,b,sub]){
   return `<button class="app" data-act="${a}" data-v="${esc(v)}" data-k="${esc(v)}" data-type="${esc(v)}"${sub?` data-sub="${sub}"`:''}><span class="ic ${c}">${ic(i)}</span><span class="al">${l}</span>${b?`<span class="dot">${b>99?'99+':b}</span>`:''}${sub==='new'?`<span class="newtag">${L3('ใหม่','NEW','新')}</span>`:''}</button>`;
@@ -4642,6 +4735,7 @@ const EX={k:null,lv:null,qs:[],i:0,pick:null,score:0,wrong:[]};
 const LV={easy:'ง่าย',mid:'กลาง',hard:'ยาก'};
 function vExam(){
   return `<header class="hero sm"><div class="toprow"><button class="ib" data-act="go" data-v="${LEARN?'home':'free'}" aria-label="กลับ">${ic('l')}</button><h1>ข้อสอบภาษาอังกฤษ</h1></div></header>
+  ${toeicCard()}
   ${Object.entries(EXAMS).map(([k,e])=>`<section class="card exc"><div class="hd"><div><h2>${escR(e.name)}</h2><small class="note" style="margin:0">${e.sub}</small></div>${LEARN&&!isPro()&&EX_PRO.includes(k)?(exTrialLeft()>0?`<span class="st doing">${L3(`ทดลองฟรี เหลือ ${exTrialLeft()} ข้อ`,`Free trial: ${exTrialLeft()} left`,`免费试用：剩 ${exTrialLeft()} 题`)}</span>`:`<span class="st pending">Pro</span>`):'<span class="st todo">10 ข้อ/ชุด</span>'}</div>
   <div class="lvs">${Object.keys(e.levels).map(lv=>{ const best=ls.get(`ex-${k}-${lv}`); return `<button class="lv lv-${lv}" data-act="exStart" data-k="${k}" data-v="${lv}"><b>${LV[lv]}</b><small>${best!=null&&best!==''?'ดีที่สุด '+best+'/10':'ยังไม่เคยทำ'}</small></button>`; }).join('')}</div></section>`).join('')}
   <p class="note" style="margin:0 18px">ข้อสอบฝึกที่เขียนขึ้นตามแนวข้อสอบจริง ไม่ใช่ข้อสอบทางการ · มีเฉลยภาษาไทยทุกข้อ</p>`;
@@ -5271,6 +5365,23 @@ const ACT={
   abcSay:d=>{ const a=ABC.find(x=>x[0]===d.k); if(a) say(`${a[0].toUpperCase()}. ${a[0].toUpperCase()} is for ${a[1]}.`); },
   tkCat:d=>{ TK.cat=d.v; render(); scrollTo(0,0); },
   tkSpd:d=>{ ls.set('tk-speed',String(d.v)); render.full=true; render(); tkPlay(); },
+  toBegin:d=>{ const pro=isPro(); if(d.v!=='part'&&!pro){ toast(L3('สอบเต็มชุดสำหรับสมาชิก Pro · ฝึกทีละพาร์ทได้ฟรี 10 ข้อ','The full test is for Pro members · try a part for free','完整测试仅限 Pro'),'warn'); ACT.payOpen&&ACT.payOpen(); return; }
+    if(d.v==='part'&&!pro&&exTrialLeft()<=0){ toast(L3('ใช้สิทธิ์ทดลองฟรีครบแล้ว','Free trial used up','免费试用已用完'),'warn'); ACT.payOpen&&ACT.payOpen(); return; }
+    const go=()=>(window.TOEIC&&TOEIC.Q?Promise.resolve():loadScript('toeic.js')).then(()=>{ toStart(d.v,+d.k||0); view='toeic'; render.full=true; render(); scrollTo(0,0); toTick(); setTimeout(()=>{ const G=toCurG(); if(G&&G[0].p<=4) toPlay(); },700); }).catch(()=>toast(L3('โหลดข้อสอบไม่ได้','Could not load the test','无法加载试题'),'err'));
+    const old=toLoad(); if(old&&!old.done&&Object.keys(old.ans).length){ confirmSheet(L3('เริ่มใหม่? คำตอบที่ค้างไว้จะหาย','Start again? Your unfinished test will be lost','重新开始？未完成的作答将丢失'),go); } else go(); },
+  toResume:()=>{ toLoad(); view='toeic'; render.full=true; render(); scrollTo(0,0); toTick(); },
+  toPlay:()=>toPlay(),
+  toAns:d=>{ const r=TO.run; if(!r) return; const n=+d.n; if(r.mode==='part'&&r.ans[n]!=null) return;
+    if(r.mode==='part'&&!isPro()){ if(exTrialLeft()<=0){ ACT.payOpen&&ACT.payOpen(); return; } ls.set('ex-trial',String(num(ls.get('ex-trial'))+1)); }
+    r.ans[n]=+d.k; toSave(); render(); },
+  toNext:()=>{ const r=TO.run; if(!r) return; try{ speechSynthesis.cancel(); }catch(e){} r.playing=''; const Gs=toGroups(r.ids.map(toQ));
+    if(r.gi+1>=Gs.length){ const miss=r.ids.filter(n=>r.ans[n]==null).length; const fin=()=>{ r.done=true; toSave(); render(); scrollTo(0,0); };
+      if(miss&&r.mode!=='part') confirmSheet(L3(`ยังไม่ได้ตอบ ${miss} ข้อ ส่งเลยไหม?`,`${miss} questions are unanswered. Finish anyway?`,`还有 ${miss} 题未答，确定交卷？`),fin); else fin(); return; }
+    r.gi++; toSave(); render(); scrollTo(0,0); const G=Gs[r.gi]; if(G[0].p<=4&&(r.mode!=='part'||true)) setTimeout(toPlay,400); },
+  toPrev:()=>{ const r=TO.run; if(!r||!r.gi) return; r.gi--; toSave(); render(); scrollTo(0,0); },
+  toGo:d=>{ const r=TO.run; if(!r) return; r.gi=+d.v; toSave(); render(); scrollTo(0,0); },
+  toReview:()=>{ if(TO.run){ TO.run.review=1; render(); } },
+  toQuit:()=>{ try{ speechSynthesis.cancel(); }catch(e){} if(TO.run) TO.run.playing=''; if(TO.run&&TO.run.done){ TO.run=null; ls.set('toeic-run',''); } view='exam'; render(); scrollTo(0,0); },
   tkGo:d=>tkSet(+d.i), tkNext:()=>tkSet(TK.i+1), tkPrev:()=>tkSet(TK.i-1), tkSay:()=>tkPlay(),
   tkAuto:()=>{ TK.auto=!TK.auto; if(!TK.auto){ TALK.stop(); render(); return; } const st=TALK.stories.find(s=>s.id===TK.id); if(st&&TK.i>=st.lines.length-1){ TK.i=0; tkSet(0); } else { render(); tkPlay(); } },
   phLang:d=>{ PH.lang=d.v==='zh'?'zh':'en'; render(); },
