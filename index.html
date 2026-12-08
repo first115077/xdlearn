@@ -86,6 +86,7 @@ a{color:var(--blue)}
 .torev{border-top:1px solid var(--line);padding:8px 0;font-size:14px}.torev p{margin:4px 0}
 .okb{flex:none;width:30px;height:30px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;box-shadow:0 0 0 3px color-mix(in srgb,var(--green) 25%,transparent)}.okb svg{width:18px;height:18px;stroke-width:3}.row.isdone .t b{color:var(--green)}
 .toverdict{margin:8px 0 0;font-weight:700;font-size:14px}.toverdict.pos{color:var(--green)}.toverdict.neg{color:var(--red)}
+.hrtext{font:500 21px/1.55 'Noto Sans SC','PingFang SC',system-ui;letter-spacing:.5px;margin:6px 0 2px}.hrtext.nopy{line-height:1.9}.hrtext ruby,.hrq ruby,.hrop ruby{display:inline-flex;flex-direction:column-reverse;align-items:center;vertical-align:bottom;margin:0 1px}.hrtext rt,.hrq rt,.hrop rt{display:block;font:500 11px/1.25 system-ui;color:var(--mute);letter-spacing:0;white-space:nowrap}.hrtr{margin-top:10px;padding:12px;border-radius:12px;background:var(--soft);font-size:15px;line-height:1.7}.hrbar{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.hrbar button{flex:1;min-width:92px}.hrq{font:600 19px/1.5 'Noto Sans SC',system-ui;margin:4px 0 0}.hrqt{color:var(--mute);font-size:14px;margin:0 0 12px}.hrop{font-family:'Noto Sans SC',system-ui;line-height:1.4}
 .grlv{display:inline-block;background:var(--violet,#7c3aed);color:#fff;border-radius:8px;padding:1px 8px;font-size:14px;margin-right:4px;vertical-align:2px}.grq{font:600 19px/1.6 Prompt,system-ui;margin:6px 0 14px}.grbl{display:inline-block;min-width:70px;border-bottom:3px solid var(--blue);text-align:center;color:var(--blue);padding:0 6px}.grbl.ok{color:var(--green);border-color:var(--green)}.grbl.bad{color:var(--red);border-color:var(--red)}.grwhy{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:14px}
 .tkcats{display:flex;gap:6px;overflow-x:auto;padding:0 16px 10px;scrollbar-width:none}.tkcats::-webkit-scrollbar{display:none}.tkcats button{flex:none;border:1px solid var(--line);background:var(--card);color:inherit;border-radius:99px;padding:6px 12px;font:700 13px Prompt,system-ui;cursor:pointer}.tkcats button.on{background:var(--blue);border-color:var(--blue);color:#fff}
 .tkws{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
@@ -2335,6 +2336,7 @@ function render(){
   if(T.booted) hideSplash();
   if(view!=='talkp'&&TK.auto&&window.TALK){ TK.auto=false; TALK.stop(); }
   if(view!=='gramp'&&GR.auto&&window.TALK){ GR.auto=false; TALK.stop(); }
+  if(view!=='hskrp'&&HR.say) hrStop();
   const nav=$('#nav'),comp=$('#composer'); document.documentElement.lang=LANG; $('#msgIn').placeholder=tr('พิมพ์ข้อความ…'); $('#viewImg').alt=tr('รูปขยาย');
   if(!T.booted){ main.innerHTML=`<div class="login"><header class="hero"><img class="logo gl" src="learn-icon.svg" alt=""><h1 class="xd">${LEARN?'XD <span>Learn</span>':'Team <span>XD</span>'}</h1><p>กำลังโหลด…</p></header></div>`; nav.hidden=true; comp.classList.remove('on'); return; }
   if(!T.me){ main.innerHTML=vLogin(); nav.hidden=true; comp.classList.remove('on'); bindLogin(); return; }
@@ -2342,7 +2344,7 @@ function render(){
   if(!isTeam()&&!PERSONAL_VIEWS.includes(view)) view='home';
   if(LEARN?!LEARN_VIEWS.includes(view):LANG_VIEWS.includes(view)) view='home';
   const qv=$('#qIn')?$('#qIn').value:'',qf=document.activeElement&&document.activeElement.id==='qIn';
-  const V={gram:vGram,gramp:vGramP,listen:vListen,sbuild:vSbuild,toeic:vToeic,spell:vSpell,abc:vAbc,talk:vTalk,talkp:vTalkP,codes:vCodes,slips:vSlips,phrase:vPhrase,phrasel:vPhraseL,account:vAccount,hskx:vHskX,flash:vFlash,wordle:vWordle,otdash:vOtDash,exam:vExam,quiz:vQuiz,team:vTeam,game:vGame,stories:vStories,story:vStory,free:vFree,home:vHome,tasks:vTasks,chat:vChat,money:vMoney,more:vMore,leave:vLeave,leavetab:vLeaveTab,party:vParty,room:vRoom,c4local:vC4Local,draw:vDraw,quotes:vQuotes,quote:vQuote,g2048:v2048,planner:vPlanner,repair:vRepair,machine:vMachine,speed:vSpeed,riddle:vRiddle,match:vMatch,dash:vDash,zh:vZh,zhgame:vZhGame,zhlesson:vZhLesson,zhstory:vZhStory,ot:vOt,posts:vPosts,approve:vApprove,members:vMembers};
+  const V={hskr:vHskR,hskrp:vHskRP,gram:vGram,gramp:vGramP,listen:vListen,sbuild:vSbuild,toeic:vToeic,spell:vSpell,abc:vAbc,talk:vTalk,talkp:vTalkP,codes:vCodes,slips:vSlips,phrase:vPhrase,phrasel:vPhraseL,account:vAccount,hskx:vHskX,flash:vFlash,wordle:vWordle,otdash:vOtDash,exam:vExam,quiz:vQuiz,team:vTeam,game:vGame,stories:vStories,story:vStory,free:vFree,home:vHome,tasks:vTasks,chat:vChat,money:vMoney,more:vMore,leave:vLeave,leavetab:vLeaveTab,party:vParty,room:vRoom,c4local:vC4Local,draw:vDraw,quotes:vQuotes,quote:vQuote,g2048:v2048,planner:vPlanner,repair:vRepair,machine:vMachine,speed:vSpeed,riddle:vRiddle,match:vMatch,dash:vDash,zh:vZh,zhgame:vZhGame,zhlesson:vZhLesson,zhstory:vZhStory,ot:vOt,posts:vPosts,approve:vApprove,members:vMembers};
   const keepBottom = view==='chat' && (innerHeight+scrollY >= document.body.scrollHeight-120 || render.lastView!=='chat');
   if(view==='chat'&&room) ls.set('seen-'+room,String(Date.now()));
   const html=(V[view]||vHome)(); if(render.lastView===view&&main.firstChild&&!render.full) morph(main,html); else main.innerHTML=html; render.full=false; main.classList.toggle('anim',render.lastView!==view); try{ if(view==='draw'||view==='room') drawAfter(); if(view==='otdash') odFilter(OD.q); if(view==='codes') codesAfter(); if(LEARN&&!isPro()) main.querySelectorAll('[data-act]').forEach(el=>{ if(locked(el.dataset.act,el.dataset)) el.classList.add('lk'); }); }catch(e){}
@@ -2735,7 +2737,7 @@ function proBadge(){ if(!LEARN) return ''; const p=T.pro; if(isAdmin()&&!p) retu
 function vLearnHome(){
   const me=T.me,pro=isPro();
   const en=[['go','talk',L3('บทสนทนาการ์ตูน','Cartoon talks','动画对话'),'play','c-pink',0],['go','gram',L3('ไวยากรณ์การ์ตูน A1–C1','Cartoon grammar A1–C1','动画语法 A1–C1'),'book','c-violet',0,'new'],['phGo','en',L3('ประโยคในชีวิตประจำวัน','Everyday phrases','日常用语'),'chat','c-green',0],['go','spell',L3('สะกดคำ','Spelling','拼写'),'grid','c-indigo',0,'new'],['go','flash',L3('แฟลชการ์ด','Flashcards','单词卡'),'book','c-blue',0],['go','stories',L3('นิทานอังกฤษ','English stories','英语故事'),'clip','c-teal',0],['go','exam','TOEIC / IELTS','check','c-amber',0],['go','quotes',L3('คำคมอังกฤษ','English quotes','英语名言'),'mega','c-violet',0]];
-  const zh=[['phGo','zh',L3('ประโยคในชีวิตประจำวัน','Everyday phrases','日常用语'),'chat','c-red',0],['hsOpen','',L3('คำศัพท์ HSK 1–6','HSK 1–6 words','HSK 1–6 词汇'),'book','c-red',0],['zhGo','talk',L3('ฝึกพูดจีน','Speaking','口语'),'mic','c-red',0],['zhGo','story',L3('นิทานจีน','Chinese stories','中文故事'),'clip','c-red',0]];
+  const zh=[['phGo','zh',L3('ประโยคในชีวิตประจำวัน','Everyday phrases','日常用语'),'chat','c-red',0],['hsOpen','',L3('คำศัพท์ HSK 1–6','HSK 1–6 words','HSK 1–6 词汇'),'book','c-red',0],['go','hskr',L3('อ่านแล้วสอบ HSK 1–6','HSK 1–6 reading test','HSK 1–6 阅读'),'list','c-red',0,'new'],['zhGo','talk',L3('ฝึกพูดจีน','Speaking','口语'),'mic','c-red',0],['zhGo','story',L3('นิทานจีน','Chinese stories','中文故事'),'clip','c-red',0]];
   return `<header class="hero"><div class="toprow">${av(userOf(me.uid)||me)}<div class="who"><small>${L3('สวัสดี','Hello','你好')}</small><b>${esc(me.name)}</b><span class="tag"><i></i>XD Learn ${proBadge()}</span></div>
     <button class="ib" data-act="lang" aria-label="ภาษา" style="font:600 14px Prompt">${({th:'TH',en:'EN',zh:'中'})[LANG]}</button></div></header>
   ${demoBanner()}${xpCard(false)}
@@ -2840,6 +2842,49 @@ function grSet(i){ const g=window.GRAM&&GRAM.lessons.find(x=>x.id===GR.id); if(!
 function grPlay(){ const g=window.GRAM&&GRAM.lessons.find(x=>x.id===GR.id); if(!g||GR.quiz) return; const id=g.id,i=GR.i;
   TALK.speak(g.steps[i][1],'teacher',tkSpeed(),()=>{ if(!GR.auto||view!=='gramp'||GR.id!==id||GR.i!==i||GR.quiz) return;
     if(i<g.steps.length-1) setTimeout(()=>{ if(GR.auto&&view==='gramp'&&GR.id===id&&GR.i===i&&!GR.quiz) grSet(i+1); },Math.round(2600/tkSpeed())); else { GR.auto=false; render(); } }); }
+// HSK 1–6 reading: read a passage (pinyin and Thai translation on demand), then answer its questions (hskread.js)
+const HR={lv:1,id:'',py:null,tr:false,quiz:null,say:false};
+function needHskR(){ if(window.HSKR) return ''; if(!needHskR.l){ needHskR.l=1; loadScript('hskread.js').then(()=>{ needHskR.l=0; render(); }).catch(()=>{ needHskR.l=0; toast(L3('โหลดบทอ่านไม่ได้ ลองใหม่อีกครั้ง','Could not load the readings','无法加载阅读'),'err'); }); }
+  return `<section class="card"><p class="note">${L3('กำลังโหลด…','Loading…','加载中…')}</p></section>`; }
+const hrScore=d=>ls.get('hr-'+d.id), hrDone=d=>{ const v=hrScore(d); return v!=null&&+v>=Math.ceil(d.q.length*.6); };
+const hrPy=d=>HR.py==null?d.lv<=3:HR.py;
+function hrRuby(a,show){ if(!show) return esc(a[0]); const c=Array.from(a[0]),p=a[1].split(' '); return c.map((x,i)=>p[i]?`<ruby>${esc(x)}<rt>${esc(p[i])}</rt></ruby>`:esc(x)).join(''); }
+function hrStop(){ HR.say=false; try{ speechSynthesis.cancel(); }catch(e){} }
+function hrSay(text){ hrStop(); const parts=text.split(/(?<=[。！？；])/).map(x=>x.trim()).filter(Boolean); let k=0; HR.say=true; const id=HR.id;
+  const next=()=>{ if(!HR.say||HR.id!==id) return; if(k>=parts.length){ HR.say=false; if(view==='hskrp') render(); return; }
+    try{ const u=new SpeechSynthesisUtterance(parts[k++]); u.lang='zh-CN'; const v=zhVoice(); if(v) u.voice=v; u.rate=(LEARN&&slowVoice())?.6:.8; let f=0; const go=()=>{ if(f) return; f=1; setTimeout(next,250); }; u.onend=go; u.onerror=go; speechSynthesis.speak(u);
+      if(!v&&speechSynthesis.getVoices().length&&!ZS.warned){ ZS.warned=1; zhVoiceHelp(); } }catch(e){ HR.say=false; } };
+  next(); }
+function vHskR(){
+  const h=head(L3('อ่านแล้วสอบ HSK','HSK reading test','HSK 阅读测试')),w=needHskR(); if(w) return h+w;
+  const D=HSKR,lv=HR.lv,L=D.filter(d=>d.lv===lv);
+  return h+`<p class="note" style="margin:0 18px 10px">${L3('อ่านบทความภาษาจีนก่อน (เปิดพินอิน คำแปล หรือฟังเสียงได้) แล้วทำข้อสอบจากเรื่องที่อ่าน ถูก 60% ขึ้นไปได้ติ๊กเขียว','Read a Chinese passage first (pinyin, translation and audio available), then answer questions about it. 60% earns the green tick','先读短文（可显示拼音、翻译或朗读），再回答问题，答对 60% 即通过')}</p>
+  <div class="tkcats">${[1,2,3,4,5,6].map(l=>{ const n=D.filter(d=>d.lv===l),ok=n.filter(hrDone).length; return `<button class="${lv===l?'on':''}" data-act="hrLv" data-v="${l}">HSK ${l}${ok?` · ${ok}/${n.length}`:''}</button>`; }).join('')}</div>
+  <section class="card"><h2><span class="grlv" style="background:var(--red)">HSK ${lv}</span>${L3('บทอ่าน','Readings','阅读')} <small style="color:var(--mute);font-weight:600">· ${L.filter(hrDone).length}/${L.length}</small></h2>
+  ${L.map(d=>{ const sc=hrScore(d),ok=hrDone(d),n=Array.from(d.text[0]).filter(c=>/\p{Script=Han}/u.test(c)).length; return `<button class="row${ok?' isdone':''}" data-act="hrOpen" data-id="${d.id}"><span class="tkth32" style="font-size:28px;line-height:34px">${d.emo}</span><span class="t"><b>${esc(d.zh[0])} · ${esc(d.th)}</b><small>${n} ${L3('ตัวอักษร','characters','字')} · ${d.q.length} ${L3('ข้อ','questions','题')}${sc!=null?` · ${L3('คะแนน','score','得分')} ${sc}/${d.q.length}`:''}</small></span>${ok?okBadge():ic('r')}</button>`; }).join('')}</section>`;
+}
+function vHskRP(){
+  const w=needHskR(); if(w) return head('HSK')+w;
+  const d=HSKR.find(x=>x.id===HR.id); if(!d){ view='hskr'; return vHskR(); }
+  const py=hrPy(d),hd=`<header class="hero sm"><div class="toprow"><button class="ib" data-act="${HR.quiz?'hrBack':'go'}" data-v="hskr" aria-label="${L3('กลับ','Back','返回')}">${ic('l')}</button><h1>HSK ${d.lv} · ${esc(d.zh[0])}</h1></div></header>`;
+  const bar=`<div class="hrbar"><button class="btn ${py?'':'ghost'} sm" data-act="hrPy" aria-pressed="${py}">${L3('พินอิน','Pinyin','拼音')} ${py?'✓':''}</button><button class="btn ${HR.tr?'':'ghost'} sm" data-act="hrTr" aria-pressed="${HR.tr}">${L3('แปลไทย','Thai','泰语翻译')} ${HR.tr?'✓':''}</button><button class="btn ghost sm" data-act="hrSay">${HR.say?'⏹ '+L3('หยุด','Stop','停止'):'🔊 '+L3('ฟังเสียง','Listen','朗读')}</button></div>`;
+  const passage=`<div class="hrtext${py?'':' nopy'}" lang="zh-CN">${hrRuby(d.text,py)}</div>${HR.tr?`<div class="hrtr">${esc(d.tr)}</div>`:''}`;
+  if(HR.quiz) return hd+hrQuizHTML(d,py,bar,passage);
+  return hd+`<section class="card"><h2 style="margin:0" lang="zh-CN">${hrRuby(d.zh,py)}</h2><p class="note" style="margin:2px 0 0">${esc(d.th)}</p>${bar}${passage}
+    <button class="btn full" style="margin-top:14px" data-act="hrQuiz">📝 ${L3(`อ่านจบแล้ว ทำข้อสอบ ${d.q.length} ข้อ`,`Done reading: answer ${d.q.length} questions`,`读完了，做 ${d.q.length} 道题`)}</button></section>`;
+}
+function hrQuizHTML(d,py,bar,passage){
+  const Q=HR.quiz,n=Q.q.length;
+  if(Q.i>=n){ const pass=Q.score>=Math.ceil(n*.6),L=HSKR.filter(x=>x.lv===d.lv),nx=L[L.indexOf(d)+1];
+    return `<section class="card res"><div class="big num" style="color:${pass?'var(--green)':'var(--amber,#d97706)'}">${Q.score}/${n}</div><p>${pass?'🎉 '+L3('ผ่านแล้ว! ได้ติ๊กเขียวบทนี้','Passed! This reading gets a green tick','通过了！'):L3('อ่านอีกรอบแล้วลองใหม่นะ เปิดคำแปลช่วยได้','Read it again and retry. The translation can help','再读一遍后重试，可以打开翻译')}</p>
+      <div class="acts"><button class="btn ghost" data-act="hrQuiz">${L3('ทำอีกครั้ง','Try again','再做一次')}</button><button class="btn ghost" data-act="hrBack">${L3('อ่านอีกครั้ง','Read again','再读一遍')}</button></div>${nx?`<button class="btn full" style="margin-top:10px" data-act="hrOpen" data-id="${nx.id}">${L3('บทถัดไป','Next reading','下一篇')}: ${esc(nx.zh[0])} ${ic('r')}</button>`:''}</section>`; }
+  const q=Q.q[Q.i],p=Q.pick,ans=p>=0;
+  return `<section class="card"><details><summary>📖 ${L3('ดูบทความอีกครั้ง','Show the passage again','再看一遍短文')}</summary>${bar}${passage}</details></section>
+  <section class="card"><div class="qp"><span>${L3('ข้อ','Question','第')} ${Q.i+1}/${n}</span><span>✓ ${Q.score}</span></div><div class="bar" style="margin:6px 0 4px"><i style="width:${Q.i/n*100}%"></i></div>
+    <p class="hrq" lang="zh-CN">${hrRuby(q.z,py)}</p><p class="hrqt">${esc(q.t)}</p>
+    <div class="opts">${q.o.map((o,k)=>`<button class="opt hrop ${ans?(k===q.a?'ok':k===p?'bad':'dim'):''}" data-act="hrAns" data-k="${k}" ${ans?'disabled':''}><span class="ol">${'ABCD'[k]}</span><span lang="zh-CN">${hrRuby(o,py)}</span></button>`).join('')}</div>
+    ${ans?`<div class="grwhy">${p===q.a?'✅ '+L3('ถูกต้อง','Correct','正确'):'❌ '+L3('คำตอบคือ','Answer:','答案：')+' <b>'+esc(q.o[q.a][0])+'</b>'}<br>💡 ${esc(q.w)}</div><button class="btn full" style="margin-top:10px" data-act="hrNext">${Q.i<n-1?L3('ข้อต่อไป','Next','下一题'):L3('ดูผล','See result','看结果')} ${ic('r')}</button>`:''}</section>`;
+}
 function confirmSheet(msg,yes){ sheet(L3('ยืนยัน','Confirm','确认'),`<p>${esc(msg)}</p><div class="acts"><button class="btn ghost" data-act="close">${L3('ยกเลิก','Cancel','取消')}</button><button class="btn" id="cfYes">${L3('ตกลง','OK','确定')}</button></div>`,el=>{ el.querySelector('#cfYes').onclick=()=>{ closeSheet(); yes(); }; }); }
 // Listen and pick: hear a word, tap its picture (10 rounds, time bonus)
 const GL={q:[],i:0,score:0,streak:0,pick:-1,t0:0};
@@ -4652,7 +4697,7 @@ document.addEventListener('visibilitychange',()=>{
 /* ================= personal vs team ================= */
 const isTeam = () => !!T.me && T.me.role!=='pending';
 /* XD Learn: free tier + Pro unlock codes */
-const LANG_VIEWS=['gram','gramp','listen','sbuild','toeic','spell','abc','talk','talkp','phrase','phrasel','flash','wordle','hskx','zh','zhgame','zhlesson','zhstory','game','stories','story','exam','quiz','match'];
+const LANG_VIEWS=['hskr','hskrp','gram','gramp','listen','sbuild','toeic','spell','abc','talk','talkp','phrase','phrasel','flash','wordle','hskx','zh','zhgame','zhlesson','zhstory','game','stories','story','exam','quiz','match'];
 const LEARN_VIEWS=['home','more','free','codes','account','slips',...LANG_VIEWS,'party','room','c4local','draw','quotes','quote','g2048','planner','riddle'];
 const isPro=()=>!LEARN||isAdmin()||!!(T.pro&&(T.pro.until===0||T.pro.until>Date.now()));
 // Free tier: enough to really use the app every day; Pro = the advanced half
@@ -4666,7 +4711,7 @@ function exTrialLeft(){ return Math.max(0,FREE.examTrial-num(ls.get('ex-trial'))
 function locked(a,d){ if(!LEARN||isPro()) return false;
   if(a==='exStart') return EX_PRO.includes(d.k)&&exTrialLeft()<=0;
   return false; }
-const PERSONAL_VIEWS = ['gram','gramp','listen','sbuild','toeic','spell','abc','talk','talkp','home','codes','slips','phrase','phrasel','account','hskx','flash','wordle','party','room','c4local','draw','quotes','quote','g2048','planner','leavetab','speed','riddle','match','zh','zhgame','zhlesson','zhstory','money','free','game','stories','story','exam','quiz','more'];
+const PERSONAL_VIEWS = ['hskr','hskrp','gram','gramp','listen','sbuild','toeic','spell','abc','talk','talkp','home','codes','slips','phrase','phrasel','account','hskx','flash','wordle','party','room','c4local','draw','quotes','quote','g2048','planner','leavetab','speed','riddle','match','zh','zhgame','zhlesson','zhstory','money','free','game','stories','story','exam','quiz','more'];
 const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
 function appBtn([a,v,l,i,c,b,sub]){
   return `<button class="app" data-act="${a}" data-v="${esc(v)}" data-k="${esc(v)}" data-type="${esc(v)}"${sub?` data-sub="${sub}"`:''}><span class="ic ${c}">${ic(i)}</span><span class="al">${l}</span>${b?`<span class="dot">${b>99?'99+':b}</span>`:''}${sub==='new'?`<span class="newtag">${L3('ใหม่','NEW','新')}</span>`:''}</button>`;
@@ -5457,6 +5502,16 @@ const ACT={
   spNext:()=>{ SPL.i++; if(SPL.i>=SPL.q.length){ if(SPL.lv&&!SPL.story){ const b=num(ls.get('sp-best-'+SPL.lv)); if(SPL.perfect>b) ls.set('sp-best-'+SPL.lv,String(SPL.perfect)); } if(SPL.perfect) addXP(SPL.perfect*2,'สะกดคำ'); } else spNew(); render(); scrollTo(0,0); },
   abcSay:d=>{ const a=ABC.find(x=>x[0]===d.k); if(a) say(`${a[0].toUpperCase()}. ${a[0].toUpperCase()} is for ${a[1]}.`); },
   tkCat:d=>{ TK.cat=d.v; render(); scrollTo(0,0); },
+  hrLv:d=>{ HR.lv=+d.v||1; render(); },
+  hrOpen:d=>{ hrStop(); HR.id=d.id; HR.quiz=null; HR.tr=false; ACT.go({v:'hskrp'}); scrollTo(0,0); },
+  hrPy:()=>{ const d=HSKR.find(x=>x.id===HR.id); HR.py=!hrPy(d); render(); },
+  hrTr:()=>{ HR.tr=!HR.tr; render(); },
+  hrSay:()=>{ const d=HSKR.find(x=>x.id===HR.id); if(HR.say){ hrStop(); render(); return; } hrSay(d.text[0]); render(); },
+  hrQuiz:()=>{ hrStop(); const d=HSKR.find(x=>x.id===HR.id); if(!d) return;
+    HR.quiz={i:0,pick:-1,score:0,q:d.q.map(([z,t,o,w])=>{ const oo=shuffle(o.map((x,k)=>({x,k}))); return {z,t,w,o:oo.map(y=>y.x),a:oo.findIndex(y=>y.k===0)}; })}; render.full=true; render(); scrollTo(0,0); },
+  hrBack:()=>{ HR.quiz=null; render.full=true; render(); scrollTo(0,0); },
+  hrAns:d=>{ const Q=HR.quiz; if(!Q||Q.pick>=0) return; Q.pick=+d.k; if(Q.pick===Q.q[Q.i].a) Q.score++; render(); },
+  hrNext:()=>{ const Q=HR.quiz; if(!Q) return; Q.i++; Q.pick=-1; if(Q.i>=Q.q.length){ const d=HSKR.find(x=>x.id===HR.id),old=hrScore(d); if(old==null||Q.score>+old) ls.set('hr-'+d.id,String(Q.score)); if(Q.score>=Math.ceil(Q.q.length*.6)&&onceToday('hr-'+d.id)) addXP(10,'อ่านแล้วสอบ HSK'); } render.full=true; render(); scrollTo(0,0); },
   grLv:d=>{ GR.lv=d.v==='all'?'':d.v; render(); },
   grOpen:d=>{ if(window.TALK) TALK.stop(); GR.id=d.id; GR.i=0; GR.auto=false; GR.quiz=null; ACT.go({v:'gramp'}); scrollTo(0,0); setTimeout(grPlay,350); },
   grGo:d=>grSet(+d.i), grNext:()=>grSet(GR.i+1), grPrev:()=>grSet(GR.i-1), grSay:()=>grPlay(),
