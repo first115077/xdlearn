@@ -23,7 +23,7 @@ service cloud.firestore {
     function paced(f, first, perSec) {
       return resource == null ? d()[f] <= first
         : !(resource.data.at is timestamp) ? d()[f] <= resource.data[f] + 5000
-        : d()[f] <= resource.data[f] + math.min(5000, 300 + (request.time - resource.data.at).seconds() * perSec);
+        : d()[f] <= resource.data[f] + 5000 && d()[f] <= resource.data[f] + 300 + (request.time - resource.data.at).seconds() * perSec;
     }
     // Paid content (the full TOEIC set) is readable only by members whose Pro has not expired, and the admin
     function proPath() { return /databases/$(database)/documents/pro/$(request.auth.uid); }
