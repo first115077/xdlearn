@@ -20,7 +20,9 @@ const term = String(cfg.term || '').slice(0, 30);
 // merge: the PromptPay number and LINE id set in the app stay as they are
 await db.doc('lconf/main').set({ price, term, at: Date.now() }, { merge: true });
 // optional PromptPay number and LINE id from the Run workflow form (kept out of the repo and the log)
-const pp = String(process.env.PAY_PP || '').replace(/\D/g, '').slice(0, 13), line = String(process.env.PAY_LINE || '').trim().slice(0, 120);
+let ev = {}; try { ev = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH || '', 'utf8')); } catch {}
+// read from the event file, not env: GitHub prints step env values in the public run log
+const pp = String(ev.inputs?.pp || '').replace(/\D/g, '').slice(0, 13), line = String(ev.inputs?.line || '').trim().slice(0, 120);
 if (pp) await db.doc('lconf/main').set({ pp }, { merge: true });
 if (line) await db.doc('lconf/main').set({ line }, { merge: true });
 const lc = (await db.doc('lconf/main').get()).data() || {};

@@ -3,7 +3,7 @@
 // Prints one line per check and exits non-zero if any attack succeeds or a normal action is blocked.
 import { readFileSync } from 'node:fs';
 import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import { doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, writeBatch } from 'firebase/firestore';
+import { doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, writeBatch, serverTimestamp, Timestamp } from 'firebase/firestore';
 
 const env = await initializeTestEnvironment({
   projectId: 'demo-xdlearn',
@@ -93,7 +93,7 @@ await check('admin can change price', 'allow', () => setDoc(doc(db('admin'), 'lc
 
 // --- other data
 await check('learner cannot post scores as someone else', 'deny', () => setDoc(doc(db('eve'), 'scores/bob_2026-W49'), { uid: 'bob', week: '2026-W49', score: 999999, words: 1, name: 'bob', team: '' }));
-await check('learner can post own score', 'allow', () => setDoc(doc(db('eve'), 'scores/eve_2026-W49'), { uid: 'eve', week: '2026-W49', score: 50, words: 3, name: 'eve', team: '' }));
+await check('learner can post own score', 'allow', () => setDoc(doc(db('eve'), 'scores/eve_2026-W49'), { uid: 'eve', week: '2026-W49', score: 50, words: 3, name: 'eve', team: '', at: serverTimestamp() }));
 await check('learner cannot write someone else\'s XP', 'deny', () => setDoc(doc(db('eve'), 'xp/bob'), { uid: 'bob', xp: 1e7, wkxp: 1, streak: 1, best: 1, wk: 'w', last: 'd', name: 'b', team: '' }));
 await check('learner cannot read someone else\'s planner', 'deny', () => getDoc(doc(db('eve'), 'plan/bob')));
 await check('room cannot be created in someone else\'s name', 'deny', () => setDoc(doc(db('eve'), 'rooms/ABCDE'), { code: 'ABCDE', host: 'bob', guest: '', status: 'wait', game: 'c4', hostName: 'b' }));
@@ -125,11 +125,21 @@ await check('learner cannot read someone else\'s token', 'deny', () => getDoc(do
 
 // --- account deletion (Google Play requirement): own data only
 // leaderboard growth limits
-await check('XP cannot jump by a huge amount in one write', 'deny', () => setDoc(doc(db('eve'), 'xp/eve'), { uid: 'eve', xp: 90000000, wkxp: 1, streak: 1, best: 1, wk: 'w', last: 'd', name: 'e', team: '' }));
-await check('normal XP write is allowed', 'allow', () => setDoc(doc(db('eve'), 'xp/eve'), { uid: 'eve', xp: 120, wkxp: 120, streak: 1, best: 1, wk: 'w', last: 'd', name: 'e', team: '' }));
-await check('XP may grow a little', 'allow', () => setDoc(doc(db('eve'), 'xp/eve'), { uid: 'eve', xp: 300, wkxp: 300, streak: 1, best: 1, wk: 'w', last: 'd', name: 'e', team: '' }));
-await check('XP may not grow by 50,000 at once', 'deny', () => setDoc(doc(db('eve'), 'xp/eve'), { uid: 'eve', xp: 50300, wkxp: 300, streak: 1, best: 1, wk: 'w', last: 'd', name: 'e', team: '' }));
-await check('weekly score cannot start at 999,999', 'deny', () => setDoc(doc(db('eve'), 'scores/eve_2026-W50'), { uid: 'eve', week: '2026-W50', score: 999999, words: 1, name: 'eve', team: '' }));
+await check('XP cannot jump by a huge amount in one write', 'deny', () => setDoc(doc(db('eve'), 'xp/eve'), { uid: 'eve', xp: 90000000, wkxp: 1, streak: 1, best: 1, wk: 'w', last: 'd', name: 'e', team: '', at: serverTimestamp() }));
+await check('normal XP write is allowed', 'allow', () => setDoc(doc(db('eve'), 'xp/eve'), { uid: 'eve', xp: 120, wkxp: 120, streak: 1, best: 1, wk: 'w', last: 'd', name: 'e', team: '', at: serverTimestamp() }));
+const xpDoc = (xp, at) => ({ uid: 'eve', xp, wkxp: Math.min(xp, 300), streak: 1, best: 1, wk: 'w', last: 'd', name: 'e', team: '', at: at === undefined ? serverTimestamp() : at });
+const ago = s => Timestamp.fromMillis(Date.now() - s * 1000);
+await check('XP cannot be written again within 20 seconds', 'deny', () => setDoc(doc(db('eve'), 'xp/eve'), xpDoc(130)));
+await check('XP write must carry the server time', 'deny', () => setDoc(doc(db('eve'), 'xp/eve'), xpDoc(130, Date.now())));
+await env.withSecurityRulesDisabled(c => setDoc(doc(c.firestore(), 'xp/eve'), xpDoc(120, ago(60))));
+await check('XP may grow a little after a minute', 'allow', () => setDoc(doc(db('eve'), 'xp/eve'), xpDoc(300)));
+await env.withSecurityRulesDisabled(c => setDoc(doc(c.firestore(), 'xp/eve'), xpDoc(300, ago(60))));
+await check('XP may not grow by 50,000 at once', 'deny', () => setDoc(doc(db('eve'), 'xp/eve'), xpDoc(50300)));
+await check('XP may not grow faster than time allows (1,000 in a minute)', 'deny', () => setDoc(doc(db('eve'), 'xp/eve'), xpDoc(1300)));
+await env.withSecurityRulesDisabled(c => setDoc(doc(c.firestore(), 'xp/eve'), xpDoc(300, 1700000000000)));
+await check('old XP records (time saved as a number) can still be updated once', 'allow', () => setDoc(doc(db('eve'), 'xp/eve'), xpDoc(900)));
+await check('a second score write within 20 seconds is blocked', 'deny', () => setDoc(doc(db('eve'), 'scores/eve_2026-W49'), { uid: 'eve', week: '2026-W49', score: 60, words: 3, name: 'eve', team: '', at: serverTimestamp() }));
+await check('weekly score cannot start at 999,999', 'deny', () => setDoc(doc(db('eve'), 'scores/eve_2026-W50'), { uid: 'eve', week: '2026-W50', score: 999999, words: 1, name: 'eve', team: '', at: serverTimestamp() }));
 await check('learner cannot delete someone else\'s score', 'deny', () => deleteDoc(doc(db('alice'), 'scores/eve_2026-W49')));
 await check('learner cannot delete someone else\'s XP', 'deny', () => deleteDoc(doc(db('alice'), 'xp/eve')));
 await check('learner cannot delete someone else\'s account', 'deny', () => deleteDoc(doc(db('alice'), 'users/eve')));
@@ -139,6 +149,20 @@ await check('delete own planner', 'allow', () => deleteDoc(doc(db('bob'), 'plan/
 await check('delete own Pro record', 'allow', () => deleteDoc(doc(db('bob'), 'pro/bob')));
 await check('delete own account', 'allow', () => deleteDoc(doc(db('eve'), 'users/eve')));
 await check('signed-out cannot write anything', 'deny', () => setDoc(doc(db(null), 'scores/x_w'), { uid: 'x', week: 'w', score: 1, words: 1, name: '', team: '' }));
+
+// paid content: only members with Pro that has not run out
+await env.withSecurityRulesDisabled(async c => { const f = c.firestore();
+  await setDoc(doc(f, 'paid/toeic'), { json: '{}' });
+  await setDoc(doc(f, 'pro/alice'), { code: 'X', at: 1, until: 0 });
+  await setDoc(doc(f, 'pro/bob'), { code: 'Y', at: 1, until: now() - DAY });
+  await setDoc(doc(f, 'users/eve'), learner('eve')); });
+await check('Pro member can read the full TOEIC set', 'allow', () => getDoc(doc(db('alice'), 'paid/toeic')));
+await check('expired Pro cannot read the full TOEIC set', 'deny', () => getDoc(doc(db('bob'), 'paid/toeic')));
+await check('non-Pro learner cannot read the full TOEIC set', 'deny', () => getDoc(doc(db('eve'), 'paid/toeic')));
+await check('signed-out cannot read the full TOEIC set', 'deny', () => getDoc(doc(db(null), 'paid/toeic')));
+await check('nobody can list paid content', 'deny', () => getDocs(collection(db('alice'), 'paid')));
+await check('Pro member cannot change paid content', 'deny', () => setDoc(doc(db('alice'), 'paid/toeic'), { json: 'x' }));
+await check('admin can read the full TOEIC set', 'allow', () => getDoc(doc(db('admin'), 'paid/toeic')));
 
 await env.cleanup();
 console.log(`\nRESULT ${pass} passed, ${fail} failed`);

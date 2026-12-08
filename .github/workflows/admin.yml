@@ -35,5 +35,3 @@ jobs:
         env:
           FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
           ADMIN_EMAILS: ${{ secrets.ADMIN_EMAILS }}
-          PAY_PP: ${{ inputs.pp }}
-          PAY_LINE: ${{ inputs.line }}

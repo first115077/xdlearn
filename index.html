@@ -103,6 +103,7 @@ a{color:var(--blue)}
 .tngrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.tngrid button{display:grid;gap:1px;text-align:center;padding:8px 4px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--text);font:600 13px Prompt}.tngrid b{font-size:22px;color:var(--red)}.tngrid small{color:var(--blue)}.tngrid em{font-style:normal;font-size:11px;color:var(--mute);font-weight:400}
 .hzgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;margin:0 16px 14px}.hzgrid button{display:grid;justify-items:center;padding:8px 4px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--text);font:600 12px Prompt}.hzgrid button.on{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}.hzgrid b{font:500 34px 'Noto Sans SC',system-ui}.hzgrid small{color:var(--blue)}.hzgrid span{font-size:11px;color:var(--mute);font-weight:400}
 .hzcard{display:flex;gap:14px;align-items:center}.hzbig{font:500 76px/1.1 'Noto Sans SC',system-ui;text-align:center;color:var(--red)}.hzinfo{display:grid;gap:6px}.hzinfo b{font-size:18px}.hzinfo .pce{font-size:24px}.hzinfo small{color:var(--mute)}.hzex{text-align:left;border:1px solid var(--line);background:var(--soft);color:var(--text);border-radius:12px;padding:8px 10px;font:600 14px Prompt}
+.grecaptcha-badge{visibility:hidden}
 .grlv{display:inline-block;background:var(--violet,#7c3aed);color:#fff;border-radius:8px;padding:1px 8px;font-size:14px;margin-right:4px;vertical-align:2px}.grq{font:600 19px/1.6 Prompt,system-ui;margin:6px 0 14px}.grbl{display:inline-block;min-width:70px;border-bottom:3px solid var(--blue);text-align:center;color:var(--blue);padding:0 6px}.grbl.ok{color:var(--green);border-color:var(--green)}.grbl.bad{color:var(--red);border-color:var(--red)}.grwhy{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:14px}
 .tkcats{display:flex;gap:6px;overflow-x:auto;padding:0 16px 10px;scrollbar-width:none}.tkcats::-webkit-scrollbar{display:none}.tkcats button{flex:none;border:1px solid var(--line);background:var(--card);color:inherit;border-radius:99px;padding:6px 12px;font:700 13px Prompt,system-ui;cursor:pointer}.tkcats button.on{background:var(--blue);border-color:var(--blue);color:#fff}
 .tkws{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
@@ -2116,20 +2117,32 @@ const Demo = {
     Object.assign(c,{used:true,by:me,at:now}); const r={id:me,code,at:now,until:life?0:base+c.days*864e5}; if(cur) Object.assign(cur,r); else P.push(r); this.persist(); this.emit(); return Promise.resolve(); },
   watch(col,f,cb){ const l=()=>cb((this.d[col]||[]).filter(r=>f.every(x=>r[x[0]]===x[2])).map(r=>({...r}))); this.ls.push(l); setTimeout(l,0); return ()=>{ this.ls=this.ls.filter(x=>x!==l); }; },
   add(col,o){ this.sync(); const id=uid(); (this.d[col]=this.d[col]||[]).push({id,...o}); this.persist(); this.emit(); return Promise.resolve({id}); },
-  set(col,id,o){ this.sync(); const a=this.d[col]=this.d[col]||[],i=a.findIndex(x=>x.id===id),r={id,...JSON.parse(JSON.stringify(o))}; if(i<0) a.push(r); else a[i]=r; this.persist(); this.emit(); return Promise.resolve(); },
+  set(col,id,o){ if(o&&o.at===SRV_NOW) o={...o,at:Date.now()}; this.sync(); const a=this.d[col]=this.d[col]||[],i=a.findIndex(x=>x.id===id),r={id,...JSON.parse(JSON.stringify(o))}; if(i<0) a.push(r); else a[i]=r; this.persist(); this.emit(); return Promise.resolve(); },
   get(col,id){ const r=(this.d[col]||[]).find(x=>x.id===id); return Promise.resolve(r?JSON.parse(JSON.stringify(r)):null); },
   upd(col,id,o){ this.sync(); const r=(this.d[col]||[]).find(x=>x.id===id); if(r) Object.entries(o).forEach(([k,v])=>{ const ks=k.split('.'); if(ks.length===2){ r[ks[0]]={...(r[ks[0]]||{}),[ks[1]]:v}; } else r[k]=v; }); this.persist(); this.emit(); return Promise.resolve(); },
   del(col,id){ this.sync(); this.d[col]=(this.d[col]||[]).filter(x=>x.id!==id); this.persist(); this.emit(); return Promise.resolve(); },
   reset(){ this.d=demoSeed(); this.persist(); this.emit(); },
   saveMoney(){}, loadMoney(){ return Promise.resolve(null); }
 };
+// 'at' set to this is replaced with the server's clock when saved (the rules check it to space out leaderboard writes)
+const SRV_NOW='\u0000server-time';
+// Leaderboard writes: at most one per record every 25 s (rules allow one per 20 s), always with the latest values; retried if refused
+const PW={};
+function pacedSet(col,id,mk,tries){ const k=col+'/'+id,p=PW[k]||(PW[k]={last:0,t:null,mk:null}); p.mk=mk; clearTimeout(p.t);
+  p.t=setTimeout(()=>{ p.t=null; const o=p.mk&&p.mk(); if(!o) return; p.last=Date.now();
+    api.set(col,id,{...o,at:SRV_NOW}).catch(e=>{ console.warn(col,e&&e.code); if((tries||0)<6) pacedSet(col,id,p.mk,(tries||0)+1); }); },Math.max(1500,p.last+25000-Date.now(),tries?30000:0)); }
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState!=='hidden') return; Object.entries(PW).forEach(([k,p])=>{ if(p.t&&Date.now()-p.last>21000){ clearTimeout(p.t); p.t=null; const [col,id]=k.split('/'); const o=p.mk&&p.mk(); if(o){ p.last=Date.now(); api.set(col,id,{...o,at:SRV_NOW}).catch(()=>{}); } } }); });
 function loadScript(src){ return new Promise((res,rej)=>{ const s=document.createElement('script'); s.src=src; s.onload=res; s.onerror=()=>rej(new Error('โหลด '+src+' ไม่ได้')); document.head.appendChild(s); }); }
 const FB = {
   async start(cb){
     const v='10.12.2',base='https://www.gstatic.com/firebasejs/'+v+'/';
     await loadScript(base+'firebase-app-compat.js');
     await Promise.all([loadScript(base+'firebase-auth-compat.js'),loadScript(base+'firebase-firestore-compat.js')]);
-    firebase.initializeApp(CFG); this.auth=firebase.auth(); this.fs=firebase.firestore();
+    firebase.initializeApp(CFG);
+    // App Check: proves requests come from this app (not a script), once a reCAPTCHA v3 site key is set in config.js
+    if(window.APPCHECK_KEY){ try{ await loadScript(base+'firebase-app-check-compat.js'); if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) self.FIREBASE_APPCHECK_DEBUG_TOKEN=true;
+      firebase.appCheck().activate(new firebase.appCheck.ReCaptchaV3Provider(window.APPCHECK_KEY),true); }catch(e){ console.warn('appcheck',e); } }
+    this.auth=firebase.auth(); this.fs=firebase.firestore();
     try{ await this.fs.enablePersistence({synchronizeTabs:true}); }catch(e){}
     this.auth.getRedirectResult().catch(e=>toast('ล็อกอินไม่สำเร็จ: '+e.code));
     this.auth.onAuthStateChanged(u=>{
@@ -2174,7 +2187,7 @@ const FB = {
       console.warn(col,e); toast('โหลดข้อมูล ('+col+') ไม่ได้: '+e.code); }); };
     go(); return ()=>{ dead=true; if(un) un(); }; },
   add(col,o){ return this.fs.collection(col).add(o); },
-  set(col,id,o){ return this.fs.collection(col).doc(id).set(o); },
+  set(col,id,o){ if(o&&o.at===SRV_NOW) o={...o,at:firebase.firestore.FieldValue.serverTimestamp()}; return this.fs.collection(col).doc(id).set(o); },
   async get(col,id){ const d=await this.fs.collection(col).doc(id).get(); return d.exists?{id:d.id,...d.data()}:null; },
   upd(col,id,o){ return this.fs.collection(col).doc(id).update(o); },
   del(col,id){ return this.fs.collection(col).doc(id).delete(); },
@@ -2404,6 +2417,7 @@ function vLogin(){
   <div class="acts"><button class="btn" type="submit">${reg?'สมัครสมาชิก':'เข้าสู่ระบบ'}</button></div></form>
   <div class="acts" style="margin-top:6px"><button class="lnk" data-act="authMode">${reg?'มีบัญชีแล้ว? เข้าสู่ระบบ':'ยังไม่มีบัญชี? สมัครใหม่'}</button>${reg?'':`<button class="lnk" data-act="forgot">ลืมรหัสผ่าน</button>`}</div>
   <p class="note">${LEARN?L3('สมัครฟรี ใช้ได้ทันที บทเรียนและความคืบหน้าจะซิงก์ทุกเครื่องที่ล็อกอิน','Free sign-up, ready to use: your lessons and progress sync to every device you sign in on','免费注册，立即可用：学习进度会同步到你登录的每台设备'):'สมัครแล้วใช้ส่วนตัวได้ทันที (จดรายรับ-รายจ่าย เงินเดือน OT เกม) ถ้าจะใช้กับทีม กด "ขอเข้าทีม" ในหน้าแรก'}</p></section>
+  ${window.APPCHECK_KEY?`<p class="note" style="font-size:11px">This site is protected by reCAPTCHA and the Google <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Privacy Policy</a> and <a href="https://policies.google.com/terms" target="_blank" rel="noopener">Terms of Service</a> apply.</p>`:''}
   ${standaloneMode()?'':`<section class="card">${deferred?`<button class="btn full" data-act="doInstall">${ic('dl')} ติดตั้งแอป</button>`:`<a class="btn ghost full" href="install.html">${ic('dl')} ติดตั้งแอปลงมือถือ</a>`}</section>`}</div>`;
 }
 function bindLogin(){
@@ -3108,10 +3122,17 @@ function vSbuild(){
     ${SB.state==='ok'?`<p class="pos" style="text-align:center;font-weight:700">${L3('ถูกต้อง! 🎉','Correct! 🎉','正确！🎉')}</p>`:SB.state==='bad'?`<p class="neg" style="text-align:center">${L3('ที่ถูกคือ','Answer','正确答案')}: <b>${esc(r.en)}</b></p>`:''}
     <div class="acts" style="justify-content:center">${SB.state?`<button class="btn ghost" data-act="sbSay">${ic('vol')}</button><button class="btn" data-act="sbNext">${SB.i+1<10?L3('ข้อต่อไป','Next','下一题'):L3('ดูคะแนน','See score','看分数')} ${ic('r')}</button>`:`<button class="btn ghost" data-act="sbClear" ${SB.picked.length?'':'disabled'}>${L3('ล้าง','Clear','清除')}</button><button class="btn" data-act="sbCheck" ${all?'':'disabled'}>${L3('ตรวจ','Check','检查')}</button>`}</div></section>`;
 }
-// TOEIC-style mock test (toeic.js): 200 original questions in the real format, Listening read aloud, Reading timed
+// TOEIC-style mock test (full set in Firestore paid/toeic, free sample in toeic-free.js): 200 original questions in the real format, Listening read aloud, Reading timed
 const TO={run:null};
 const TOPARTS=[[1,'Photographs','ภาพถ่าย'],[2,'Question–Response','ถาม-ตอบ'],[3,'Conversations','บทสนทนา'],[4,'Talks','การพูดสั้นๆ'],[5,'Incomplete Sentences','เติมประโยค'],[6,'Text Completion','เติมข้อความ'],[7,'Reading Comprehension','อ่านจับใจความ']];
-function needToeic(){ if(window.TOEIC&&TOEIC.Q) return ''; if(!needToeic.l){ needToeic.l=1; loadScript('toeic.js').then(()=>{ needToeic.l=0; render(); }).catch(()=>{ needToeic.l=0; toast(L3('โหลดข้อสอบไม่ได้','Could not load the test','无法加载试题'),'err'); }); }
+// The full 200-question set lives in Firestore (paid/toeic) and the rules let only active Pro members and the admin read it.
+// Everyone else gets the free sample in toeic-free.js for the trial.
+async function toeicFetch(){ const pro=isPro()||isAdmin();
+  if(pro){ try{ const d=await api.get('paid','toeic'); const t=d&&d.json&&JSON.parse(d.json); if(t&&Array.isArray(t.Q)&&t.Q.length){ window.TOEIC={Q:t.Q,full:true}; return; } }catch(e){ console.warn('paid',e&&e.code); } }
+  if(!(window.TOEIC&&TOEIC.Q)) await loadScript('toeic-free.js'); if(pro) TOEIC.proTried=true; }
+function toeicLoad(){ return toeicLoad.p||(toeicLoad.p=toeicFetch().then(()=>{ TOEIC.byN={}; TOEIC.Q.forEach(q=>{ TOEIC.byN[q.n]=q; }); }).finally(()=>{ toeicLoad.p=null; })); }
+const toeicReady=()=>!!(window.TOEIC&&TOEIC.Q&&TOEIC.byN&&(TOEIC.full||TOEIC.proTried||!(isPro()||isAdmin())));
+function needToeic(){ if(toeicReady()) return ''; if(!toeicLoad.p) toeicLoad().then(()=>render()).catch(()=>toast(L3('โหลดข้อสอบไม่ได้','Could not load the test','无法加载试题'),'err'));
   return `<section class="card"><p class="note">${L3('กำลังโหลดข้อสอบ…','Loading…','加载中…')}</p></section>`; }
 function toGroups(qs){ const G=[]; qs.forEach(q=>{ const last=G[G.length-1]; if(last&&last[0].g===q.g) last.push(q); else G.push([q]); }); return G; }
 function toStart(mode,part){ const Q=TOEIC.Q.filter(q=>mode==='full'||(mode==='L'&&q.p<=4)||(mode==='R'&&q.p>=5)||(mode==='part'&&q.p===part));
@@ -3120,7 +3141,7 @@ function toStart(mode,part){ const Q=TOEIC.Q.filter(q=>mode==='full'||(mode==='L
   TO.run={mode,part,ids:pick.map(q=>q.n),gi:0,ans:{},start:Date.now(),rEnd:0,heard:{},done:false};
   if(mode==='R') TO.run.rEnd=Date.now()+75*60000;
   toSave(); }
-const toQ=n=>TOEIC.Q[n-1];
+const toQ=n=>TOEIC.byN?TOEIC.byN[n]:TOEIC.Q[n-1];
 function toSave(){ try{ ls.set('toeic-run',JSON.stringify(TO.run)); }catch(e){} }
 function toLoad(){ if(TO.run) return TO.run; try{ const r=JSON.parse(ls.get('toeic-run')||'null'); if(r&&r.ids&&!r.done) TO.run=r; }catch(e){} return TO.run; }
 function toPicSVG(sc){ if(!window.TALK) return ''; const chars={}; Object.keys(sc.cast).forEach(k=>chars[k]=sc[k]);
@@ -3145,7 +3166,8 @@ function toScore(raw,sec){ if(!raw) return 5; const s=sec==='L'?raw*4.95+15:raw*
 function vToeic(){
   const back=`<header class="hero sm"><div class="toprow"><button class="ib" data-act="toQuit" aria-label="${L3('ออก','Exit','退出')}">${ic('l')}</button><h1>TOEIC ${L3('เสมือนจริง','mock test','模拟测试')}</h1></div></header>`;
   const w=needToeic()||((TOEIC.Q||[]).some(q=>q.p===1)?needTalk():''); if(w) return back+w;
-  const r=toLoad(); if(!r){ view='exam'; return vExam(); }
+  if(TO.run&&TO.run.ids&&TO.run.ids.some(n=>!toQ(n))){ TO.run=null; ls.set('toeic-run',''); }
+  const r=toLoad(); if(r&&r.ids.some(n=>!toQ(n))){ TO.run=null; ls.set('toeic-run',''); view='exam'; return vExam(); } if(!r){ view='exam'; return vExam(); }
   const Gs=toGroups(r.ids.map(toQ)); if(r.done||r.gi>=Gs.length) return back+toResult(r,Gs);
   const G=Gs[r.gi],q0=G[0],P=TOPARTS[q0.p-1],full=r.mode!=='part',listen=q0.p<=4;
   if(full&&!listen&&!r.rEnd){ r.rEnd=Date.now()+75*60000; toSave(); }
@@ -4007,9 +4029,10 @@ const streakNow=()=>XP.last===todayK()||XP.last===yday()?XP.streak:0;
 function xpLoad(){
   if(!T.me) return; let d=null; try{ d=JSON.parse(ls.get(xpKey())); }catch(e){}
   XP={xp:0,last:'',streak:0,best:0,today:0,day:'',wk:'',wkxp:0,...(d||{}),uid:T.me.uid};
-  api.get('xp',T.me.uid).then(r=>{ if(r&&num(r.xp)>XP.xp){ Object.assign(XP,{xp:num(r.xp),streak:num(r.streak),best:Math.max(XP.best,num(r.best)),last:r.last||XP.last,wk:r.wk||'',wkxp:num(r.wkxp)}); ls.set(xpKey(),JSON.stringify(XP)); rr(); } }).catch(()=>{});
+  api.get('xp',T.me.uid).then(r=>{ if(r&&num(r.xp)>XP.xp){ Object.assign(XP,{xp:num(r.xp),streak:num(r.streak),best:Math.max(XP.best,num(r.best)),last:r.last||XP.last,wk:r.wk||'',wkxp:num(r.wkxp)}); ls.set(xpKey(),JSON.stringify(XP)); rr(); } else if(XP.xp>num(r&&r.xp)) xpSave(); }).catch(()=>{});
 }
 let xpT=null;
+function xpSave(){ if(!T.me) return; const uid=T.me.uid; pacedSet('xp',uid,()=>T.me&&T.me.uid===uid?{uid,name:T.me.name,team:T.me.team||'',xp:XP.xp,wk:XP.wk,wkxp:XP.wkxp,streak:XP.streak,best:XP.best,last:XP.last}:null); }
 function addXP(n,why){
   if(!T.me||!(n>0)) return; n=Math.round(n); const td=todayK(),w=weekKey(),lv0=lvOf(XP.xp);
   if(XP.day!==td){ XP.day=td; XP.today=0; }
@@ -4017,7 +4040,7 @@ function addXP(n,why){
   if(XP.wk!==w){ XP.wk=w; XP.wkxp=0; }
   XP.xp+=n; XP.today+=n; XP.wkxp+=n; ls.set(xpKey(),JSON.stringify(XP)); xpPop(n);
   const lv=lvOf(XP.xp); if(lv>lv0) setTimeout(()=>toast(`⬆️ เลเวลอัป! Lv.${lv} · ${tr(lvTitle(lv))}`,'ok'),700);
-  clearTimeout(xpT); xpT=setTimeout(()=>{ if(!T.me) return; api.set('xp',T.me.uid,{uid:T.me.uid,name:T.me.name,team:T.me.team||'',xp:XP.xp,wk:XP.wk,wkxp:XP.wkxp,streak:XP.streak,best:XP.best,last:XP.last,at:Date.now()}).catch(e=>console.warn('xp',e)); },1500);
+  xpSave();
 }
 function xpPop(n){ try{ const e=document.createElement('div'); e.className='xppop'; e.textContent='+'+n+' XP'; document.body.appendChild(e); setTimeout(()=>e.remove(),1300); }catch(e){} }
 function onceToday(k){ const key='once:'+k+':'+todayK(); if(ls.get(key)) return false; ls.set(key,'1'); return true; }
@@ -4784,12 +4807,12 @@ function myWeekScore(){ const s=T.scores.find(x=>x.uid===T.me.uid&&x.week===week
 function pushScore(add){
   if(!T.me) return; const w=weekKey(),cur=G.wk&&G.wk.week===w?G.wk:{week:w,...myWeekScore()};
   cur.score+=add; cur.words+=1; G.wk=cur;
-  clearTimeout(scoreT); scoreT=setTimeout(()=>{ api.set('scores',T.me.uid+'_'+w,{uid:T.me.uid,name:T.me.name,team:T.me.team||'',week:w,score:Math.round(G.wk.score),words:G.wk.words,at:Date.now()}).catch(e=>console.warn('score',e)); },1200);
+  pacedSet('scores',T.me.uid+'_'+w,()=>T.me&&G.wk&&G.wk.week===w?{uid:T.me.uid,name:T.me.name,team:T.me.team||'',week:w,score:Math.round(G.wk.score),words:G.wk.words}:null);
 }
 function rPush(add){
   if(!T.me) return; const w=weekKey(),c=T.rscores.find(x=>x.uid===T.me.uid&&x.week===w),cur=RG.wk&&RG.wk.week===w?RG.wk:{week:w,score:c?num(c.score):0,words:c?num(c.words):0};
   cur.score+=add; cur.words+=1; RG.wk=cur;
-  clearTimeout(RG.st); RG.st=setTimeout(()=>{ api.set('rscores',T.me.uid+'_'+w,{uid:T.me.uid,name:T.me.name,team:T.me.team||'',week:w,score:Math.round(cur.score),words:cur.words,at:Date.now()}).catch(e=>console.warn('rscore',e)); },1200);
+  pacedSet('rscores',T.me.uid+'_'+w,()=>T.me?{uid:T.me.uid,name:T.me.name,team:T.me.team||'',week:w,score:Math.round(cur.score),words:cur.words}:null);
 }
 function board(kind){
   const R=kind==='riddle',src=R?T.rscores:T.scores,wkS=R?RG.wk:G.wk;
@@ -5752,7 +5775,7 @@ const ACT={
 
   toBegin:d=>{ const pro=isPro(); if(d.v!=='part'&&!pro){ toast(L3('สอบเต็มชุดสำหรับสมาชิก Pro · ฝึกทีละพาร์ทได้ฟรี 10 ข้อ','The full test is for Pro members · try a part for free','完整测试仅限 Pro'),'warn'); ACT.payOpen&&ACT.payOpen(); return; }
     if(d.v==='part'&&!pro&&exTrialLeft()<=0){ toast(L3('ใช้สิทธิ์ทดลองฟรีครบแล้ว','Free trial used up','免费试用已用完'),'warn'); ACT.payOpen&&ACT.payOpen(); return; }
-    const go=()=>(window.TOEIC&&TOEIC.Q?Promise.resolve():loadScript('toeic.js')).then(()=>{ toStart(d.v,+d.k||0); view='toeic'; render.full=true; render(); scrollTo(0,0); toTick(); setTimeout(()=>{ const G=toCurG(); if(G&&G[0].p<=4) toPlay(); },700); }).catch(()=>toast(L3('โหลดข้อสอบไม่ได้','Could not load the test','无法加载试题'),'err'));
+    const go=()=>(toeicReady()?Promise.resolve():toeicLoad()).then(()=>{ toStart(d.v,+d.k||0); view='toeic'; render.full=true; render(); scrollTo(0,0); toTick(); setTimeout(()=>{ const G=toCurG(); if(G&&G[0].p<=4) toPlay(); },700); }).catch(()=>toast(L3('โหลดข้อสอบไม่ได้','Could not load the test','无法加载试题'),'err'));
     const old=toLoad(); if(old&&!old.done&&Object.keys(old.ans).length){ confirmSheet(L3('เริ่มใหม่? คำตอบที่ค้างไว้จะหาย','Start again? Your unfinished test will be lost','重新开始？未完成的作答将丢失'),go); } else go(); },
   toResume:()=>{ toLoad(); view='toeic'; render.full=true; render(); scrollTo(0,0); toTick(); },
   toPlay:()=>toPlay(),
