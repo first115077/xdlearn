@@ -373,8 +373,8 @@ function speak(text, key, sp, done) {
   const m = typeof sp === 'number' ? sp : sp ? .7 : 1;
   try {
     const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US';
-    const v = enVoice(); if (v) u.voice = v;
-    u.pitch = Math.max(.1, Math.min(2, (CH[key] || {}).pitch || 1)); u.rate = Math.max(.4, Math.min(1.6, .88 * m));
+    const X = window.VOX, v = (X && X.pick('en')) || enVoice(); if (v) u.voice = v;
+    u.pitch = Math.max(.1, Math.min(2, ((CH[key] || {}).pitch || 1) * (X && X.sex('en') === 'm' && !/\bmale\b|david|daniel|mark|x-iol|x-iom|x-tpd/i.test(v ? v.name : '') ? .8 : 1))); u.rate = Math.max(.4, Math.min(1.6, .88 * m));
     let fired = false; const end = () => { if (!fired) { fired = true; done && done(); } };
     u.onend = end; u.onerror = end;
     speechSynthesis.cancel(); speechSynthesis.speak(u);
