@@ -2941,15 +2941,18 @@ const VOX={
     const m=VOX.sex(l)==='m',want=m?MALE_V:FEM_V,other=m?FEM_V:MALE_V,pref=l==='en'?vs.filter(v=>/US|GB/i.test(v.lang)):vs;
     return pref.find(v=>want.test(v.name)&&!other.test(v.name))||vs.find(v=>want.test(v.name)&&!other.test(v.name))||pref.find(v=>!other.test(v.name))||pref[0]||vs[0]; },
   // phones often have one voice per language: a lower or higher pitch stands in for the missing male or female voice
-  pitch(l,v){ const nm=v?v.name:'',isM=MALE_V.test(nm)&&!FEM_V.test(nm),isF=FEM_V.test(nm); return VOX.sex(l)==='m'?(isM?1:.7):(isF?1:isM?1.35:1.05); },
+  pitch(l,v){ const nm=v?v.name:'',isM=MALE_V.test(nm)&&!FEM_V.test(nm),isF=FEM_V.test(nm); return VOX.sex(l)==='m'?(isM?1:.85):(isF?1:isM?1.2:1.05); },
 };
 window.VOX=VOX;
-function vU(t,l,base){ const u=new SpeechSynthesisUtterance(t); u.lang=l==='zh'?'zh-CN':'en-US'; const v=VOX.pick(l); if(v) u.voice=v; u.rate=Math.max(.3,Math.min(2,(base||.9)*VOX.rate())); u.pitch=VOX.pitch(l,v); return u; }
+// Clean text before reading it aloud: no "slash", "equals" or dots read out; phone numbers digit by digit; pitch kept in a natural range
+const vuText=(t,l)=>{ t=String(t).replace(/\s*[\/／]\s*/g,l==='zh'?'，':', ').replace(/…|\.{3}/g,' ').replace(/[*~^_=]+/g,' ').replace(/\.\s*,/g,',').replace(/\s+/g,' ').trim(); return l==='zh'?t:t.replace(/\b0\d{2,}\b/g,m=>m.split('').join(' ')); };
+const pClamp=p=>Math.max(.8,Math.min(1.25,p));
+function vU(t,l,base){ const u=new SpeechSynthesisUtterance(vuText(t,l)); u.lang=l==='zh'?'zh-CN':'en-US'; const v=VOX.pick(l); if(v) u.voice=v; u.rate=Math.max(.3,Math.min(2,(base||.9)*VOX.rate())); u.pitch=pClamp(VOX.pitch(l,v)); return u; }
 const sayL=(t,l)=>l==='zh'?sayZh(t):say(t);
 // Read a list aloud one after another (stops when the page changes or another list starts)
 const SQ={tok:0};
 function saySeq(list,l,gap,onEach){ const tok=++SQ.tok,v0=view; let k=0; try{ speechSynthesis.cancel(); }catch(e){}
-  const next=()=>{ if(SQ.tok!==tok||view!==v0||k>=list.length){ if(SQ.tok===tok) SQ.tok++; onEach&&onEach(-1); return; } onEach&&onEach(k); const u=vU(list[k++],l,l==='zh'?.8:.9); if(saySeq.pitch) u.pitch=Math.max(.1,Math.min(2,u.pitch*saySeq.pitch(k-1))); let f=0; const go=()=>{ if(f) return; f=1; setTimeout(next,gap||600); }; u.onend=go; u.onerror=go; setTimeout(go,4000+list[k-1].length*300); try{ speechSynthesis.speak(u); }catch(e){ go(); } };
+  const next=()=>{ if(SQ.tok!==tok||view!==v0||k>=list.length){ if(SQ.tok===tok) SQ.tok++; onEach&&onEach(-1); return; } onEach&&onEach(k); const u=vU(list[k++],l,l==='zh'?.8:.9); if(saySeq.pitch) u.pitch=pClamp(u.pitch*saySeq.pitch(k-1)); let f=0; const go=()=>{ if(f) return; f=1; setTimeout(next,gap||600); }; u.onend=go; u.onerror=go; setTimeout(go,4000+list[k-1].length*300); try{ speechSynthesis.speak(u); }catch(e){ go(); } };
   next(); }
 const sayStop=()=>{ SQ.tok++; try{ speechSynthesis.cancel(); }catch(e){} };
 function vxBar(l,noSex){ const r=VOX.rate(),s=VOX.sex(l);
@@ -3118,8 +3121,8 @@ function vCourse(){
   <section class="card"><h2>${L3('ฝึกเพิ่มนอกคอร์ส','Extra practice','额外练习')}</h2><div class="cuext">${extra.map(([a,d,e,t])=>`<button data-act="${a}" ${Object.entries(d).map(([k,v])=>`data-${k}="${v}"`).join(' ')}><span>${e}</span>${esc(t)}</button>`).join('')}</div></section>`;
 }
 // a dialogue line: speaker A a little higher, B lower, on top of the chosen voice
-const cuPitch=s=>s==='B'?.82:1.12;
-function cuSay(t,s){ try{ speechSynthesis.cancel(); const u=vU(t,'en',.9); u.pitch=Math.max(.1,Math.min(2,u.pitch*cuPitch(s))); speechSynthesis.speak(u); }catch(e){} }
+const cuPitch=s=>s==='B'?.88:1.1;
+function cuSay(t,s){ try{ speechSynthesis.cancel(); const u=vU(t,'en',.9); u.pitch=pClamp(u.pitch*cuPitch(s)); speechSynthesis.speak(u); }catch(e){} }
 const cuMark=t=>esc(t).replace(/\*([^*]+)\*/g,'<b class="cuhl">$1</b>');
 const cuWords=t=>t.split(/\s+/).filter(Boolean);
 function cuPick(arr,n,not){ return shuffle(arr.filter(x=>!not||!not(x))).slice(0,n); }
@@ -3176,7 +3179,7 @@ function vUnit(){
         <div class="tkcap" style="--c:#7c3aed"><span class="tkwho">${L3('ครูแอน','Ms. Ann','安老师')} <small>${i+1}/${g.steps.length}</small></span><p class="tken">${esc(s[1])}</p><p class="tkth">${esc(s[2])}</p></div>
         <div class="tkctl"><button class="ib" data-act="cuG" data-v="-1" ${i?'':'disabled'} aria-label="${L3('ก่อนหน้า','Previous','上一步')}">${ic('l')}</button><button class="btn ghost" data-act="cuG" data-v="0">${ic('vol')} ${L3('ฟังซ้ำ','Again','再听')}</button><button class="btn" data-act="cuG" data-v="1" ${i<g.steps.length-1?'':'disabled'}>${L3('ถัดไป','Next','下一步')} ${ic('r')}</button></div>
         <div class="tkdots">${g.steps.map((_,k)=>`<i class="${k===i?'on':k<i?'done':''}"></i>`).join('')}</div>${i===g.steps.length-1?next(2):''}</section>`; }
-    else { const G=x.gi; body=`<section class="card"><h2>${esc(G.t)}</h2><div class="cuboard">${G.b.split('|').map(l=>`<div>${cuMark(l)}</div>`).join('')}</div>${G.p.map(([e,t])=>`<button class="row" data-act="cuSayT" data-v="${esc(e.replace(/…/g,'').replace(/\+.*$/,''))}"><span class="t"><b>${esc(e)}</b><small>${esc(t)}</small></span>${ic('vol')}</button>`).join('')}${next(2)}</section>`; }
+    else { const G=x.gi; body=`<section class="card"><h2>${esc(G.t)}</h2><div class="cuboard">${G.b.split('|').map(l=>`<div>${cuMark(l)}</div>`).join('')}</div>${G.p.map(([e,t])=>`<button class="row" data-act="cuSayT" data-v="${esc(e.split('=')[0].replace(/…/g,'').replace(/\+.*$/,''))}"><span class="t"><b>${esc(e)}</b><small>${esc(t)}</small></span>${ic('vol')}</button>`).join('')}${next(2)}</section>`; }
   }
   else if(CU.step===2) body=`<section class="card"><div class="acts" style="margin:0 0 8px"><button class="btn ghost" data-act="cuAllLines">${CU.dp>=0?'⏹ '+L3('หยุด','Stop','停止'):'▶ '+L3('ฟังทั้งบท','Play all','播放全部')}</button><button class="btn ghost" data-act="cuTr" aria-pressed="${CU.tr}">${L3('คำแปล','Thai','翻译')} ${CU.tr?'✓':''}</button></div>
     <div class="cudlg">${x.d.map((l,i)=>`<button class="cub ${l[0]==='A'?'a':'b'}${CU.dp===i?' on':''}" data-act="cuLine" data-i="${i}"><span class="cuav">${l[0]==='A'?'👩':'👨'}</span><span class="cut"><b lang="en">${esc(l[1])}</b>${CU.tr?`<small>${esc(l[2])}</small>`:''}</span></button>`).join('')}</div>${next(3)}</section>`;
