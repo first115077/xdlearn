@@ -2821,10 +2821,13 @@ function vTalkW(st){
   <div class="tkws">${W.map(x=>`<button class="tkw" data-act="say" data-t="${esc(x.w)}"><span class="tkwp">${x.pic}</span><b>${esc(x.w)}</b>${x.r?`<small>${esc(x.r)}</small>`:''}<span>${esc(x.th)}</span>${ic('vol')}</button>`).join('')}</div>
   <div class="tkwacts"><button class="btn full" data-act="spStory" data-id="${st.id}">✏️ ${L3('ฝึกสะกดคำเหล่านี้','Spell these words','拼写这些单词')}</button><button class="btn ghost" data-act="tkGo" data-i="0">${L3('ดูอีกครั้ง','Watch again','再看一遍')}</button>${nx?`<button class="btn ghost" data-act="tkOpen" data-id="${nx.id}">${L3('เรื่องถัดไป','Next story','下一个故事')} ${ic('r')}</button>`:''}</div></section>`;
 }
+// Moving to the next line updates the page in place (no full redraw, so the screen does not flash);
+// characters keep their place and glide to the new pose, only the speech bubble pops again
+function stepRender(){ render(); main.querySelectorAll('.tk-bub,.bdl').forEach(el=>{ el.style.animation='none'; void el.offsetWidth; el.style.animation=''; }); }
 function tkSet(i){ const st=window.TALK&&TALK.stories.find(s=>s.id===TK.id); if(!st) return; TK.i=Math.max(0,Math.min(i,st.lines.length-(st.words?0:1)));
   if(TK.i>=st.lines.length){ TK.auto=false; TALK.stop(); render.full=true; render(); scrollTo(0,0); return; }
   if(TK.i===st.lines.length-1){ ls.set('tk-'+st.id,'1'); if(onceToday('tk-'+st.id)) addXP(10,'บทสนทนาการ์ตูน'); }
-  render.full=true; render(); tkPlay(); }
+  stepRender(); tkPlay(); }
 function tkPlay(){ const st=window.TALK&&TALK.stories.find(s=>s.id===TK.id); if(!st) return; const id=st.id,i=TK.i,L=st.lines[i];
   TALK.speak(L[1],st.cast[L[0]],tkSpeed(),()=>{ if(!TK.auto||view!=='talkp'||TK.id!==id||TK.i!==i) return;
     if(i<st.lines.length-1||st.words) setTimeout(()=>{ if(TK.auto&&view==='talkp'&&TK.id===id&&TK.i===i) tkSet(i+1); },Math.round(900/tkSpeed())); else { TK.auto=false; render(); } }); }
@@ -2870,7 +2873,7 @@ function grQuizHTML(g){
     <div class="opts">${q.o.map((o,k)=>`<button class="opt ${ans?(k===q.a?'ok':k===p?'bad':'dim'):''}" data-act="grAns" data-k="${k}" ${ans?'disabled':''}><span class="ol">${'ABC'[k]}</span><span>${esc(o)}</span></button>`).join('')}</div>
     ${ans?`<div class="grwhy">${p===q.a?'✅ '+L3('ถูกต้อง','Correct','正确'):'❌ '+L3('คำตอบคือ','Answer:','答案：')+' <b>'+esc(q.o[q.a])+'</b>'} · ${esc(q.why)}</div><button class="btn full" style="margin-top:10px" data-act="grQNext">${Q.i<n-1?L3('ข้อต่อไป','Next','下一题'):L3('ดูผล','See result','看结果')} ${ic('r')}</button>`:''}</section>`;
 }
-function grSet(i){ const g=window.GRAM&&GRAM.lessons.find(x=>x.id===GR.id); if(!g) return; GR.i=Math.max(0,Math.min(i,g.steps.length-1)); render.full=true; render(); grPlay(); }
+function grSet(i){ const g=window.GRAM&&GRAM.lessons.find(x=>x.id===GR.id); if(!g) return; GR.i=Math.max(0,Math.min(i,g.steps.length-1)); stepRender(); grPlay(); }
 function grPlay(){ const g=window.GRAM&&GRAM.lessons.find(x=>x.id===GR.id); if(!g||GR.quiz) return; const id=g.id,i=GR.i;
   TALK.speak(g.steps[i][1],'teacher',tkSpeed(),()=>{ if(!GR.auto||view!=='gramp'||GR.id!==id||GR.i!==i||GR.quiz) return;
     if(i<g.steps.length-1) setTimeout(()=>{ if(GR.auto&&view==='gramp'&&GR.id===id&&GR.i===i&&!GR.quiz) grSet(i+1); },Math.round(2600/tkSpeed())); else { GR.auto=false; render(); } }); }
