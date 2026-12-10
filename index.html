@@ -135,6 +135,7 @@ a{color:var(--blue)}
 .arcZap{position:absolute;height:3px;transform-origin:0 50%;background:linear-gradient(90deg,#22d3ee,#fff);box-shadow:0 0 10px #22d3ee;z-index:1}
 .arcin{width:100%;margin-top:10px;padding:14px;border-radius:14px;border:2px solid var(--blue);background:var(--soft);color:var(--text);font:800 20px Prompt,system-ui,sans-serif;text-align:center}
 .arcbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.arcb{min-height:56px;border:0;border-radius:14px;color:#fff;font:800 16px Prompt,system-ui,sans-serif;display:grid;justify-items:center;align-content:center;gap:2px;box-shadow:0 3px 0 rgba(0,0,0,.3)}.arcb small{font-size:11px;opacity:.9}.arcb b[lang]{font:600 22px 'Noto Sans SC',system-ui}.arcb.c0{background:#ef4444}.arcb.c1{background:#22c55e}.arcb.c2{background:#eab308}.arcb.c3{background:#8b5cf6}
+.cuzh{font:600 20px 'Noto Sans SC',system-ui}.cuzhbig{font:600 46px 'Noto Sans SC',system-ui;display:block;line-height:1.2}
 .grlv{display:inline-block;background:var(--violet,#7c3aed);color:#fff;border-radius:8px;padding:1px 8px;font-size:14px;margin-right:4px;vertical-align:2px}.grq{font:600 19px/1.6 Prompt,system-ui;margin:6px 0 14px}.grbl{display:inline-block;min-width:70px;border-bottom:3px solid var(--blue);text-align:center;color:var(--blue);padding:0 6px}.grbl.ok{color:var(--green);border-color:var(--green)}.grbl.bad{color:var(--red);border-color:var(--red)}.grwhy{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:14px}
 .tkcats{display:flex;gap:6px;overflow-x:auto;padding:0 16px 10px;scrollbar-width:none}.tkcats::-webkit-scrollbar{display:none}.tkcats button{flex:none;border:1px solid var(--line);background:var(--card);color:inherit;border-radius:99px;padding:6px 12px;font:700 13px Prompt,system-ui;cursor:pointer}.tkcats button.on{background:var(--blue);border-color:var(--blue);color:#fff}
 .tkws{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
@@ -3019,9 +3020,10 @@ const STEPS={
       ['hskr1','🏅','อ่านแล้วสอบ HSK 1 ให้ครบ','ผ่านบทอ่าน HSK 1 อย่างน้อย 4 บท','go',{v:'hskr'},()=>window.HSKR&&HSKR.filter(d=>d.lv===1&&hrDone(d)).length>=4]]};
 const stDone=s=>s[6]==='visit'?!!ls.get('st-'+s[0]):!!s[6]();
 function vStart(){
+  CU.lang=SZ.lang==='zh'?'zh':'en';
   if(SZ.lang==='en') return head(L3('เริ่มจากศูนย์','Start from zero','零基础入门'))+`<section class="card" style="padding:10px 16px">${langSeg('stLang','en')}</section>`+vCourse();
   const h=head(L3('เริ่มจากศูนย์','Start from zero','零基础入门')),S=STEPS[SZ.lang],done=S.filter(stDone).length,nx=S.findIndex(s=>!stDone(s));
-  return h+`<section class="card"><div class="phseg">${[['en','🇬🇧 English'],['zh','🇨🇳 中文']].map(([k,t])=>`<button class="${SZ.lang===k?'on':''}" data-act="stLang" data-v="${k}">${t}</button>`).join('')}</div>
+  return h+`<section class="card" style="padding:10px 16px">${langSeg('stLang','zh')}</section>${vCourse()}<h2 class="gsec">🧱 ${L3('ปูพื้นฐานเพิ่มเติม','Extra basics','基础练习')}</h2><section class="card"><div class="phseg" hidden>${[['en','🇬🇧 English'],['zh','🇨🇳 中文']].map(([k,t])=>`<button class="${SZ.lang===k?'on':''}" data-act="stLang" data-v="${k}">${t}</button>`).join('')}</div>
     <p class="note" style="margin:10px 0 4px">${SZ.lang==='en'?L3('ไม่เคยเรียนอังกฤษเลยก็เริ่มได้ ทำทีละขั้นจากบนลงล่าง ทำเสร็จแล้วจะขึ้นติ๊กเขียวเอง','Never studied English? Go step by step from the top; each step ticks itself when done','零基础也能学：从上往下一步步来，完成后自动打勾'):L3('ไม่เคยเรียนจีนเลยก็เริ่มได้ เริ่มจากเสียงวรรณยุกต์ก่อน แล้วค่อยไปคำศัพท์และการอ่าน','Never studied Chinese? Start with the tones, then words and reading','零基础也能学：先学声调，再学词汇和阅读')}</p>
     <div class="qp" style="margin-top:8px"><span>${L3('ทำแล้ว','Done','已完成')} ${done}/${S.length} ${L3('ขั้น','steps','步')}</span></div><div class="bar" style="margin-top:6px"><i style="width:${done/S.length*100}%;background:var(--green)"></i></div></section>
   <section class="card">${S.map((s,i)=>{ const ok=stDone(s),cur=i===nx; return `<button class="row strow${ok?' isdone':''}${cur?' cur':''}" data-act="stGo" data-id="${s[0]}"><span class="stn">${ok?'✓':i+1}</span><span class="tkth32" style="font-size:26px;line-height:34px">${s[1]}</span><span class="t"><b>${esc(s[2])}</b><small>${esc(s[3])}</small>${cur?`<small class="stnx">${L3('▶ ขั้นต่อไปของคุณ','▶ Your next step','▶ 下一步')}</small>`:''}</span>${ok?okBadge():ic('r')}</button>`; }).join('')}</section>`;
@@ -3128,68 +3130,75 @@ function vHanzi(){
 }
 function qOpts(n,k,count){ const o=new Set([k]); while(o.size<Math.min(count,n)) o.add(Math.floor(Math.random()*n)); return shuffle([...o]); }
 // ---------- 30-day English course (course.js): one unit a day, words → grammar → dialogue → practice ----------
-const CU={n:0,step:0,gi:0,ex:null,tr:true,dp:-1};
-function needCourse(){ const w=needGram(); if(w) return w; if(window.COURSE) return ''; if(!needCourse.l){ needCourse.l=1; loadScript('course.js').then(()=>{ needCourse.l=0; render(); }).catch(()=>{ needCourse.l=0; toast(L3('โหลดคอร์สไม่ได้ ลองใหม่อีกครั้ง','Could not load the course','无法加载课程'),'err'); }); }
+const CU={n:0,step:0,gi:0,ex:null,tr:true,dp:-1,lang:'en'};
+const cuZ=()=>CU.lang==='zh', CUR=()=>cuZ()?window.COURSE_ZH:window.COURSE, cuLg=()=>cuZ()?'zh':'en';
+const cuTx=t=>cuZ()?String(t).replace(/ /g,''):t; // Chinese lines keep spaces between words for the word-order game only
+const cuSp=t=>{ sayStop(); sayL(cuTx(t),cuLg()); };
+function needCourse(){ if(cuZ()){ if(window.COURSE_ZH) return ''; } else { const w=needGram(); if(w) return w; if(window.COURSE) return ''; } if(!needCourse.l){ needCourse.l=1; loadScript(cuZ()?'course-zh.js':'course.js').then(()=>{ needCourse.l=0; render(); }).catch(()=>{ needCourse.l=0; toast(L3('โหลดคอร์สไม่ได้ ลองใหม่อีกครั้ง','Could not load the course','无法加载课程'),'err'); }); }
   return `<section class="card"><p class="note">${L3('กำลังโหลด…','Loading…','加载中…')}</p></section>`; }
-const cuScore=n=>+(ls.get('cu-'+n)||0), cuDone=n=>cuScore(n)>=70, cuOpen=n=>n<=1||cuDone(n-1);
-const cuNext=()=>{ const N=window.COURSE?COURSE.units.length:30; for(let n=1;n<=N;n++) if(!cuDone(n)) return n; return N; };
+const cuK=n=>(cuZ()?'cz-':'cu-')+n, cuScore=n=>+(ls.get(cuK(n))||0), cuDone=n=>cuScore(n)>=70, cuOpen=n=>n<=1||cuDone(n-1);
+const cuNext=()=>{ const N=CUR()?CUR().units.length:30; for(let n=1;n<=N;n++) if(!cuDone(n)) return n; return N; };
 const cuT=x=>LANG==='th'?x.th:x.en;
 function vCourse(){
   const w=needCourse(); if(w) return w;
-  const U=COURSE.units,done=U.filter((_,i)=>cuDone(i+1)).length,nx=cuNext(),x=U[nx-1];
-  const extra=[['go',{v:'abc'},'🔤','ABC'],['picGo',{v:'en'},'🖼️',L3('คำศัพท์รูปภาพ','Picture words','看图学词')],['nmGo',{v:'en'},'🔢',L3('ตัวเลข','Numbers','数字')],['go',{v:'spell'},'✍️',L3('สะกดคำ','Spelling','拼写')],['go',{v:'talk'},'🎬',L3('การ์ตูนคุยกัน','Cartoon talks','动画对话')],['go',{v:'gram'},'🧑‍🏫',L3('ไวยากรณ์','Grammar','语法')]];
+  const U=CUR().units,done=U.filter((_,i)=>cuDone(i+1)).length,nx=cuNext(),x=U[nx-1];
+  const extra=cuZ()?[['go',{v:'tones'},'🎵',L3('วรรณยุกต์','Tones','声调')],['go',{v:'hanzi'},'🀄',L3('ตัวจีนพื้นฐาน','Basic hanzi','基础汉字')],['picGo',{v:'zh'},'🖼️',L3('คำศัพท์รูปภาพ','Picture words','看图学词')],['nmGo',{v:'zh'},'🔢',L3('ตัวเลข','Numbers','数字')],['hsOpen',{},'📗','HSK 1'],['go',{v:'hskr'},'📖',L3('อ่านแล้วสอบ','Reading tests','阅读测试')]]:[['go',{v:'abc'},'🔤','ABC'],['picGo',{v:'en'},'🖼️',L3('คำศัพท์รูปภาพ','Picture words','看图学词')],['nmGo',{v:'en'},'🔢',L3('ตัวเลข','Numbers','数字')],['go',{v:'spell'},'✍️',L3('สะกดคำ','Spelling','拼写')],['go',{v:'talk'},'🎬',L3('การ์ตูนคุยกัน','Cartoon talks','动画对话')],['go',{v:'gram'},'🧑‍🏫',L3('ไวยากรณ์','Grammar','语法')]];
   const weeks=[[1,7],[8,14],[15,21],[22,30]];
-  return `<section class="card"><p class="note" style="margin:0 0 8px">${L3('คอร์สภาษาอังกฤษ 30 วัน จากศูนย์ถึงระดับ A2 วันละ 1 บท ประมาณ 15–20 นาที: คำศัพท์ 10 คำ → ไวยากรณ์กับครูแอน → บทสนทนา → แบบฝึก 12 ข้อ ผ่าน 70% จึงเปิดบทถัดไป','30-day English course from zero to A2: one 15–20 minute unit a day. 10 words → grammar with Ms. Ann → dialogue → 12 exercises. 70% unlocks the next day','30 天英语课，从零到 A2：每天一课约 15–20 分钟，答对 70% 解锁下一课')}</p>
+  return `<section class="card"><p class="note" style="margin:0 0 8px">${cuZ()?L3('คอร์สภาษาจีน 30 วัน จากศูนย์ถึง HSK 2 วันละ 1 บท ประมาณ 15–20 นาที: คำศัพท์ 10 คำพร้อมพินอิน → กระดานไวยากรณ์ → บทสนทนา → แบบฝึก 12 ข้อ ผ่าน 70% จึงเปิดบทถัดไป','30-day Chinese course from zero to HSK 2: one 15–20 minute unit a day. 10 words with pinyin → grammar board → dialogue → 12 exercises. 70% unlocks the next day','30 天中文课，从零到 HSK 2：每天一课，答对 70% 解锁下一课'):L3('คอร์สภาษาอังกฤษ 30 วัน จากศูนย์ถึงระดับ A2 วันละ 1 บท ประมาณ 15–20 นาที: คำศัพท์ 10 คำ → ไวยากรณ์กับครูแอน → บทสนทนา → แบบฝึก 12 ข้อ ผ่าน 70% จึงเปิดบทถัดไป','30-day English course from zero to A2: one 15–20 minute unit a day. 10 words → grammar with Ms. Ann → dialogue → 12 exercises. 70% unlocks the next day','30 天英语课，从零到 A2：每天一课约 15–20 分钟，答对 70% 解锁下一课')}</p>
     <div class="qp"><span>${L3('เรียนผ่านแล้ว','Done','已完成')} ${done}/${U.length} ${L3('วัน','days','天')}</span></div><div class="bar" style="margin:6px 0 12px"><i style="width:${done/U.length*100}%;background:var(--green)"></i></div>
     <button class="btn full big" data-act="cuOpen" data-n="${nx}">▶ ${done>=U.length?L3('ทบทวนวันที่ 30','Review day 30','复习第 30 天'):L3(`เรียนวันที่ ${nx}`,`Day ${nx}`,`第 ${nx} 天`)}: ${x.emo} ${esc(cuT(x))}</button></section>
-  ${weeks.map(([a,b],wi)=>`<section class="card"><h2>${L3('สัปดาห์ที่','Week','第')} ${wi+1} <small style="color:var(--mute);font-weight:600">· ${L3('วันที่','days','天')} ${a}–${b}</small></h2>${U.slice(a-1,b).map((x,k)=>{ const n=a+k,ok=cuDone(n),open=cuOpen(n),cur=n===nx&&!ok,sc=ls.get('cu-'+n);
+  ${weeks.map(([a,b],wi)=>`<section class="card"><h2>${L3('สัปดาห์ที่','Week','第')} ${wi+1} <small style="color:var(--mute);font-weight:600">· ${L3('วันที่','days','天')} ${a}–${b}</small></h2>${U.slice(a-1,b).map((x,k)=>{ const n=a+k,ok=cuDone(n),open=cuOpen(n),cur=n===nx&&!ok,sc=ls.get(cuK(n));
       return `<button class="row strow${ok?' isdone':''}${cur?' cur':''}${open?'':' cul'}" data-act="cuOpen" data-n="${n}"><span class="stn">${ok?'✓':n}</span><span class="tkth32" style="font-size:26px;line-height:34px">${x.emo}</span><span class="t"><b>${esc(cuT(x))}</b><small>${x.review?L3('แบบทดสอบ 20 ข้อ','20-question test','20 道测试'):esc(x.en)}${sc!=null?` · ${sc}%`:''}</small>${cur?`<small class="stnx">${L3('▶ บทของวันนี้','▶ Today','▶ 今天')}</small>`:''}</span>${ok?okBadge():open?ic('r'):'🔒'}</button>`; }).join('')}</section>`).join('')}
   <section class="card"><h2>${L3('ฝึกเพิ่มนอกคอร์ส','Extra practice','额外练习')}</h2><div class="cuext">${extra.map(([a,d,e,t])=>`<button data-act="${a}" ${Object.entries(d).map(([k,v])=>`data-${k}="${v}"`).join(' ')}><span>${e}</span>${esc(t)}</button>`).join('')}</div></section>`;
 }
 // a dialogue line: speaker A a little higher, B lower, on top of the chosen voice
 const cuPitch=s=>s==='B'?.88:1.1;
-function cuSay(t,s){ try{ speechSynthesis.cancel(); const u=vU(t,'en',.9); u.pitch=pClamp(u.pitch*cuPitch(s)); speechSynthesis.speak(u); }catch(e){} }
+function cuSay(t,s){ try{ sayStop(); const u=vU(cuTx(t),cuLg(),cuZ()?.8:.9); u.pitch=pClamp(u.pitch*cuPitch(s)); speechSynthesis.speak(u); }catch(e){} }
 const cuMark=t=>esc(t).replace(/\*([^*]+)\*/g,'<b class="cuhl">$1</b>');
 const cuWords=t=>t.split(/\s+/).filter(Boolean);
 function cuPick(arr,n,not){ return shuffle(arr.filter(x=>!not||!not(x))).slice(0,n); }
 function cuBuild(n){
-  const U=COURSE.units,x=U[n-1],rv=!!x.review,units=rv?U.slice(x.review[0]-1,x.review[1]).filter(u=>!u.review):[x];
+  const U=CUR().units,x=U[n-1],rv=!!x.review,units=rv?U.slice(x.review[0]-1,x.review[1]).filter(u=>!u.review):[x];
   const all=units.flatMap(u=>u.words), prev=U.slice(0,n-1).filter(u=>!u.review).flatMap(u=>u.words), E=[];
-  const opts=(w,pool,k)=>shuffle([w,...cuPick(pool,k-1,y=>y[1]===w[1])]);
+  const near=(y,w)=>y[1]===w[1]||(y[3]&&y[3]===w[3])||dkKey(y[2]).some(k=>dkKey(w[2]).some(j=>j===k||j.includes(k)||k.includes(j)));
+  const opts=(w,pool,k)=>{ const o=[w]; for(const y of shuffle(pool)){ if(o.length>=k) break; if(!o.some(z=>near(y,z))) o.push(y); } return shuffle(o); };
   const two=rv?[]:cuPick(x.words,2),hearW=rv?cuPick(all,6):[...two,...(prev.length?cuPick(prev,1):cuPick(x.words,1,y=>two.includes(y)))];
   hearW.forEach(w=>E.push({t:'hear',w,o:opts(w,all.length>=4?all:x.words,4)}));
   cuPick(all,rv?4:2,y=>hearW.includes(y)).forEach(w=>E.push({t:'mean',w,o:opts(w,all,4)}));
-  if(!rv){ const sw=cuPick(x.words,1,y=>!/^[a-z]{3,8}$/i.test(y[1]))[0]; if(sw){ const L=[...sw[1].toLowerCase()],ex='abcdefghijklmnopqrstuvwxyz'.split('').filter(c=>!L.includes(c)); E.push({t:'spell',w:sw,tiles:shuffle([...L,...cuPick(ex,2)]),built:[]}); } }
+  if(!rv&&cuZ()){ const pw=cuPick(x.words,1,y=>hearW.includes(y)||/…/.test(y[1]))[0]; if(pw) E.push({t:'py',w:pw,o:shuffle([pw,...cuPick(all,3,y=>y[3]===pw[3]||y[1]===pw[1])])}); }
+  if(!rv&&!cuZ()){ const sw=cuPick(x.words,1,y=>!/^[a-z]{3,8}$/i.test(y[1]))[0]; if(sw){ const L=[...sw[1].toLowerCase()],ex='abcdefghijklmnopqrstuvwxyz'.split('').filter(c=>!L.includes(c)); E.push({t:'spell',w:sw,tiles:shuffle([...L,...cuPick(ex,2)]),built:[]}); } }
   let gq=units.flatMap(u=>u.q||[]); if(!rv&&x.g&&window.GRAM){ const g=GRAM.lessons.find(l=>l.id===x.g); if(g) gq=[...gq,...cuPick(g.quiz,2)]; }
   cuPick(gq,rv?5:3).forEach(([s,o,why])=>E.push({t:'gram',s,o:shuffle(o.slice()),a:o[0],why}));
   const lines=units.flatMap(u=>u.d), good=lines.filter(l=>{ const k=cuWords(l[1]).length; return k>=3&&k<=8; });
   cuPick(good,rv?3:2).forEach(l=>{ const ws=cuWords(l[1]); E.push({t:'order',l,tiles:shuffle(ws.map((w,i)=>({w,i}))),built:[]}); });
   cuPick(lines,rv?2:1).forEach(l=>E.push({t:'dlg',l,o:shuffle([l[2],...cuPick(lines,2,y=>y[2]===l[2]).map(y=>y[2])])}));
-  const order=['hear','mean','spell','gram','order','dlg']; E.sort((p,q)=>order.indexOf(p.t)-order.indexOf(q.t));
+  if(!rv){ const used=new Set(E.map(e=>e.w).filter(Boolean)); for(const w of shuffle(x.words)){ if(E.length>=12) break; if(!used.has(w)&&!/…/.test(w[1])){ used.add(w); E.push({t:'mean',w,o:opts(w,all,4)}); } } }
+  const order=['hear','mean','py','spell','gram','order','dlg']; E.sort((p,q)=>order.indexOf(p.t)-order.indexOf(q.t));
   return {q:E,i:0,pick:null,score:0};
 }
 function cuExHTML(n){
   const X=CU.ex,N=X.q.length;
-  if(X.i>=N){ const pct=Math.round(X.score/N*100),pass=pct>=70,nx=n<COURSE.units.length?n+1:0;
+  if(X.i>=N){ const pct=Math.round(X.score/N*100),pass=pct>=70,nx=n<CUR().units.length?n+1:0;
     return `<section class="card res"><div class="big num" style="color:${pass?'var(--green)':'var(--amber,#d97706)'}">${pct}%</div><p>${X.score}/${N} · ${pass?'🎉 '+L3(`ผ่านวันที่ ${n} แล้ว!`,`Day ${n} passed!`,`第 ${n} 天通过！`):L3('ยังไม่ถึง 70% ทบทวนแล้วลองใหม่นะ','Not 70% yet. Review and try again','未达 70%，复习后再试')}</p>
-      <div class="acts"><button class="btn ghost" data-act="cuStep" data-v="0">${L3('ทบทวนบทนี้','Review the unit','复习本课')}</button><button class="btn ghost" data-act="cuPractice">${L3('ทำแบบฝึกอีกครั้ง','Practice again','再练一次')}</button></div>${pass&&nx?`<button class="btn full" style="margin-top:10px" data-act="cuOpen" data-n="${nx}">${L3('ไปวันที่','Go to day','去第')} ${nx}: ${COURSE.units[nx-1].emo} ${esc(cuT(COURSE.units[nx-1]))} ${ic('r')}</button>`:''}</section>`; }
+      <div class="acts"><button class="btn ghost" data-act="cuStep" data-v="0">${L3('ทบทวนบทนี้','Review the unit','复习本课')}</button><button class="btn ghost" data-act="cuPractice">${L3('ทำแบบฝึกอีกครั้ง','Practice again','再练一次')}</button></div>${pass&&nx?`<button class="btn full" style="margin-top:10px" data-act="cuOpen" data-n="${nx}">${L3('ไปวันที่','Go to day','去第')} ${nx}: ${CUR().units[nx-1].emo} ${esc(cuT(CUR().units[nx-1]))} ${ic('r')}</button>`:''}</section>`; }
   const q=X.q[X.i],ans=X.pick!=null,ok=ans&&X.pick===true;
   const head=`<div class="qp"><span>${L3('ข้อ','Question','第')} ${X.i+1}/${N}</span><span>✓ ${X.score}</span></div><div class="bar" style="margin:6px 0 10px"><i style="width:${X.i/N*100}%"></i></div>`;
   const mc=(items,lab,correct)=>`<div class="opts">${items.map((o,k)=>`<button class="opt ${ans?(correct(o)?'ok':X.sel===k?'bad':'dim'):''}" data-act="cuAns" data-k="${k}" ${ans?'disabled':''}><span class="ol">${'ABCD'[k]}</span><span>${lab(o)}</span></button>`).join('')}</div>`;
   const tiles=(q,lab)=>`<div class="cubuilt ${ans?(ok?'ok':'bad'):''}">${q.built.length?q.built.map(i=>`<span>${esc(lab(q.tiles[i]))}</span>`).join(''):`<em>${L3('แตะตัวด้านล่างเพื่อเรียง','Tap the tiles below','点按下方方块')}</em>`}</div>
     ${ans?'':`<div class="cutiles">${q.tiles.map((t,i)=>`<button data-act="cuTile" data-i="${i}" ${q.built.includes(i)?'disabled':''}>${esc(lab(t))}</button>`).join('')}<button class="cuback" data-act="cuTile" data-i="-1" aria-label="${L3('ลบ','Undo','删除')}">⌫</button></div>`}`;
   let body='';
-  if(q.t==='hear') body=`<p class="cuask">${L3('ฟังแล้วเลือกความหมาย','Listen and pick the meaning','听音选意思')}</p><button class="btn full big" data-act="cuHear">🔊 ${L3('ฟังอีกครั้ง','Hear it again','再听一遍')}</button>${ans?`<p class="pcans">${esc(q.w[1])}</p>`:''}<div class="pcopts">${q.o.map((o,k)=>`<button class="${ans?(o===q.w?'ok':X.sel===k?'bad':'dim'):''}" data-act="cuAns" data-k="${k}" ${ans?'disabled':''}><span class="pce">${o[0]}</span><small>${esc(o[2])}</small></button>`).join('')}</div>`;
-  else if(q.t==='mean') body=`<p class="cuask">${L3('ภาษาอังกฤษคือคำไหน','Which English word?','哪个英文单词？')}</p><div class="cupic"><span class="pce">${q.w[0]}</span><b>${esc(q.w[2])}</b></div>${mc(q.o,o=>esc(o[1]),o=>o===q.w)}`;
+  if(q.t==='hear') body=`<p class="cuask">${L3('ฟังแล้วเลือกความหมาย','Listen and pick the meaning','听音选意思')}</p><button class="btn full big" data-act="cuHear">🔊 ${L3('ฟังอีกครั้ง','Hear it again','再听一遍')}</button>${ans?`<p class="pcans">${esc(q.w[1])}${cuZ()?` <small>${esc(q.w[3])}</small>`:''}</p>`:''}<div class="pcopts">${q.o.map((o,k)=>`<button class="${ans?(o===q.w?'ok':X.sel===k?'bad':'dim'):''}" data-act="cuAns" data-k="${k}" ${ans?'disabled':''}><span class="pce">${o[0]}</span><small>${esc(o[2])}</small></button>`).join('')}</div>`;
+  else if(q.t==='mean') body=`<p class="cuask">${cuZ()?L3('ภาษาจีนคือคำไหน','Which Chinese word?','哪个中文词？'):L3('ภาษาอังกฤษคือคำไหน','Which English word?','哪个英文单词？')}</p><div class="cupic"><span class="pce">${q.w[0]}</span><b>${esc(q.w[2])}</b></div>${mc(q.o,o=>cuZ()?`<span lang="zh-CN" class="cuzh">${esc(o[1])}</span> <small>${esc(o[3])}</small>`:esc(o[1]),o=>o===q.w)}`;
+  else if(q.t==='py') body=`<p class="cuask">${L3('ตัวจีนนี้อ่านว่าอะไร','How do you read it?','怎么读？')}</p><div class="cupic"><b lang="zh-CN" class="cuzhbig">${esc(q.w[1])}</b><small>${esc(q.w[2])}</small></div>${mc(q.o,o=>esc(o[3]),o=>o===q.w)}`;
   else if(q.t==='spell') body=`<p class="cuask">${L3('ฟังแล้วสะกดคำ','Listen and spell','听音拼写')} · ${q.w[0]} ${esc(q.w[2])}</p><button class="btn ghost full" data-act="cuHear">🔊 ${L3('ฟังอีกครั้ง','Hear it again','再听一遍')}</button>${tiles(q,t=>t)}${ans&&!ok?`<p class="pcans">${esc(q.w[1])}</p>`:''}`;
   else if(q.t==='gram') body=`<p class="cuask">${L3('เลือกคำที่ถูกต้อง','Choose the right word','选择正确答案')}</p><p class="grq">${esc(q.s).split('___').join(`<span class="grbl ${ans?(ok?'ok':'bad'):''}">${ans?esc(q.a):'&nbsp;'}</span>`)}</p>${mc(q.o,o=>esc(o),o=>o===q.a)}${ans?`<div class="grwhy">💡 ${esc(q.why)}</div>`:''}`;
-  else if(q.t==='order') body=`<p class="cuask">${L3('เรียงประโยคให้ถูก','Put the words in order','连词成句')}</p><p class="cuth">${esc(q.l[2])}</p>${tiles(q,t=>t.w)}${ans&&!ok?`<p class="pcans">${esc(q.l[1])}</p>`:''}`;
-  else if(q.t==='dlg') body=`<p class="cuask">${L3('ประโยคนี้แปลว่าอะไร','What does it mean?','这句话是什么意思？')}</p><button class="cuq" data-act="cuHear">🔊 ${esc(q.l[1])}</button>${mc(q.o,o=>esc(o),o=>o===q.l[2])}`;
+  else if(q.t==='order') body=`<p class="cuask">${L3('เรียงประโยคให้ถูก','Put the words in order','连词成句')}</p><p class="cuth">${esc(q.l[2])}</p>${tiles(q,t=>t.w)}${ans&&!ok?`<p class="pcans">${esc(cuTx(q.l[1]))}${cuZ()?`<br><small>${esc(q.l[3])}</small>`:''}</p>`:''}`;
+  else if(q.t==='dlg') body=`<p class="cuask">${L3('ประโยคนี้แปลว่าอะไร','What does it mean?','这句话是什么意思？')}</p><button class="cuq" data-act="cuHear">🔊 <span ${cuZ()?'lang="zh-CN"':''}>${esc(cuTx(q.l[1]))}</span>${cuZ()?`<small style="display:block">${esc(q.l[3])}</small>`:''}</button>${mc(q.o,o=>esc(o),o=>o===q.l[2])}`;
   return `<section class="card">${head}${body}${ans?`<p class="toverdict ${ok?'pos':'neg'}">${ok?'✅ '+L3('ถูกต้อง','Correct','正确'):'❌ '+L3('ยังไม่ถูก ดูคำตอบด้านบน','Not quite: see the answer above','不对，看上面的答案')}</p><button class="btn full" style="margin-top:10px" data-act="cuNextQ">${X.i<N-1?L3('ข้อต่อไป','Next','下一题'):L3('ดูผล','See result','看结果')} ${ic('r')}</button>`:''}</section>`;
 }
 function vUnit(){
   const w=needCourse(); if(w) return head(L3('คอร์ส 30 วัน','30-day course','30 天课程'))+w;
-  const U=COURSE.units,n=CU.n,x=U[n-1]; if(!x){ view='start'; return vStart(); }
+  const U=CUR().units,n=CU.n,x=U[n-1]; if(!x){ view='start'; return vStart(); }
   const hd=`<header class="hero sm"><div class="toprow"><button class="ib" data-act="go" data-v="start" aria-label="${L3('กลับ','Back','返回')}">${ic('l')}</button><h1>${L3('วันที่','Day','第')} ${n} · ${x.emo} ${esc(cuT(x))}</h1></div></header>`;
   if(x.review){ if(!CU.ex) CU.ex=cuBuild(n); return hd+`<p class="note" style="margin:0 18px 10px">${L3(`แบบทดสอบรวมจากวันที่ ${x.review[0]}–${x.review[1]} 20 ข้อ ผ่าน 70% เพื่อไปต่อ`,`Mixed test from days ${x.review[0]}–${x.review[1]}: 20 questions, 70% to pass`,`第 ${x.review[0]}–${x.review[1]} 天综合测试，20 题`)}</p>`+cuExHTML(n); }
   const S=[['📘',L3('คำศัพท์','Words','词汇')],['🧑‍🏫',L3('ไวยากรณ์','Grammar','语法')],['💬',L3('บทสนทนา','Dialogue','对话')],['✏️',L3('แบบฝึก','Practice','练习')]];
@@ -3197,7 +3206,7 @@ function vUnit(){
   const next=k=>`<button class="btn full" style="margin-top:12px" data-act="cuStep" data-v="${k}">${L3('ต่อไป','Next','下一步')}: ${S[k][0]} ${S[k][1]} ${ic('r')}</button>`;
   let body='';
   if(CU.step===0) body=`<section class="card"><p class="note" style="margin-top:0">${L3('แตะการ์ดเพื่อฟังเสียง แล้วลองพูดตาม','Tap a card to hear it, then say it','点按卡片听发音并跟读')}</p><button class="btn ghost full" data-act="cuAllWords">${CU.dp>=0?'⏹ '+L3('หยุด','Stop','停止'):'🔊 '+L3('ฟังทีละคำ','Play all','逐个朗读')}</button></section>
-    <div class="pcgrid">${x.words.map((w,i)=>`<button class="pcw${CU.dp===i?' on':''}" data-act="cuWord" data-i="${i}"><span class="pce">${w[0]}</span><b lang="en">${esc(w[1])}</b><small>${esc(w[2])}</small></button>`).join('')}</div><section class="card" style="padding:0 16px 16px;background:none;border:0">${next(1)}</section>`;
+    <div class="pcgrid">${x.words.map((w,i)=>`<button class="pcw${CU.dp===i?' on':''}" data-act="cuWord" data-i="${i}"><span class="pce">${w[0]}</span><b lang="${cuZ()?'zh-CN':'en'}">${esc(w[1])}</b>${cuZ()?`<small class="pcpy">${esc(w[3])}</small>`:''}<small>${esc(w[2])}</small></button>`).join('')}</div><section class="card" style="padding:0 16px 16px;background:none;border:0">${next(1)}</section>`;
   else if(CU.step===1){
     const g=x.g&&GRAM.lessons.find(l=>l.id===x.g);
     if(g){ const i=Math.max(0,Math.min(CU.gi,g.steps.length-1)),s=g.steps[i];
@@ -3205,10 +3214,10 @@ function vUnit(){
         <div class="tkcap" style="--c:#7c3aed"><span class="tkwho">${L3('ครูแอน','Ms. Ann','安老师')} <small>${i+1}/${g.steps.length}</small></span><p class="tken">${esc(s[1])}</p><p class="tkth">${esc(s[2])}</p></div>
         <div class="tkctl"><button class="ib" data-act="cuG" data-v="-1" ${i?'':'disabled'} aria-label="${L3('ก่อนหน้า','Previous','上一步')}">${ic('l')}</button><button class="btn ghost" data-act="cuG" data-v="0">${ic('vol')} ${L3('ฟังซ้ำ','Again','再听')}</button><button class="btn" data-act="cuG" data-v="1" ${i<g.steps.length-1?'':'disabled'}>${L3('ถัดไป','Next','下一步')} ${ic('r')}</button></div>
         <div class="tkdots">${g.steps.map((_,k)=>`<i class="${k===i?'on':k<i?'done':''}"></i>`).join('')}</div>${i===g.steps.length-1?next(2):''}</section>`; }
-    else { const G=x.gi; body=`<section class="card"><h2>${esc(G.t)}</h2><div class="cuboard">${G.b.split('|').map(l=>`<div>${cuMark(l)}</div>`).join('')}</div>${G.p.map(([e,t])=>`<button class="row" data-act="cuSayT" data-v="${esc(e.split('=')[0].replace(/…/g,'').replace(/\+.*$/,''))}"><span class="t"><b>${esc(e)}</b><small>${esc(t)}</small></span>${ic('vol')}</button>`).join('')}${next(2)}</section>`; }
+    else { const G=x.gi; body=`<section class="card"><h2>${esc(G.t)}</h2><div class="cuboard">${G.b.split('|').map(l=>`<div>${cuMark(l)}</div>`).join('')}</div>${G.p.map(([e,t,py])=>`<button class="row" data-act="cuSayT" data-v="${esc(cuZ()?e:e.split('=')[0].replace(/…/g,'').replace(/\+.*$/,''))}"><span class="t"><b ${cuZ()?'lang="zh-CN"':''}>${esc(e)}</b>${py?`<small class="pcpy">${esc(py)}</small>`:''}<small>${esc(t)}</small></span>${ic('vol')}</button>`).join('')}${next(2)}</section>`; }
   }
   else if(CU.step===2) body=`<section class="card"><div class="acts" style="margin:0 0 8px"><button class="btn ghost" data-act="cuAllLines">${CU.dp>=0?'⏹ '+L3('หยุด','Stop','停止'):'▶ '+L3('ฟังทั้งบท','Play all','播放全部')}</button><button class="btn ghost" data-act="cuTr" aria-pressed="${CU.tr}">${L3('คำแปล','Thai','翻译')} ${CU.tr?'✓':''}</button></div>
-    <div class="cudlg">${x.d.map((l,i)=>`<button class="cub ${l[0]==='A'?'a':'b'}${CU.dp===i?' on':''}" data-act="cuLine" data-i="${i}"><span class="cuav">${l[0]==='A'?'👩':'👨'}</span><span class="cut"><b lang="en">${esc(l[1])}</b>${CU.tr?`<small>${esc(l[2])}</small>`:''}</span></button>`).join('')}</div>${next(3)}</section>`;
+    <div class="cudlg">${x.d.map((l,i)=>`<button class="cub ${l[0]==='A'?'a':'b'}${CU.dp===i?' on':''}" data-act="cuLine" data-i="${i}"><span class="cuav">${l[0]==='A'?'👩':'👨'}</span><span class="cut"><b lang="${cuZ()?'zh-CN':'en'}">${esc(cuTx(l[1]))}</b>${cuZ()&&l[3]?`<small class="pcpy">${esc(l[3])}</small>`:''}${CU.tr?`<small>${esc(l[2])}</small>`:''}</span></button>`).join('')}</div>${next(3)}</section>`;
   else { if(!CU.ex) CU.ex=cuBuild(n); body=cuExHTML(n); }
   return hd+tabs+body;
 }
@@ -6008,24 +6017,24 @@ const ACT={
   spNext:()=>{ SPL.i++; if(SPL.i>=SPL.q.length){ if(SPL.lv&&!SPL.story){ const b=num(ls.get('sp-best-'+SPL.lv)); if(SPL.perfect>b) ls.set('sp-best-'+SPL.lv,String(SPL.perfect)); } if(SPL.perfect) addXP(SPL.perfect*2,'สะกดคำ'); } else spNew(); render(); scrollTo(0,0); },
   abcSay:d=>{ const a=ABC.find(x=>x[0]===d.k); if(a) say(`${a[0].toUpperCase()}. ${a[0].toUpperCase()} is for ${a[1]}.`); },
   tkCat:d=>{ TK.cat=d.v; render(); scrollTo(0,0); },
-  cuOpen:d=>{ const n=+d.n; if(!cuOpen(n)){ toast(L3(`ผ่านวันที่ ${n-1} ก่อนนะ`,`Pass day ${n-1} first`,`先通过第 ${n-1} 天`)); return; } sayStop(); if(window.TALK) TALK.stop(); CU.n=n; CU.step=0; CU.gi=0; CU.ex=null; CU.dp=-1; ACT.go({v:'unit'}); scrollTo(0,0); },
+  cuOpen:d=>{ CU.lang=SZ.lang==='zh'?'zh':'en'; const n=+d.n; if(!cuOpen(n)){ toast(L3(`ผ่านวันที่ ${n-1} ก่อนนะ`,`Pass day ${n-1} first`,`先通过第 ${n-1} 天`)); return; } sayStop(); if(window.TALK) TALK.stop(); CU.n=n; CU.step=0; CU.gi=0; CU.ex=null; CU.dp=-1; ACT.go({v:'unit'}); scrollTo(0,0); },
   cuStep:d=>{ sayStop(); if(window.TALK) TALK.stop(); CU.dp=-1; CU.step=Math.max(0,Math.min(3,+d.v)); if(CU.step===3&&CU.ex&&CU.ex.i>=CU.ex.q.length) CU.ex=null; render.full=true; render(); scrollTo(0,0);
-    if(CU.step===1){ const x=COURSE.units[CU.n-1],g=x&&x.g&&GRAM.lessons.find(l=>l.id===x.g); if(g) setTimeout(()=>TALK.speak(g.steps[CU.gi][1],'teacher',tkSpeed()),300); } if(CU.step===3) setTimeout(()=>ACT.cuHear(),350); },
-  cuWord:d=>{ const w=COURSE.units[CU.n-1].words[+d.i]; if(w){ sayStop(); CU.dp=-1; say(w[1]); } },
-  cuAllWords:()=>{ if(CU.dp>=0){ sayStop(); CU.dp=-1; render(); return; } saySeq.pitch=null; saySeq(COURSE.units[CU.n-1].words.map(w=>w[1]),'en',700,k=>{ CU.dp=k; render(); }); },
-  cuG:d=>{ const x=COURSE.units[CU.n-1],g=GRAM.lessons.find(l=>l.id===x.g); if(!g) return; const v=+d.v; if(v) CU.gi=Math.max(0,Math.min(g.steps.length-1,CU.gi+v)); stepRender(); TALK.speak(g.steps[CU.gi][1],'teacher',tkSpeed()); },
-  cuSayT:d=>say(d.v),
+    if(CU.step===1){ const x=CUR().units[CU.n-1],g=x&&x.g&&GRAM.lessons.find(l=>l.id===x.g); if(g) setTimeout(()=>TALK.speak(g.steps[CU.gi][1],'teacher',tkSpeed()),300); } if(CU.step===3) setTimeout(()=>ACT.cuHear(),350); },
+  cuWord:d=>{ const w=CUR().units[CU.n-1].words[+d.i]; if(w){ CU.dp=-1; cuSp(w[1].replace(/…/g,'')); } },
+  cuAllWords:()=>{ if(CU.dp>=0){ sayStop(); CU.dp=-1; render(); return; } saySeq.pitch=null; saySeq(CUR().units[CU.n-1].words.map(w=>w[1].replace(/…/g,'')),cuLg(),700,k=>{ CU.dp=k; render(); }); },
+  cuG:d=>{ const x=CUR().units[CU.n-1],g=GRAM.lessons.find(l=>l.id===x.g); if(!g) return; const v=+d.v; if(v) CU.gi=Math.max(0,Math.min(g.steps.length-1,CU.gi+v)); stepRender(); TALK.speak(g.steps[CU.gi][1],'teacher',tkSpeed()); },
+  cuSayT:d=>cuSp(d.v),
   cuTr:()=>{ CU.tr=!CU.tr; render(); },
-  cuLine:d=>{ const l=COURSE.units[CU.n-1].d[+d.i]; if(l){ sayStop(); CU.dp=-1; cuSay(l[1],l[0]); } },
-  cuAllLines:()=>{ if(CU.dp>=0){ sayStop(); CU.dp=-1; render(); return; } const D=COURSE.units[CU.n-1].d; saySeq.pitch=k=>cuPitch((D[k]||[])[0]); saySeq(D.map(l=>l[1]),'en',500,k=>{ CU.dp=k; if(k<0) saySeq.pitch=null; render(); }); },
+  cuLine:d=>{ const l=CUR().units[CU.n-1].d[+d.i]; if(l){ sayStop(); CU.dp=-1; cuSay(l[1],l[0]); } },
+  cuAllLines:()=>{ if(CU.dp>=0){ sayStop(); CU.dp=-1; render(); return; } const D=CUR().units[CU.n-1].d; saySeq.pitch=k=>cuPitch((D[k]||[])[0]); saySeq(D.map(l=>cuTx(l[1])),cuLg(),500,k=>{ CU.dp=k; if(k<0) saySeq.pitch=null; render(); }); },
   cuPractice:()=>{ CU.ex=null; CU.step=3; render.full=true; render(); scrollTo(0,0); setTimeout(()=>ACT.cuHear(),350); },
-  cuHear:()=>{ const X=CU.ex; if(!X||X.i>=X.q.length) return; const q=X.q[X.i]; if(q.t==='hear'||q.t==='spell') say(q.w[1]); else if(q.t==='dlg') cuSay(q.l[1],q.l[0]); },
+  cuHear:()=>{ const X=CU.ex; if(!X||X.i>=X.q.length) return; const q=X.q[X.i]; if(q.t==='hear'||q.t==='spell'||q.t==='py') cuSp(q.w[1]); else if(q.t==='dlg') cuSay(q.l[1],q.l[0]); },
   cuAns:d=>{ const X=CU.ex; if(!X||X.pick!=null) return; const q=X.q[X.i],k=+d.k,o=q.o[k]; X.sel=k;
-    X.pick=q.t==='hear'||q.t==='mean'?o===q.w:q.t==='gram'?o===q.a:o===q.l[2]; if(X.pick) X.score++; if(q.t==='mean') say(q.w[1]); render(); },
+    X.pick=q.t==='hear'||q.t==='mean'||q.t==='py'?o===q.w:q.t==='gram'?o===q.a:o===q.l[2]; if(X.pick) X.score++; if(q.t==='mean'||q.t==='py') cuSp(q.w[1]); render(); },
   cuTile:d=>{ const X=CU.ex; if(!X||X.pick!=null) return; const q=X.q[X.i],i=+d.i; if(i<0){ q.built.pop(); render(); return; } if(q.built.includes(i)) return; q.built.push(i);
     if(q.built.length===q.tiles.length||(q.t==='spell'&&q.built.length===q.w[1].length)){ const got=q.t==='spell'?q.built.map(j=>q.tiles[j]).join(''):q.built.map(j=>q.tiles[j].w).join(' ');
-      X.pick=q.t==='spell'?got===q.w[1].toLowerCase():got===q.l[1]; if(X.pick) X.score++; if(q.t==='order') cuSay(q.l[1],q.l[0]); else say(q.w[1]); } render(); },
-  cuNextQ:()=>{ const X=CU.ex; if(!X) return; X.i++; X.pick=null; X.sel=-1; if(X.i>=X.q.length){ const pct=Math.round(X.score/X.q.length*100); if(pct>cuScore(CU.n)) ls.set('cu-'+CU.n,String(pct)); if(pct>=70&&!ls.get('cux-'+CU.n)){ ls.set('cux-'+CU.n,'1'); addXP(30,'คอร์ส 30 วัน'); } render.full=true; render(); scrollTo(0,0); return; } render(); setTimeout(()=>ACT.cuHear(),250); },
+      X.pick=q.t==='spell'?got===q.w[1].toLowerCase():got===q.l[1]; if(X.pick) X.score++; if(q.t==='order') cuSay(q.l[1],q.l[0]); else cuSp(q.w[1]); } render(); },
+  cuNextQ:()=>{ const X=CU.ex; if(!X) return; X.i++; X.pick=null; X.sel=-1; if(X.i>=X.q.length){ const pct=Math.round(X.score/X.q.length*100); if(pct>cuScore(CU.n)) ls.set(cuK(CU.n),String(pct)); const xk=(cuZ()?'czx-':'cux-')+CU.n; if(pct>=70&&!ls.get(xk)){ ls.set(xk,'1'); addXP(30,cuZ()?'คอร์สจีน 30 วัน':'คอร์ส 30 วัน'); } render.full=true; render(); scrollTo(0,0); return; } render(); setTimeout(()=>ACT.cuHear(),250); },
   dkOpen:d=>{ const x=window.DECKS&&DECKS.find(y=>y.id===d.id); VD.id=d.id; VD.mode=''; if(x&&x.pro&&isPro()) dkLoadPro(); ACT.go({v:'deck'}); scrollTo(0,0); },
   dkMode:d=>{ const x=DECKS.find(y=>y.id===VD.id); sayStop(); VD.mode=d.v||''; if(VD.mode==='flash') VD.sess=dkNewSession(x); if(VD.mode==='quiz'){ VD.quiz=dkQuiz(x); setTimeout(()=>{ const q=VD.quiz.q[0]; if(!q.rev) say(dkWords(x)[q.k][0]); },300); } render.full=true; render(); scrollTo(0,0); },
   dkFlip:()=>{ const S=VD.sess; if(!S) return; S.flip=!S.flip; render(); if(S.flip){ const x=DECKS.find(y=>y.id===VD.id); say(dkWords(x)[S.q[S.i]][0]); } },
