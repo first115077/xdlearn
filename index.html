@@ -112,6 +112,9 @@ a{color:var(--blue)}
 .cubuilt{min-height:54px;border:2px dashed var(--line);border-radius:14px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}.cubuilt em{color:var(--mute);font-style:normal;font-size:13px}.cubuilt span{padding:6px 10px;border-radius:10px;background:var(--soft);font:700 17px Prompt,system-ui,sans-serif}.cubuilt.ok{border:2px solid var(--green)}.cubuilt.bad{border:2px solid var(--red)}
 .cutiles{display:flex;flex-wrap:wrap;gap:8px}.cutiles button{min-width:44px;min-height:44px;padding:6px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font:700 17px Prompt,system-ui,sans-serif}.cutiles button:disabled{opacity:.25}.cutiles .cuback{margin-left:auto}
 .cuq{display:block;width:100%;text-align:left;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--soft);color:var(--text);font:700 17px Prompt,system-ui,sans-serif;margin-bottom:10px}
+.memg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.memc{aspect-ratio:1/1.05;border-radius:14px;border:2px solid var(--line);background:linear-gradient(135deg,color-mix(in srgb,var(--blue) 30%,var(--card)),color-mix(in srgb,var(--violet,#7c3aed) 30%,var(--card)));color:var(--text);font:700 26px Prompt,system-ui,sans-serif;display:grid;place-items:center;padding:4px;transition:transform .2s}.memc.up{background:var(--card);transform:rotateY(0)}.memc.ok{border-color:var(--green);background:color-mix(in srgb,var(--green) 14%,var(--card))}.memc b{font-size:15px;line-height:1.2;word-break:break-word}.memc .memzh{font:500 30px 'Noto Sans SC',system-ui}.memc .mempy{font-size:17px;color:var(--blue)}.memc .pce{font-size:40px}
+.cupic.flok{animation:flok .3s}.cupic.flbad{animation:flbad .3s}@keyframes flok{50%{transform:scale(1.08)}}@keyframes flbad{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.tfcard{display:grid;justify-items:center;gap:8px;padding:18px 0}.tfcard .pce{font-size:80px}.tfw{display:grid;justify-items:center;font:700 26px Prompt,system-ui,sans-serif}.tfw span[lang]{font:500 36px 'Noto Sans SC',system-ui}.tfbtn{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tfbtn .btn{min-height:60px;font-size:20px}.tfno{background:var(--red)!important}.tfyes{background:var(--green)!important}
 .grlv{display:inline-block;background:var(--violet,#7c3aed);color:#fff;border-radius:8px;padding:1px 8px;font-size:14px;margin-right:4px;vertical-align:2px}.grq{font:600 19px/1.6 Prompt,system-ui;margin:6px 0 14px}.grbl{display:inline-block;min-width:70px;border-bottom:3px solid var(--blue);text-align:center;color:var(--blue);padding:0 6px}.grbl.ok{color:var(--green);border-color:var(--green)}.grbl.bad{color:var(--red);border-color:var(--red)}.grwhy{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:14px}
 .tkcats{display:flex;gap:6px;overflow-x:auto;padding:0 16px 10px;scrollbar-width:none}.tkcats::-webkit-scrollbar{display:none}.tkcats button{flex:none;border:1px solid var(--line);background:var(--card);color:inherit;border-radius:99px;padding:6px 12px;font:700 13px Prompt,system-ui;cursor:pointer}.tkcats button.on{background:var(--blue);border-color:var(--blue);color:#fff}
 .tkws{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
@@ -412,7 +415,7 @@ details.card summary{cursor:pointer;min-height:32px;display:flex;align-items:cen
 .card{transition:box-shadow .2s,transform .2s}
 #splash{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:radial-gradient(120% 80% at 50% 30%,#1e40af 0%,#0a2470 55%,#050b24 100%);color:#fff;transition:opacity .45s ease,visibility .45s;padding:env(safe-area-inset-top) 20px env(safe-area-inset-bottom)}
 #splash.gone{opacity:0;visibility:hidden}
-.sp-logo{width:min(54vw,220px);height:auto;filter:drop-shadow(0 18px 40px rgba(34,211,238,.35));animation:spIn .7s cubic-bezier(.2,1.4,.4,1) both}
+.sp-logo{width:min(54vw,220px);height:auto;filter:drop-shadow(0 18px 40px rgba(34,211,238,.35))}
 .sp-glint{transform-origin:164px 90px;animation:spGlint 1.6s .6s ease-in-out infinite}
 .sp-name{font:700 44px/1 Prompt,sans-serif;letter-spacing:.5px;margin-top:10px;animation:spUp .6s .25s ease both}
 .sp-name span{margin-left:10px;background:linear-gradient(90deg,#22d3ee,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -480,7 +483,7 @@ h1.xd{font-size:36px;letter-spacing:1px}
 h1.xd span,.sp-name span{background:linear-gradient(90deg,var(--n1),var(--n2),var(--n3));-webkit-background-clip:text;background-clip:text;color:transparent;position:relative;display:inline-block;animation:glitch 3.5s infinite}
 @keyframes glitch{0%,92%,100%{transform:none;text-shadow:none}93%{transform:translate(-2px,1px);text-shadow:2px 0 var(--n3),-2px 0 var(--n1)}95%{transform:translate(2px,-1px);text-shadow:-2px 0 var(--n3),2px 0 var(--n1)}97%{transform:translate(-1px,0)}}
 .login .card{border:1px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(135deg,rgba(34,211,238,.7),rgba(168,85,247,.7),rgba(236,72,153,.6)) border-box}
-#splash{background:#07060f;background-image:radial-gradient(500px 360px at 50% 38%,rgba(168,85,247,.45),transparent 70%),linear-gradient(rgba(34,211,238,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(34,211,238,.08) 1px,transparent 1px);background-size:auto,28px 28px,28px 28px}
+#splash{background:#07060f;transition:opacity .22s ease,visibility .22s}
 .sp-logo{filter:drop-shadow(0 0 28px rgba(168,85,247,.8)) drop-shadow(0 0 12px rgba(34,211,238,.6))}
 .sp-name{font-family:"Chakra Petch",Prompt,sans-serif;letter-spacing:1px}
 .sp-bar{background:rgba(255,255,255,.1);box-shadow:0 0 12px -2px var(--n2)}
@@ -2340,8 +2343,8 @@ let rq=0; render.badges={};
 function rr(){ if(rq) return; rq=requestAnimationFrame(()=>{ rq=0; render(); }); }
 function hideSplash(){
   if(hideSplash.done) return; const el=$('#splash'); if(!el) return;
-  const wait=1300-performance.now(); if(wait>0){ clearTimeout(hideSplash.t); hideSplash.t=setTimeout(hideSplash,wait); return; }
-  hideSplash.done=true; el.classList.add('gone'); setTimeout(()=>el.remove(),500);
+  // no forced wait: the splash goes as soon as the first screen is drawn, in one short fade
+  hideSplash.done=true; requestAnimationFrame(()=>{ el.classList.add('gone'); setTimeout(()=>el.remove(),260); });
 }
 /* Update the screen in place instead of rebuilding it: unchanged pictures, cards and blur layers stay put,
    so answering a question or a background sync no longer makes the screen flash. Switching screens still rebuilds. */
@@ -2375,6 +2378,7 @@ function render(){
   if(view!=='gramp'&&GR.auto&&window.TALK){ GR.auto=false; TALK.stop(); }
   if(view!=='hskrp'&&HR.say) hrStop();
   if(render.lastView&&render.lastView!==view&&SQ) { SQ.tok++; PIC.play=-1; CU.dp=-1; }
+  if(view!=='gta'&&WG.tick) gmStopTick();
   const nav=$('#nav'),comp=$('#composer'); document.documentElement.lang=LANG; $('#msgIn').placeholder=tr('พิมพ์ข้อความ…'); $('#viewImg').alt=tr('รูปขยาย');
   if(!T.booted){ main.innerHTML=`<div class="login"><header class="hero"><img class="logo gl" src="learn-icon.svg" alt=""><h1 class="xd">${LEARN?'XD <span>Learn</span>':'Team <span>XD</span>'}</h1><p>กำลังโหลด…</p></header></div>`; nav.hidden=true; comp.classList.remove('on'); return; }
   if(!T.me){ main.innerHTML=vLogin(); nav.hidden=true; comp.classList.remove('on'); bindLogin(); return; }
@@ -2382,7 +2386,7 @@ function render(){
   if(!isTeam()&&!PERSONAL_VIEWS.includes(view)) view='home';
   if(LEARN?!LEARN_VIEWS.includes(view):LANG_VIEWS.includes(view)) view='home';
   const qv=$('#qIn')?$('#qIn').value:'',qf=document.activeElement&&document.activeElement.id==='qIn';
-  const V={unit:vUnit,start:vStart,pics:vPics,nums:vNums,tones:vTones,hanzi:vHanzi,hskr:vHskR,hskrp:vHskRP,gram:vGram,gramp:vGramP,listen:vListen,sbuild:vSbuild,toeic:vToeic,spell:vSpell,abc:vAbc,talk:vTalk,talkp:vTalkP,codes:vCodes,slips:vSlips,phrase:vPhrase,phrasel:vPhraseL,account:vAccount,hskx:vHskX,flash:vFlash,wordle:vWordle,otdash:vOtDash,exam:vExam,quiz:vQuiz,team:vTeam,game:vGame,stories:vStories,story:vStory,free:vFree,home:vHome,tasks:vTasks,chat:vChat,money:vMoney,more:vMore,leave:vLeave,leavetab:vLeaveTab,party:vParty,room:vRoom,c4local:vC4Local,draw:vDraw,quotes:vQuotes,quote:vQuote,g2048:v2048,planner:vPlanner,repair:vRepair,machine:vMachine,speed:vSpeed,riddle:vRiddle,match:vMatch,dash:vDash,zh:vZh,zhgame:vZhGame,zhlesson:vZhLesson,zhstory:vZhStory,ot:vOt,posts:vPosts,approve:vApprove,members:vMembers};
+  const V={gmem:vGmem,gta:vGta,gtf:vGtf,unit:vUnit,start:vStart,pics:vPics,nums:vNums,tones:vTones,hanzi:vHanzi,hskr:vHskR,hskrp:vHskRP,gram:vGram,gramp:vGramP,listen:vListen,sbuild:vSbuild,toeic:vToeic,spell:vSpell,abc:vAbc,talk:vTalk,talkp:vTalkP,codes:vCodes,slips:vSlips,phrase:vPhrase,phrasel:vPhraseL,account:vAccount,hskx:vHskX,flash:vFlash,wordle:vWordle,otdash:vOtDash,exam:vExam,quiz:vQuiz,team:vTeam,game:vGame,stories:vStories,story:vStory,free:vFree,home:vHome,tasks:vTasks,chat:vChat,money:vMoney,more:vMore,leave:vLeave,leavetab:vLeaveTab,party:vParty,room:vRoom,c4local:vC4Local,draw:vDraw,quotes:vQuotes,quote:vQuote,g2048:v2048,planner:vPlanner,repair:vRepair,machine:vMachine,speed:vSpeed,riddle:vRiddle,match:vMatch,dash:vDash,zh:vZh,zhgame:vZhGame,zhlesson:vZhLesson,zhstory:vZhStory,ot:vOt,posts:vPosts,approve:vApprove,members:vMembers};
   const keepBottom = view==='chat' && (innerHeight+scrollY >= document.body.scrollHeight-120 || render.lastView!=='chat');
   if(view==='chat'&&room) ls.set('seen-'+room,String(Date.now()));
   let html=(V[view]||vHome)(); { const vl=vxLangOf(view); if(vl&&html.includes('</header>')) html=html.replace('</header>','</header>'+vxBar(vl,view==='toeic')); } if(render.lastView===view&&main.firstChild&&!render.full) morph(main,html); else main.innerHTML=html; render.full=false; main.classList.toggle('anim',render.lastView!==view); try{ if(view==='draw'||view==='room') drawAfter(); if(view==='otdash') odFilter(OD.q); if(view==='codes') codesAfter(); if(LEARN&&!isPro()) main.querySelectorAll('[data-act]').forEach(el=>{ if(locked(el.dataset.act,el.dataset)) el.classList.add('lk'); }); }catch(e){}
@@ -3186,6 +3190,56 @@ function vUnit(){
   else { if(!CU.ex) CU.ex=cuBuild(n); body=cuExHTML(n); }
   return hd+tabs+body;
 }
+// ---------- More word games (begin.js words, English or Chinese): memory cards, 60-second dash, yes or no ----------
+const WG={lang:'en',mode:'pic',mem:null,ta:null,tf:null,tick:null};
+const gmWords=()=>BEGIN.themes.flatMap(t=>t.w);
+const gmWord=(w,l)=>l==='zh'?w[2]:w[1];
+const gmLab=(w,l)=>l==='zh'?`<span lang="zh-CN">${esc(w[2])}</span><small class="pcpy">${esc(w[3])}</small>`:`<span>${esc(w[1])}</span>`;
+const gmBest=k=>ls.get('gm-'+k);
+function gmLangBar(act){ return `<section class="card" style="padding:10px 16px">${langSeg(act,WG.lang)}</section>`; }
+// memory: 6 pairs, picture (or pinyin) ↔ word
+function memNew(){ const l=WG.lang,ws=shuffle(gmWords().filter((w,i,a)=>a.findIndex(y=>y[0]===w[0])===i)).slice(0,6);
+  const cards=shuffle(ws.flatMap((w,k)=>[{k,f:'a',w},{k,f:'b',w}]));
+  WG.mem={cards,open:[],done:[],moves:0,t0:Date.now(),end:0,lock:false}; }
+function vGmem(){
+  const h=head(L3('เกมจำการ์ด','Memory cards','记忆翻牌')),w=needBegin(); if(w) return h+w;
+  const M=WG.mem,l=WG.lang,py=l==='zh'&&WG.mode==='py';
+  const modes=l==='zh'?`<div class="phseg" style="margin-top:8px">${[['pic',L3('รูป ↔ ตัวจีน','Picture ↔ hanzi','图 ↔ 汉字')],['py',L3('พินอิน ↔ ตัวจีน','Pinyin ↔ hanzi','拼音 ↔ 汉字')]].map(([k,t])=>`<button class="${WG.mode===k?'on':''}" data-act="memMode" data-v="${k}">${t}</button>`).join('')}</div>`:'';
+  const bk='mem-'+l+(py?'-py':''),best=gmBest(bk);
+  if(!M) return h+`<section class="card">${langSeg('gmLang',l)}${modes}<p class="note" style="margin:10px 0">${L3('เปิดการ์ดทีละ 2 ใบ หาคู่ที่ตรงกันให้ครบ 6 คู่ ใช้จำนวนครั้งน้อยที่สุด','Flip two cards at a time and find all 6 pairs in as few moves as you can','每次翻两张，找出 6 对，步数越少越好')}${best?` · ${L3('ดีที่สุด','Best','最佳')} ${best} ${L3('ครั้ง','moves','步')}`:''}</p><button class="btn full" data-act="memStart">▶ ${L3('เริ่มเล่น','Start','开始')}</button></section>`;
+  const fin=M.done.length===6;
+  return h+`<section class="card"><div class="qp"><span>${L3('เปิดไป','Moves','步数')} ${M.moves}</span><span>${L3('คู่','Pairs','对')} ${M.done.length}/6</span></div>
+    <div class="memg">${M.cards.map((c,i)=>{ const up=M.open.includes(i)||M.done.includes(c.k); const face=c.f==='a'?(py?`<b class="mempy">${esc(c.w[3])}</b>`:`<span class="pce">${c.w[0]}</span>`):(l==='zh'?`<b lang="zh-CN" class="memzh">${esc(c.w[2])}</b>`:`<b>${esc(c.w[1])}</b>`);
+      return `<button class="memc${up?' up':''}${M.done.includes(c.k)?' ok':''}" data-act="memFlip" data-i="${i}" ${up?'disabled':''} aria-label="${up?'':L3('การ์ดคว่ำ','Hidden card','背面')}">${up?face:'❔'}</button>`; }).join('')}</div>
+    ${fin?`<div class="res" style="text-align:center"><div class="big num" style="color:var(--green)">${M.moves}</div><p>🎉 ${L3('ครบทุกคู่แล้ว ใช้','All pairs found in','全部配对，用了')} ${M.moves} ${L3('ครั้ง','moves','步')} · ${Math.round((M.end-M.t0)/1000)} ${L3('วินาที','s','秒')}</p><button class="btn full" data-act="memStart">${L3('เล่นอีกครั้ง','Play again','再玩一次')}</button></div>`:''}</section>`;
+}
+// 60-second dash: picture + Thai → pick the word, as many as you can
+function taQ(){ const all=gmWords(),w=all[Math.floor(Math.random()*all.length)]; return {w,o:shuffle([w,...shuffle(all.filter(y=>y!==w&&y[0]!==w[0])).slice(0,3)])}; }
+function vGta(){
+  const h=head(L3('แข่งเวลา 60 วินาที','60-second dash','60 秒挑战')),w=needBegin(); if(w) return h+w;
+  const R=WG.ta,l=WG.lang,best=gmBest('ta-'+l);
+  if(!R) return h+`<section class="card">${langSeg('gmLang',l)}<p class="note" style="margin:10px 0">${L3('ดูรูปแล้วเลือกคำให้ถูก ตอบได้กี่ข้อใน 60 วินาที','See the picture, pick the word. How many in 60 seconds?','看图选词，60 秒能答对几题？')}${best?` · ${L3('สถิติ','Record','纪录')} ${best}`:''}</p><button class="btn full big" data-act="taStart">▶ ${L3('เริ่ม!','Go!','开始！')}</button></section>`;
+  const left=Math.max(0,Math.ceil((R.end-Date.now())/1000));
+  if(!left||R.over) return h+`<section class="card res"><div class="big num" style="color:var(--green)">${R.score}</div><p>${L3('ตอบถูก','correct','答对')} ${R.score} ${L3('ข้อ','','题')} · ${L3('ผิด','wrong','答错')} ${R.miss}${R.rec?' · 🏆 '+L3('สถิติใหม่!','New record!','新纪录！'):''}</p><button class="btn full" data-act="taStart">${L3('เล่นอีกครั้ง','Play again','再玩一次')}</button></section>`;
+  const q=R.q;
+  return h+`<section class="card"><div class="qp"><span>⏱️ ${left} ${L3('วิ','s','秒')}</span><span>✓ ${R.score}</span></div><div class="bar" style="margin:6px 0 10px"><i style="width:${left/60*100}%;background:${left<=10?'var(--red)':'var(--blue)'}"></i></div>
+    <div class="cupic ${R.flash||''}"><span class="pce">${q.w[0]}</span><b>${esc(q.w[4])}</b></div>
+    <div class="opts">${q.o.map((o,k)=>`<button class="opt" data-act="taAns" data-k="${k}"><span class="ol">${'ABCD'[k]}</span><span>${gmLab(o,l)}</span></button>`).join('')}</div></section>`;
+}
+// yes or no: does the word match the picture?
+function tfNew(){ const all=gmWords(); WG.tf={i:0,score:0,lives:3,pick:null,q:Array.from({length:20},()=>{ const w=all[Math.floor(Math.random()*all.length)],ok=Math.random()<.5,x=ok?w:shuffle(all.filter(y=>y[0]!==w[0]))[0]; return {w,x,ok}; })}; }
+function vGtf(){
+  const h=head(L3('ใช่หรือไม่ใช่','Yes or no','对不对')),w=needBegin(); if(w) return h+w;
+  const R=WG.tf,l=WG.lang,best=gmBest('tf-'+l);
+  if(!R) return h+`<section class="card">${langSeg('gmLang',l)}<p class="note" style="margin:10px 0">${L3('คำตรงกับรูปไหม ตอบให้ไว 20 ข้อ ผิดได้ 3 ครั้ง','Does the word match the picture? 20 rounds, 3 lives','词和图对得上吗？20 题，3 条命')}${best?` · ${L3('ดีที่สุด','Best','最佳')} ${best}/20`:''}</p><button class="btn full big" data-act="tfStart">▶ ${L3('เริ่ม','Start','开始')}</button></section>`;
+  if(R.i>=R.q.length||R.lives<=0) return h+`<section class="card res"><div class="big num" style="color:${R.lives>0?'var(--green)':'var(--amber,#d97706)'}">${R.score}/20</div><p>${R.lives>0?'🎉 '+L3('รอดครบ 20 ข้อ!','You made it through all 20!','全部完成！'):'💔 '+L3('หัวใจหมดแล้ว','Out of lives','生命用完了')}</p><button class="btn full" data-act="tfStart">${L3('เล่นอีกครั้ง','Play again','再玩一次')}</button></section>`;
+  const q=R.q[R.i],ans=R.pick!=null;
+  return h+`<section class="card"><div class="qp"><span>${R.i+1}/20</span><span>${'❤️'.repeat(R.lives)}${'🤍'.repeat(3-R.lives)} · ✓ ${R.score}</span></div>
+    <div class="tfcard"><span class="pce">${q.w[0]}</span><div class="tfw">${gmLab(q.x,l)}</div></div>
+    ${ans?`<p class="toverdict ${R.pick===q.ok?'pos':'neg'}" style="text-align:center">${R.pick===q.ok?'✅ '+L3('ถูก','Right','对'):'❌ '+L3('ผิด','Wrong','错')} · ${q.w[0]} = ${l==='zh'?esc(q.w[2])+' '+esc(q.w[3]):esc(q.w[1])} (${esc(q.w[4])})</p><button class="btn full" data-act="tfNext">${L3('ต่อไป','Next','下一题')} ${ic('r')}</button>`
+    :`<div class="tfbtn"><button class="btn tfno" data-act="tfAns" data-v="0">✗ ${L3('ไม่ใช่','No','不对')}</button><button class="btn tfyes" data-act="tfAns" data-v="1">✓ ${L3('ใช่','Yes','对')}</button></div>`}</section>`;
+}
+function gmStopTick(){ clearInterval(WG.tick); WG.tick=null; }
 function confirmSheet(msg,yes){ sheet(L3('ยืนยัน','Confirm','确认'),`<p>${esc(msg)}</p><div class="acts"><button class="btn ghost" data-act="close">${L3('ยกเลิก','Cancel','取消')}</button><button class="btn" id="cfYes">${L3('ตกลง','OK','确定')}</button></div>`,el=>{ el.querySelector('#cfYes').onclick=()=>{ closeSheet(); yes(); }; }); }
 // Listen and pick: hear a word, tap its picture (10 rounds, time bonus)
 const GL={q:[],i:0,score:0,streak:0,pick:-1,t0:0};
@@ -3865,9 +3919,16 @@ function vFree(){
   ${row('game','eye','c-indigo',L3('เกมทายคำ','Guess the word','猜单词'),L3('ดูคำแปลแล้วเดาตัวอักษรทีละตัว','Read the meaning and guess the letters','看意思猜字母'))}
   ${row('match','swap','c-violet',L3('จับคู่คำ','Match the words','单词配对'),L3('จับคู่คำอังกฤษกับคำแปลให้เร็วที่สุด','Match English words with their meanings, fast','尽快把英语和意思配对'))}
   ${row('listen','vol','c-teal',L3('ฟังแล้วเลือกรูป','Listen and pick','听音选图'),L3('ฟังคำศัพท์แล้วแตะรูปที่ถูกให้เร็วที่สุด ยิ่งเร็วยิ่งได้คะแนน','Hear a word and tap the right picture, faster means more points','听单词，尽快点出正确的图片'))}
+  ${row('gmem','grid','c-pink',L3('เกมจำการ์ด','Memory cards','记忆翻牌'),L3('เปิดการ์ดหาคู่รูปกับคำศัพท์ ใช้ครั้งน้อยที่สุด','Flip cards to pair pictures with words','翻牌配对图片和单词'),'gmGo')}
+  ${row('gta','clock','c-amber',L3('แข่งเวลา 60 วินาที','60-second dash','60 秒挑战'),L3('ดูรูปเลือกคำให้ได้มากที่สุดใน 1 นาที','Pick as many right words as you can in one minute','一分钟内尽量多答对'),'gmGo')}
+  ${row('gtf','check','c-green',L3('ใช่หรือไม่ใช่','Yes or no','对不对'),L3('คำตรงกับรูปไหม ตอบไวๆ 20 ข้อ มี 3 หัวใจ','Does the word match the picture? 20 quick rounds, 3 lives','词和图对得上吗？20 题 3 条命'),'gmGo')}
   ${row('sbuild','grid','c-green',L3('เรียงประโยค','Sentence builder','句子排序'),L3('เรียงคำให้เป็นประโยคจากบทสนทนาการ์ตูน ฝึกโครงสร้างประโยค','Put the words in order to make sentences from the cartoon talks','把单词排成动画对话中的句子'))}</section>
   <section class="card"><h2>🇨🇳 ${L3('เกมภาษาจีน','Chinese game','中文游戏')}</h2>
-  ${row('game','spark','c-red',L3('เกมคำจีน','Chinese word game','中文单词游戏'),L3('ฟังเสียงหรือดูภาพ แล้วเลือกคำจีนที่ถูก','Listen or look, then pick the right Chinese word','听或看图，选出正确的中文'),'zhGo')}</section>
+  ${row('game','spark','c-red',L3('เกมคำจีน','Chinese word game','中文单词游戏'),L3('ฟังเสียงหรือดูภาพ แล้วเลือกคำจีนที่ถูก','Listen or look, then pick the right Chinese word','听或看图，选出正确的中文'),'zhGo')}  ${row('gmem','grid','c-red',L3('เกมจำการ์ดภาษาจีน','Chinese memory cards','中文记忆翻牌'),L3('จับคู่รูปหรือพินอินกับตัวจีน','Pair pictures or pinyin with hanzi','图片或拼音配汉字'),'gmGoZh')}
+  ${row('gta','clock','c-red',L3('แข่งเวลาภาษาจีน 60 วินาที','Chinese 60-second dash','中文 60 秒挑战'),L3('ดูรูปเลือกคำจีนให้ไว','See a picture, pick the Chinese word fast','看图快速选汉字'),'gmGoZh')}
+  ${row('gtf','check','c-red',L3('ใช่หรือไม่ใช่ (จีน)','Yes or no (Chinese)','对不对（中文）'),L3('คำจีนตรงกับรูปไหม','Does the Chinese word match the picture?','汉字和图对得上吗？'),'gmGoZh')}
+  ${row('game','wave','c-red',L3('เกมทายวรรณยุกต์','Tone game','声调游戏'),L3('ฟังเสียงแล้วทายว่าเป็นเสียงที่เท่าไหร่','Hear a character and pick its tone','听音选声调'),'tnGo')}
+  </section>
   <section class="card"><h2>🎉 ${L3('เล่นสนุก','Just for fun','休闲')}</h2>
   ${row('party','users','c-violet',L3('เล่นกับเพื่อน','Play with a friend','和朋友玩'),L3('เรียง 4 · แข่งตอบศัพท์ · แข่งวาดรูป สร้างห้องแล้วส่งรหัสให้เพื่อน','Connect 4, word race, drawing duel: make a room and send the code','四子棋、单词赛、画画对决：建房间发代码'))}
   ${row('draw','img','c-pink',L3('วาดตามคำบอก','Draw from memory','凭记忆画画'),L3('จำภาพแล้ววาดให้เหมือน แอปให้คะแนนเต็ม 10','Memorise a picture, draw it, get a score out of 10','记住图片再画出来，满分 10 分'))}
@@ -5007,7 +5068,7 @@ document.addEventListener('visibilitychange',()=>{
 /* ================= personal vs team ================= */
 const isTeam = () => !!T.me && T.me.role!=='pending';
 /* XD Learn: free tier + Pro unlock codes */
-const LANG_VIEWS=['unit','start','pics','nums','tones','hanzi','hskr','hskrp','gram','gramp','listen','sbuild','toeic','spell','abc','talk','talkp','phrase','phrasel','flash','wordle','hskx','zh','zhgame','zhlesson','zhstory','game','stories','story','exam','quiz','match'];
+const LANG_VIEWS=['gmem','gta','gtf','unit','start','pics','nums','tones','hanzi','hskr','hskrp','gram','gramp','listen','sbuild','toeic','spell','abc','talk','talkp','phrase','phrasel','flash','wordle','hskx','zh','zhgame','zhlesson','zhstory','game','stories','story','exam','quiz','match'];
 const LEARN_VIEWS=['home','more','free','codes','account','slips',...LANG_VIEWS,'party','room','c4local','draw','quotes','quote','g2048','planner','riddle'];
 const isPro=()=>!LEARN||isAdmin()||!!(T.pro&&(T.pro.until===0||T.pro.until>Date.now()));
 // Free tier: enough to really use the app every day; Pro = the advanced half
@@ -5021,7 +5082,7 @@ function exTrialLeft(){ return Math.max(0,FREE.examTrial-num(ls.get('ex-trial'))
 function locked(a,d){ if(!LEARN||isPro()) return false;
   if(a==='exStart') return EX_PRO.includes(d.k)&&exTrialLeft()<=0;
   return false; }
-const PERSONAL_VIEWS = ['unit','start','pics','nums','tones','hanzi','hskr','hskrp','gram','gramp','listen','sbuild','toeic','spell','abc','talk','talkp','home','codes','slips','phrase','phrasel','account','hskx','flash','wordle','party','room','c4local','draw','quotes','quote','g2048','planner','leavetab','speed','riddle','match','zh','zhgame','zhlesson','zhstory','money','free','game','stories','story','exam','quiz','more'];
+const PERSONAL_VIEWS = ['gmem','gta','gtf','unit','start','pics','nums','tones','hanzi','hskr','hskrp','gram','gramp','listen','sbuild','toeic','spell','abc','talk','talkp','home','codes','slips','phrase','phrasel','account','hskx','flash','wordle','party','room','c4local','draw','quotes','quote','g2048','planner','leavetab','speed','riddle','match','zh','zhgame','zhlesson','zhstory','money','free','game','stories','story','exam','quiz','more'];
 const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
 function appBtn([a,v,l,i,c,b,sub]){
   return `<button class="app" data-act="${a}" data-v="${esc(v)}" data-k="${esc(v)}" data-type="${esc(v)}"${sub?` data-sub="${sub}"`:''}><span class="ic ${c}">${ic(i)}</span><span class="al">${l}</span>${b?`<span class="dot">${b>99?'99+':b}</span>`:''}${sub==='new'?`<span class="newtag">${L3('ใหม่','NEW','新')}</span>`:''}</button>`;
@@ -5830,6 +5891,23 @@ const ACT={
     if(q.built.length===q.tiles.length||(q.t==='spell'&&q.built.length===q.w[1].length)){ const got=q.t==='spell'?q.built.map(j=>q.tiles[j]).join(''):q.built.map(j=>q.tiles[j].w).join(' ');
       X.pick=q.t==='spell'?got===q.w[1].toLowerCase():got===q.l[1]; if(X.pick) X.score++; if(q.t==='order') cuSay(q.l[1],q.l[0]); else say(q.w[1]); } render(); },
   cuNextQ:()=>{ const X=CU.ex; if(!X) return; X.i++; X.pick=null; X.sel=-1; if(X.i>=X.q.length){ const pct=Math.round(X.score/X.q.length*100); if(pct>cuScore(CU.n)) ls.set('cu-'+CU.n,String(pct)); if(pct>=70&&!ls.get('cux-'+CU.n)){ ls.set('cux-'+CU.n,'1'); addXP(30,'คอร์ส 30 วัน'); } render.full=true; render(); scrollTo(0,0); return; } render(); setTimeout(()=>ACT.cuHear(),250); },
+  gmGo:d=>{ WG.lang='en'; WG.mem=WG.ta=WG.tf=null; gmStopTick(); if(d.v==='tones'){ ACT.tnGo({v:'game'}); return; } ACT.go({v:d.v}); scrollTo(0,0); },
+  gmGoZh:d=>{ WG.lang='zh'; WG.mem=WG.ta=WG.tf=null; gmStopTick(); ACT.go({v:d.v}); scrollTo(0,0); },
+  gmLang:d=>{ WG.lang=d.v==='zh'?'zh':'en'; WG.mem=WG.ta=WG.tf=null; gmStopTick(); render(); },
+  memMode:d=>{ WG.mode=d.v==='py'?'py':'pic'; WG.mem=null; render(); },
+  memStart:()=>{ memNew(); render.full=true; render(); },
+  memFlip:d=>{ const M=WG.mem; if(!M||M.lock) return; const i=+d.i,c=M.cards[i]; if(M.open.includes(i)||M.done.includes(c.k)) return; M.open.push(i);
+    if(M.open.length===2){ M.moves++; const [a,b]=M.open.map(j=>M.cards[j]);
+      if(a.k===b.k){ M.done.push(a.k); M.open=[]; sayL(gmWord(a.w,WG.lang),WG.lang);
+        if(M.done.length===6){ M.end=Date.now(); const bk='mem-'+WG.lang+(WG.lang==='zh'&&WG.mode==='py'?'-py':''),old=+(gmBest(bk)||0); if(!old||M.moves<old) ls.set('gm-'+bk,String(M.moves)); if(onceToday('gm-'+bk)) addXP(10,'เกมจำการ์ด'); } }
+      else { M.lock=true; setTimeout(()=>{ M.open=[]; M.lock=false; render(); },850); } }
+    render(); },
+  taStart:()=>{ gmStopTick(); WG.ta={score:0,miss:0,end:Date.now()+60000,q:taQ(),over:false}; render.full=true; render();
+    WG.tick=setInterval(()=>{ const R=WG.ta; if(!R) return gmStopTick(); if(Date.now()>=R.end&&!R.over){ R.over=true; gmStopTick(); const k='ta-'+WG.lang; if(R.score>+(gmBest(k)||0)){ ls.set('gm-'+k,String(R.score)); R.rec=true; } if(R.score>=10&&onceToday('gm-'+k)) addXP(10,'แข่งเวลา'); } render(); },250); },
+  taAns:d=>{ const R=WG.ta; if(!R||R.over||Date.now()>=R.end) return; const o=R.q.o[+d.k],ok=o===R.q.w; if(ok){ R.score++; sayL(gmWord(o,WG.lang),WG.lang); } else R.miss++; R.flash=ok?'flok':'flbad'; R.q=taQ(); render(); setTimeout(()=>{ if(WG.ta===R){ R.flash=''; render(); } },300); },
+  tfStart:()=>{ tfNew(); render.full=true; render(); },
+  tfAns:d=>{ const R=WG.tf; if(!R||R.pick!=null) return; const q=R.q[R.i]; R.pick=d.v==='1'; if(R.pick===q.ok) R.score++; else R.lives--; sayL(gmWord(q.w,WG.lang),WG.lang); render(); },
+  tfNext:()=>{ const R=WG.tf; if(!R) return; R.i++; R.pick=null; if(R.i>=R.q.length||R.lives<=0){ const k='tf-'+WG.lang; if(R.score>+(gmBest(k)||0)) ls.set('gm-'+k,String(R.score)); if(R.score>=14&&onceToday('gm-'+k)) addXP(10,'ใช่หรือไม่ใช่'); render.full=true; } render(); },
   vxRate:d=>{ VOX.setRate(+d.v); render.full=true; render(); sayL(d.l==='zh'?'你好':'Hello',d.l); },
   vxSex:d=>{ PREF.set('vsex-'+d.l,d.v); PREF.set('vname-'+d.l,''); render.full=true; render(); if($('#sheet').classList.contains('on')) ACT.vxOpen(); setTimeout(()=>sayL(d.l==='zh'?'你好，我是你的中文老师。':'Hello! I am your English teacher.',d.l),60); },
   vxName:d=>{ PREF.set('vname-'+d.l,d.v); ACT.vxOpen(); sayL(d.l==='zh'?'你好，我是你的中文老师。':'Hello! I am your English teacher.',d.l); },
