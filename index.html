@@ -947,6 +947,9 @@ i.d1{background:radial-gradient(circle at 35% 30%,#fca5a5,#ef4444 55%,#991b1b);b
 const LEARN=true; // XD Learn (separate project from the office app)
 // Google Play build (Trusted Web Activity): no purchase UI inside the app, only redeeming a code (Play payments policy)
 const PLAY=(()=>{ try{ if(/[?&]src=play\b/.test(location.search)||String(document.referrer).startsWith('android-app://')) sessionStorage.setItem('xl:play','1'); return sessionStorage.getItem('xl:play')==='1'; }catch(e){ return false; } })();
+// a gift link (?pro=XD-XXXX-XXXX) from the admin: keep the code for after sign-in and take it out of the address bar and history
+(()=>{ try{ const q=new URLSearchParams(location.search),c=String(q.get('pro')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(!q.has('pro')) return; if(/^XD[A-Z0-9]{8}$/.test(c)) sessionStorage.setItem('xl:rdc',c); q.delete('pro'); history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash); }catch(e){} })();
 {
 const CFG = window.FIREBASE_CONFIG || {};
 const DEMO = !CFG.apiKey;
@@ -2260,8 +2263,12 @@ function onMe(me){
   if(k!==subKey){ subKey=k; startSubs(); setTimeout(pushRegister,3000); }
   if(PL.uid!==me.uid) plLoad();
   if(!moneyLoaded){ moneyLoaded=true; api.loadMoney().then(r=>{ if(r&&r.json){ try{ const d=JSON.parse(r.json); if((d.at||0)>(M.at||0)||M.fresh){ mLoad(r.json); ls.set(mKey(),r.json); rr(); } }catch(e){} } }).then(()=>{ if(ls.get('pin-reset')===me.uid){ delete M.pin; PIN.ok=false; mSave(); ls.set('pin-reset',''); toast('ล้าง PIN แล้ว ตั้งใหม่ได้ที่เมนูเงิน & OT','ok'); } moneyReady=true; otAuto(); payPreGo(); }); }
-  rr();
+  rr(); if(LEARN) setTimeout(rdcOffer,1200);
 }
+// open Unlock Pro with the gift code filled in; the person still taps the button to use it
+function rdcOffer(){ let c=''; try{ c=sessionStorage.getItem('xl:rdc')||''; }catch(e){} if(!c||!T.me) return; try{ sessionStorage.removeItem('xl:rdc'); }catch(e){}
+  if(isPro()){ toast(L3('บัญชีนี้เป็น Pro อยู่แล้ว เก็บรหัสไว้ให้คนอื่นได้','This account already has Pro: the code can go to someone else','此账号已是 Pro'),'ok'); return; }
+  paySheet(); setTimeout(()=>{ const i=document.getElementById('rdIn'); if(i){ i.value=codeShow(c); i.scrollIntoView({block:'center'}); } toast(L3('🎁 กดปุ่มปลดล็อกเพื่อรับ Pro ถาวร','🎁 Tap Unlock to get lifetime Pro','🎁 点按解锁即可获得永久 Pro'),'ok'); },150); }
 function startSubs(){
   // another account than the one this page loaded for: reload so every saved game and setting comes from that account's own space
   if(T.me&&T.me.uid&&T.me.uid!==LSU){ try{ localStorage.setItem('xl:last-uid',T.me.uid); }catch(e){} location.reload(); return; }
@@ -3621,6 +3628,13 @@ function ppPayload(id,amt){ id=String(id||'').replace(/\D/g,''); const f=(t,v)=>
 const lineUrl=v=>/^https?:\/\//.test(v)?v:v.startsWith('@')?'https://line.me/R/ti/p/'+encodeURIComponent(v):'https://line.me/ti/p/~'+encodeURIComponent(v);
 const codeNorm=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 const codeShow=id=>id.replace(/^(..)(....)(....)$/,'$1-$2-$3');
+const TG_NOTE='tester', tgIs=x=>x.note===TG_NOTE;
+const appUrl=()=>location.origin+location.pathname.replace(/[^/]*$/,'');
+const giftMsg=id=>L3(`ขอบคุณที่ช่วยเทส XD Learn 🙏\nกดลิงก์นี้แล้วล็อกอิน เพื่อรับ Pro ถาวร (ใช้ได้ 1 บัญชี):\n${appUrl()}?pro=${codeShow(id)}\n\nหรือเปิดแอป → ปลดล็อก Pro → กรอกรหัส ${codeShow(id)}`,
+  `Thanks for testing XD Learn 🙏\nOpen this link and sign in to get lifetime Pro (one account):\n${appUrl()}?pro=${codeShow(id)}\n\nOr open the app → Unlock Pro → enter ${codeShow(id)}`,
+  `感谢测试 XD Learn 🙏\n打开链接并登录即可获得永久 Pro（限一个账号）：\n${appUrl()}?pro=${codeShow(id)}\n\n或在应用中输入兑换码 ${codeShow(id)}`);
+async function mkCodes(n,days,note){ const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',made=[];
+  for(let k=0;k<n;k++){ const r=crypto.getRandomValues(new Uint32Array(10)); let id='XD'; for(let i=0;i<10-2;i++) id+=A[r[i]%A.length]; await api.set('codes',id,{used:false,days,note:String(note||'').slice(0,60),createdAt:Date.now()}); made.push(id); } return made; }
 function paySheet(){
   const c=T.lconf||{},price=num(c.price),pp=String(c.pp||'').replace(/\D/g,''),pro=isPro();
   sheet(L3('ปลดล็อก Pro','Unlock Pro','解锁 Pro'),`<div class="pro-h">⭐ XD Learn Pro</div>
@@ -3671,20 +3685,22 @@ function vCodes(){
     <label class="f" for="lcPP">${L3('PromptPay (เบอร์มือถือหรือเลขบัตร 13 หลัก)','PromptPay (mobile or 13-digit ID)','PromptPay（手机号或13位身份证号）')}</label><input id="lcPP" name="pp" inputmode="numeric" maxlength="13" value="${esc(c.pp||'')}" placeholder="0812345678">
     <label class="f" for="lcL">${L3('LINE สำหรับส่งสลิป (ID, @บัญชี หรือลิงก์)','LINE for slips (ID, @account or link)','发送付款截图的 LINE')}</label><input id="lcL" name="line" maxlength="120" value="${esc(c.line||'')}" placeholder="@xdlearn">
     <div class="acts"><button class="btn" type="submit">${L3('บันทึก','Save','保存')}</button><button class="btn ghost" type="button" data-act="payOpen">${L3('ดูหน้าที่ลูกค้าเห็น','Preview','预览')}</button></div></form></section>
+  <section class="card"><h2>🧪 ${L3('Pro ถาวรสำหรับผู้ช่วยเทส','Lifetime Pro for testers','测试者永久 Pro')}</h2><p class="note" style="margin:0 0 10px">${L3('ออกรหัส Pro ถาวร 1 รหัสต่อ 1 คน แล้วคัดลอกข้อความพร้อมลิงก์ไว้ให้ ส่งให้แต่ละคนแยกกัน คนที่กดลิงก์และล็อกอินจะเห็นรหัสกรอกไว้แล้ว กดปุ่มเดียวก็ได้ Pro','One lifetime code per person, copied as a ready message with a link. Send each one privately: the link opens Unlock Pro with the code filled in','每人一个永久兑换码，复制为带链接的消息，分别私发')}</p>
+    <div class="two"><div><label class="f" for="tgN">${L3('จำนวนคน','How many people','人数')}</label><input id="tgN" type="number" min="1" max="30" value="12"></div><div style="display:flex;align-items:flex-end"><button class="btn full" data-act="tgMake">${L3('ออกรหัสผู้ทดสอบ','Make tester codes','生成测试者兑换码')}</button></div></div></section>
   <section class="card"><h2>${L3('ออกรหัสใหม่','Make new codes','生成兑换码')}</h2><form id="cgF"><div class="two">
     <div><label class="f" for="cgN">${L3('จำนวน','How many','数量')}</label><input id="cgN" name="n" type="number" min="1" max="50" value="1"></div>
     <div><label class="f" for="cgD">${L3('อายุการใช้','Valid for','有效期')}</label><select id="cgD" name="d"><option value="0">${L3('ตลอดชีพ','Lifetime','永久')}</option><option value="30">30 ${L3('วัน','days','天')}</option><option value="90">90 ${L3('วัน','days','天')}</option><option value="365">365 ${L3('วัน','days','天')}</option></select></div></div>
     <label class="f" for="cgM">${L3('โน้ต (เช่น ชื่อเล่น หรือเลขออเดอร์)','Note (e.g. nickname or order no.)','备注（如昵称或订单号）')}</label><input id="cgM" name="note" maxlength="60">
     <div class="acts"><button class="btn" type="submit">${L3('ออกรหัส','Make codes','生成')}</button></div></form></section>
-  <section class="card"><div class="stats"><div><b>${L.length}</b><span>${L3('รหัสทั้งหมด','All codes','全部')}</span></div><div><b>${free.length}</b><span>${L3('ยังไม่ใช้','Unused','未使用')}</span></div><div><b>${used.length}</b><span>${L3('ใช้แล้ว (ขายได้)','Used (sold)','已使用')}</span></div></div>
+  <section class="card"><div class="stats"><div><b>${L.length}</b><span>${L3('รหัสทั้งหมด','All codes','全部')}</span></div><div><b>${free.length}</b><span>${L3('ยังไม่ใช้','Unused','未使用')}</span></div><div><b>${used.filter(x=>!tgIs(x)).length}</b><span>${L3('ใช้แล้ว (ขายได้)','Used (sold)','已使用')}</span></div><div><b>${used.filter(tgIs).length}/${L.filter(tgIs).length}</b><span>🧪 ${L3('ผู้ทดสอบรับแล้ว','Testers claimed','测试者已领')}</span></div></div>
     <div class="chips" style="padding:12px 0 6px">${[['free',L3('ยังไม่ใช้','Unused','未使用')],['used',L3('ใช้แล้ว','Used','已使用')],['all',L3('ทั้งหมด','All','全部')]].map(([v,l])=>`<button class="chip ${CD.f===v?'on':''}" data-act="codeF" data-v="${v}">${l}</button>`).join('')}</div>
-    ${show.length?show.slice(0,200).map(x=>`<div class="row cdr"><span class="t"><b class="mono">${esc(codeShow(x.id))}</b><small>${x.days?x.days+' '+L3('วัน','days','天'):L3('ตลอดชีพ','lifetime','永久')}${x.note?' · '+esc(x.note):''} · ${x.used?L3('ใช้แล้ว ','used ','已用 ')+(x.at?ago(x.at):''):L3('ออกเมื่อ ','made ','生成于 ')+ago(x.createdAt)}</small></span>${x.used?'<span class="st approved">✓</span>':`<button class="btn sm ghost" data-act="codeCopy" data-c="${esc(x.id)}">${L3('คัดลอก','Copy','复制')}</button>`}</div>`).join(''):`<div class="empty">${L3('ยังไม่มีรหัส','No codes yet','暂无兑换码')}</div>`}</section>`;
+    ${show.length?show.slice(0,200).map(x=>`<div class="row cdr"><span class="t"><b class="mono">${esc(codeShow(x.id))}</b><small>${x.days?x.days+' '+L3('วัน','days','天'):L3('ตลอดชีพ','lifetime','永久')}${x.note?' · '+esc(x.note):''} · ${x.used?L3('ใช้แล้ว ','used ','已用 ')+(x.at?ago(x.at):''):L3('ออกเมื่อ ','made ','生成于 ')+ago(x.createdAt)}</small></span>${x.used?'<span class="st approved">✓</span>':`<span style="display:flex;gap:6px"><button class="btn sm ghost" data-act="codeCopy" data-c="${esc(x.id)}">${L3('คัดลอก','Copy','复制')}</button><button class="btn sm ghost" data-act="codeLink" data-c="${esc(x.id)}">${L3('ลิงก์','Link','链接')}</button></span>`}</div>`).join(''):`<div class="empty">${L3('ยังไม่มีรหัส','No codes yet','暂无兑换码')}</div>`}</section>`;
 }
 function codesAfter(){ const f=document.getElementById('lcF'),g=document.getElementById('cgF'); if(f&&!f.dataset.b){ f.dataset.b=1; f.onsubmit=async e=>{ e.preventDefault(); const v=Object.fromEntries(new FormData(f));
     const o={price:Math.max(0,Math.min(100000,num(v.price))),term:String(v.term||'').slice(0,30),pp:String(v.pp||'').replace(/\D/g,'').slice(0,13),line:String(v.line||'').trim().slice(0,120),at:Date.now()};
     try{ await api.set('lconf','main',o); toast(L3('บันทึกแล้ว','Saved','已保存'),'ok'); }catch(x){ toast(L3('บันทึกไม่ได้','Could not save','保存失败'),'err'); } }; }
-  if(g&&!g.dataset.b){ g.dataset.b=1; g.onsubmit=async e=>{ e.preventDefault(); const v=Object.fromEntries(new FormData(g)),n=Math.max(1,Math.min(50,Math.round(num(v.n))||1)),days=[0,30,90,365].includes(+v.d)?+v.d:0,A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',made=[];
-    for(let k=0;k<n;k++){ const r=crypto.getRandomValues(new Uint32Array(10)); let id='XD'; for(let i=0;i<10-2;i++) id+=A[r[i]%A.length]; made.push(id); await api.set('codes',id,{used:false,days,note:String(v.note||'').slice(0,60),createdAt:Date.now()}); }
+  if(g&&!g.dataset.b){ g.dataset.b=1; g.onsubmit=async e=>{ e.preventDefault(); const v=Object.fromEntries(new FormData(g)),n=Math.max(1,Math.min(50,Math.round(num(v.n))||1)),days=[0,30,90,365].includes(+v.d)?+v.d:0;
+    let made=[]; try{ made=await mkCodes(n,days,v.note); }catch(x){ toast(L3('ออกรหัสไม่สำเร็จ','Could not make the codes','生成失败'),'err'); return; }
     CD.f='free'; render(); const t=made.map(codeShow).join('\n'); try{ await navigator.clipboard.writeText(t); }catch(x){}
     toast(L3(`ออกรหัส ${n} รหัสแล้ว และคัดลอกไว้ให้`,`Made ${n} code(s) and copied them`,`已生成 ${n} 个并复制`),'ok'); }; } }
 /* HSK table state and flashcards (English + Chinese) with picture, reading and meaning */
@@ -5945,6 +5961,11 @@ const ACT={
   zhGo:d=>{ ZS.tab=d.v; ls.set('zh-tab',d.v); view='zh'; history.pushState({v:view},''); render(); scrollTo(0,0); },
   payOpen:()=>paySheet(),
   codeF:d=>{ CD.f=d.v; render(); },
+  codeLink:async d=>{ const t=giftMsg(d.c); try{ await navigator.clipboard.writeText(t); toast(L3('คัดลอกข้อความพร้อมลิงก์แล้ว','Message with link copied','已复制带链接的消息'),'ok'); }catch(e){ prompt('Link',t); } },
+  tgMake:async(d,el)=>{ if(!isAdmin()) return; const inp=document.getElementById('tgN'),n=Math.max(1,Math.min(30,Math.round(num(inp&&inp.value))||12)); if(el) el.disabled=true;
+    try{ const made=await mkCodes(n,0,TG_NOTE); CD.f='free'; render(); const t=made.map((id,i)=>`#${i+1}\n`+giftMsg(id)).join('\n\n────────\n\n');
+      try{ await navigator.clipboard.writeText(t); toast(L3(`ออกรหัส Pro ถาวร ${n} รหัส และคัดลอกข้อความไว้แล้ว ส่งให้คนละ 1 ข้อความ`,`Made ${n} lifetime codes and copied the messages: one per person`,`已生成 ${n} 个并复制`),'ok'); }catch(e){ prompt('Codes',t); } }
+    catch(x){ toast(L3('ออกรหัสไม่สำเร็จ','Could not make the codes','生成失败'),'err'); } if(el) el.disabled=false; },
   codeCopy:async d=>{ try{ await navigator.clipboard.writeText(codeShow(d.c)); toast(L3('คัดลอกรหัสแล้ว','Code copied','已复制'),'ok'); }catch(e){ prompt('Code',codeShow(d.c)); } },
   hsSet:d=>{ const N=Math.ceil(HSK[HS.lv].length/50); HS.set=(HS.set+(+d.d)+N)%N; HS.q=''; render(); },
   hsOpen:()=>{ ZS.tab='hsk'; ls.set('zh-tab','hsk'); view='zh'; history.pushState({v:view},''); render(); scrollTo(0,0); },
