@@ -2156,7 +2156,7 @@ const Demo = {
   redeem(code){ this.sync(); const c=(this.d.codes||[]).find(x=>x.id===code); if(!c) return Promise.reject({code:'bad'}); if(c.used) return Promise.reject({code:'used'});
     const now=Date.now(),me=this.meId,P=this.d.pro=this.d.pro||[],cur=P.find(x=>x.id===me),base=cur&&cur.until>now?cur.until:now,life=!c.days||(cur&&cur.until===0);
     Object.assign(c,{used:true,by:me,at:now}); const r={id:me,code,at:now,until:life?0:base+c.days*864e5}; if(cur) Object.assign(cur,r); else P.push(r); this.persist(); this.emit(); return Promise.resolve(); },
-  watch(col,f,cb){ const l=()=>cb((this.d[col]||[]).filter(r=>f.every(x=>r[x[0]]===x[2])).map(r=>({...r}))); this.ls.push(l); setTimeout(l,0); return ()=>{ this.ls=this.ls.filter(x=>x!==l); }; },
+  watch(col,f,cb){ const l=()=>cb((this.d[col]||[]).filter(r=>f.every(x=>x[1]==='in'?x[2].includes(r[x[0]]):r[x[0]]===x[2])).map(r=>({...r}))); this.ls.push(l); setTimeout(l,0); return ()=>{ this.ls=this.ls.filter(x=>x!==l); }; },
   add(col,o){ this.sync(); const id=uid(); (this.d[col]=this.d[col]||[]).push({id,...o}); this.persist(); this.emit(); return Promise.resolve({id}); },
   set(col,id,o){ if(o&&o.at===SRV_NOW) o={...o,at:Date.now()}; this.sync(); const a=this.d[col]=this.d[col]||[],i=a.findIndex(x=>x.id===id),r={id,...JSON.parse(JSON.stringify(o))}; if(i<0) a.push(r); else a[i]=r; this.persist(); this.emit(); return Promise.resolve(); },
   get(col,id){ const r=(this.d[col]||[]).find(x=>x.id===id); return Promise.resolve(r?JSON.parse(JSON.stringify(r)):null); },
@@ -2282,9 +2282,9 @@ function startSubs(){
   const me=T.me,adm=isAdmin(),lead=me.role==='lead';
   if(LEARN){ subs.push(api.watchDoc('pro',me.uid,d=>{ const was=isPro(); T.pro=d; if(!was&&isPro()&&T.slip) toast(L3('สลิปผ่านแล้ว ปลดล็อก Pro เรียบร้อย 🎉','Slip approved: Pro unlocked 🎉','付款已确认，Pro 已解锁 🎉'),'ok'); rr(); })); subs.push(api.watchDoc('slips',me.uid,d=>{ const was=T.slip&&T.slip.status; T.slip=d; if(was==='wait'&&d&&d.status==='no') toast(L3('สลิปไม่ผ่าน: ','Slip not approved: ','付款截图未通过：')+(whyTxt(d.why)||L3('ดูรายละเอียดในหน้าปลดล็อก Pro','see Unlock Pro','请查看解锁 Pro')),'err'); rr(); })); if(adm) subs.push(api.watch('slips',[['status','==','wait']],r=>{ T.slips=r; rr(); })); subs.push(api.watchDoc('lconf','main',d=>{ T.lconf=d||{}; rr(); })); if(adm) subs.push(api.watch('codes',[],r=>{ T.codes=r; rr(); })); }
   if(me.role==='pending'||LEARN){ T.users=[]; T.tasks=[]; T.leaves=[]; T.ots=[]; T.away=[]; T.swaps=[]; T.posts={}; T.chat={}; T.loaded={tasks:1,leaves:1,ots:1,posts:1,chat:1};
-    subs.push(api.watch('scores',[['week','==',weekKey()]],r=>{ T.scores=r; rr(); }));
-    subs.push(api.watch('rscores',[['week','==',weekKey()]],r=>{ T.rscores=r; rr(); }));
-    subs.push(api.watch('xp',[['wk','==',weekKey()]],r=>{ T.xps=r; rr(); })); xpLoad(); return; }
+    subs.push(api.watch('scores',[['week','in',lbKeys()]],r=>{ T.scores=r; rr(); }));
+    subs.push(api.watch('rscores',[['week','in',lbKeys()]],r=>{ T.rscores=r; rr(); }));
+    subs.push(api.watch('xp',[['wk','in',lbKeys()]],r=>{ T.xps=r; rr(); })); xpLoad(); return; }
   const teamF=adm?[]:[['team','==',me.team]];
   const ownF=adm?[]:lead?[['team','==',me.team]]:[['uid','==',me.uid]];
   T.posts={}; T.chat={};
@@ -2296,9 +2296,9 @@ function startSubs(){
   subs.push(api.watch('machines',teamF,r=>{ T.machines=r; T.loaded.machines=1; rr(); }));
   subs.push(api.watch('repairs',teamF,r=>{ repAlert(r); T.repairs=r; T.loaded.repairs=1; rr(); }));
   subs.push(api.watch('swaps',teamF,r=>{ T.swaps=r; rr(); }));
-  subs.push(api.watch('scores',[['week','==',weekKey()]],r=>{ T.scores=r; rr(); }));
-  subs.push(api.watch('rscores',[['week','==',weekKey()]],r=>{ T.rscores=r; rr(); }));
-  subs.push(api.watch('xp',[['wk','==',weekKey()]],r=>{ T.xps=r; rr(); })); xpLoad();
+  subs.push(api.watch('scores',[['week','in',lbKeys()]],r=>{ T.scores=r; rr(); }));
+  subs.push(api.watch('rscores',[['week','in',lbKeys()]],r=>{ T.rscores=r; rr(); }));
+  subs.push(api.watch('xp',[['wk','in',lbKeys()]],r=>{ T.xps=r; rr(); })); xpLoad();
   subs.push(api.watch('settings',[],r=>{ T.settings={}; r.forEach(x=>T.settings[x.id]=x); rr(); }));
   ['posts','chat'].forEach(col=>{
     if(adm) subs.push(api.watch(col,[],r=>{ feedAlert(col,'a',r); T[col]={a:r}; T.loaded[col]=1; rr(); }));
@@ -2425,7 +2425,7 @@ function render(){
   const V={decks:vDecks,deck:vDeck,arc:vArc,gmem:vGmem,gta:vGta,gtf:vGtf,unit:vUnit,start:vStart,pics:vPics,nums:vNums,tones:vTones,hanzi:vHanzi,hskr:vHskR,hskrp:vHskRP,gram:vGram,gramp:vGramP,listen:vListen,sbuild:vSbuild,toeic:vToeic,spell:vSpell,abc:vAbc,talk:vTalk,talkp:vTalkP,codes:vCodes,slips:vSlips,phrase:vPhrase,phrasel:vPhraseL,account:vAccount,hskx:vHskX,flash:vFlash,wordle:vWordle,otdash:vOtDash,exam:vExam,quiz:vQuiz,team:vTeam,game:vGame,stories:vStories,story:vStory,free:vFree,home:vHome,tasks:vTasks,chat:vChat,money:vMoney,more:vMore,leave:vLeave,leavetab:vLeaveTab,party:vParty,room:vRoom,c4local:vC4Local,draw:vDraw,quotes:vQuotes,quote:vQuote,g2048:v2048,planner:vPlanner,repair:vRepair,machine:vMachine,speed:vSpeed,riddle:vRiddle,match:vMatch,dash:vDash,zh:vZh,zhgame:vZhGame,zhlesson:vZhLesson,zhstory:vZhStory,ot:vOt,posts:vPosts,approve:vApprove,members:vMembers};
   const keepBottom = view==='chat' && (innerHeight+scrollY >= document.body.scrollHeight-120 || render.lastView!=='chat');
   if(view==='chat'&&room) ls.set('seen-'+room,String(Date.now()));
-  let html=(V[view]||vHome)(); { const vl=vxLangOf(view); if(vl&&html.includes('</header>')) html=html.replace('</header>','</header>'+vxBar(vl,view==='toeic')); } if(render.lastView===view&&main.firstChild&&!render.full) morph(main,html); else main.innerHTML=html; render.full=false; main.classList.toggle('anim',render.lastView!==view); try{ if(view==='draw'||view==='room') drawAfter(); if(view==='otdash') odFilter(OD.q); if(view==='codes') codesAfter(); if(LEARN&&!isPro()) main.querySelectorAll('[data-act]').forEach(el=>{ if(locked(el.dataset.act,el.dataset)) el.classList.add('lk'); }); }catch(e){}
+  let html; try{ html=(V[view]||vHome)(); }catch(e){ console.error('view',view,e); html=`<section class="card" style="margin-top:24px"><p>${L3('หน้านี้แสดงไม่ได้ชั่วคราว ลองกลับหน้าแรกแล้วเปิดใหม่','This screen could not be shown. Go home and try again','此页面暂时无法显示')}</p><button class="btn full" data-act="go" data-v="home">${L3('กลับหน้าแรก','Home','首页')}</button></section>`; } { const vl=vxLangOf(view); if(vl&&html.includes('</header>')) html=html.replace('</header>','</header>'+vxBar(vl,view==='toeic')); } if(render.lastView===view&&main.firstChild&&!render.full) morph(main,html); else main.innerHTML=html; render.full=false; main.classList.toggle('anim',render.lastView!==view); try{ if(view==='draw'||view==='room') drawAfter(); if(view==='otdash') odFilter(OD.q); if(view==='codes') codesAfter(); if(LEARN&&!isPro()) main.querySelectorAll('[data-act]').forEach(el=>{ if(locked(el.dataset.act,el.dataset)) el.classList.add('lk'); }); }catch(e){}
   if(render.lastView!==view){ main.classList.remove('enter'); void main.offsetWidth; main.classList.add('enter'); }
   const qi=$('#qIn'); if(qi&&qv){ qi.value=qv; } if(qi&&qf) qi.focus();
   nav.hidden=false;
@@ -3366,7 +3366,7 @@ function vArc(){
 function arcStart(){ arcStop(); const F=()=>document.getElementById('arcF');
   ARC.r={score:0,hits:0,lives:3,items:[],last:performance.now(),acc:99,over:false,raf:0,missed:[],q:null,qt:0};
   render.full=true; render(); const inp=document.getElementById('arcIn'); if(inp) inp.focus();
-  if(ARC.mode==='meteor') arcMeteor();
+  if(ARC.mode==='meteor') arcMeteor(0);
   const loop=t=>{ const R=ARC.r; if(!R||R.over||view!=='arc') return; const f=F(); if(!f){ R.raf=requestAnimationFrame(loop); return; }
     const dt=Math.min(.05,(t-R.last)/1000); R.last=t; const H=f.clientHeight,lvl=1+Math.floor(R.hits/6);
     if(ARC.mode!=='meteor'){ R.acc+=dt; const gap=Math.max(1.05,2.6-lvl*.18); if(R.acc>gap&&R.items.length<5){ R.acc=0; arcSpawn(f); } }
@@ -3377,7 +3377,7 @@ function arcStart(){ arcStop(); const F=()=>document.getElementById('arcF');
 function arcStop(){ if(ARC.r&&ARC.r.raf) cancelAnimationFrame(ARC.r.raf); }
 function arcSpawn(f){ const R=ARC.r,P=arcPool(),used=new Set(R.items.map(i=>arcAns(i.w))); let w; for(let k=0;k<8;k++){ w=P[Math.floor(Math.random()*P.length)]; if(!used.has(arcAns(w))) break; }
   const el=document.createElement('div'); el.className='arcI'; el.innerHTML=arcLabel(w); el.style.left=(12+Math.random()*76)+'%'; f.appendChild(el); R.items.push({w,el,y:-10}); }
-function arcMeteor(){ const R=ARC.r,f=document.getElementById('arcF'),b=document.getElementById('arcB'); if(!f||!b) return setTimeout(arcMeteor,50);
+function arcMeteor(n){ const R=ARC.r; if(view!=='arc'||!R||R.over) return; const f=document.getElementById('arcF'),b=document.getElementById('arcB'); if(!f||!b) return (n||0)<40&&setTimeout(()=>arcMeteor((n||0)+1),50);
   const P=BEGIN.themes.flatMap(t=>t.w),w=P[Math.floor(Math.random()*P.length)],o=shuffle([w,...shuffle(P.filter(y=>y[0]!==w[0]&&y[1]!==w[1]&&y[2]!==w[2]&&y[4]!==w[4])).filter((y,i,A)=>A.findIndex(z=>z[1]===y[1]||z[2]===y[2])===i).slice(0,3)]);
   const el=document.createElement('div'); el.className='arcI met'; el.innerHTML=`<span class="ae">${w[0]}</span><small>${esc(w[4])}</small>`; el.style.left=(25+Math.random()*50)+'%'; f.appendChild(el);
   R.items=[{w,el,y:-20,o}]; b.innerHTML=o.map((x,k)=>`<button class="arcb c${k}" data-act="arcPick" data-k="${k}">${ARC.lang==='zh'?`<b lang="zh-CN">${esc(x[2])}</b><small>${esc(x[3])}</small>`:esc(x[1])}</button>`).join(''); }
@@ -3385,9 +3385,9 @@ function arcBoom(it,ok){ const f=document.getElementById('arcF'); it.el.classLis
   if(ok&&f&&ARC.mode==='shoot'){ const z=document.createElement('div'); z.className='arcZap'; const r=it.el.getBoundingClientRect(),fr=f.getBoundingClientRect(); const x=r.left+r.width/2-fr.left,y=r.top+r.height/2-fr.top,cx=fr.width/2,cy=fr.height;
     const len=Math.hypot(x-cx,cy-y),ang=Math.atan2(y-cy,x-cx)*180/Math.PI; z.style.cssText=`left:${cx}px;top:${cy}px;width:${len}px;transform:rotate(${ang}deg)`; f.appendChild(z); setTimeout(()=>z.remove(),220); } }
 function arcHUD(){ const R=ARC.r,s=document.getElementById('arcS'),l=document.getElementById('arcL'); if(s) s.textContent='⭐ '+R.score; if(l) l.textContent='❤️'.repeat(Math.max(0,R.lives))+'🖤'.repeat(3-Math.max(0,R.lives)); }
-function arcHit(it){ const R=ARC.r; R.items=R.items.filter(x=>x!==it); R.hits++; R.score+=10+Math.floor(R.hits/6)*5; arcBoom(it,true); arcHUD(); sayL(ARC.lang==='zh'?it.w[2]:it.w[1],ARC.lang); if(ARC.mode==='meteor') setTimeout(arcMeteor,420); }
+function arcHit(it){ const R=ARC.r; R.items=R.items.filter(x=>x!==it); R.hits++; R.score+=10+Math.floor(R.hits/6)*5; arcBoom(it,true); arcHUD(); sayL(ARC.lang==='zh'?it.w[2]:it.w[1],ARC.lang); if(ARC.mode==='meteor') setTimeout(()=>arcMeteor(),420); }
 function arcMiss(it){ const R=ARC.r; R.items=R.items.filter(x=>x!==it); R.lives--; R.missed.push(it.w); arcBoom(it,false); arcHUD(); if(navigator.vibrate) try{ navigator.vibrate(80); }catch(e){}
-  if(R.lives<=0) return arcEnd(); if(ARC.mode==='meteor') setTimeout(arcMeteor,420); }
+  if(R.lives<=0) return arcEnd(); if(ARC.mode==='meteor') setTimeout(()=>arcMeteor(),420); }
 function arcEnd(){ const R=ARC.r; R.over=true; arcStop(); const k='arc-'+ARC.mode+'-'+ARC.lang; if(R.score>+(ls.get(k)||0)){ ls.set(k,String(R.score)); R.rec=true; } if(R.hits>=8&&onceToday(k)) addXP(10,ARCM[ARC.mode][1]); render.full=true; render(); }
 document.addEventListener('input',e=>{ if(e.target.id!=='arcIn'||!ARC.r||ARC.r.over) return; const v=ARC.lang==='zh'?pyPlain(e.target.value):e.target.value.trim().toLowerCase(); if(!v) return;
   const it=ARC.r.items.find(x=>arcAns(x.w)===v); if(it){ arcHit(it); e.target.value=''; } });
@@ -4364,7 +4364,7 @@ function addXP(n,why){
   if(!T.me||!(n>0)) return; n=Math.round(n); const td=todayK(),w=weekKey(),lv0=lvOf(XP.xp);
   if(XP.day!==td){ XP.day=td; XP.today=0; }
   if(XP.last!==td){ XP.streak=XP.last===yday()?XP.streak+1:1; XP.last=td; XP.best=Math.max(XP.best,XP.streak); if(XP.streak>1) setTimeout(()=>toast(L3(`🔥 เล่นต่อเนื่อง ${XP.streak} วัน`,`🔥 ${XP.streak}-day streak`,`🔥 连续 ${XP.streak} 天`),'ok'),900); }
-  if(XP.wk!==w){ XP.wk=w; XP.wkxp=0; }
+  if(XP.wk!==w){ if(!inMonth(XP.wk)) XP.wkxp=0; XP.wk=w; } // points from an earlier week of this month carry into the month
   XP.xp+=n; XP.today+=n; XP.wkxp+=n; ls.set(xpKey(),JSON.stringify(XP)); xpPop(n);
   const lv=lvOf(XP.xp); if(lv>lv0) setTimeout(()=>toast(`⬆️ เลเวลอัป! Lv.${lv} · ${tr(lvTitle(lv))}`,'ok'),700);
   xpSave();
@@ -4386,8 +4386,8 @@ function xpCard(full){
   <p class="note" style="margin-bottom:0">ได้ XP จากทุกเกม ข้อสอบ นิทาน และฝึกพูด · เล่นทุกวันเพื่อรักษาไฟ 🔥</p>`:''}</section>`;
 }
 function xpBoard(){
-  const w=weekKey(); let L=T.xps.filter(x=>x.wk===w); const mine=L.find(x=>x.uid===T.me.uid);
-  if(XP.wk===w&&XP.wkxp>0){ if(mine) mine.wkxp=Math.max(num(mine.wkxp),XP.wkxp); else L.push({uid:T.me.uid,name:T.me.name,team:T.me.team,wkxp:XP.wkxp,xp:XP.xp}); }
+  const w=weekKey(); let L=T.xps.filter(x=>inMonth(x.wk)).map(x=>({...x})); const mine=L.find(x=>x.uid===T.me.uid);
+  if(inMonth(XP.wk)&&XP.wkxp>0){ if(mine) mine.wkxp=Math.max(num(mine.wkxp),XP.wkxp); else L.push({uid:T.me.uid,name:T.me.name,team:T.me.team,wkxp:XP.wkxp,xp:XP.xp}); }
   L=L.filter(x=>num(x.wkxp)>0).sort((a,b)=>num(b.wkxp)-num(a.wkxp)); const me=L.findIndex(x=>x.uid===T.me.uid);
   const medal=i=>`<span class="rk ${i<3?'r'+(i+1):''}">${i+1}</span>`;
   return `<section class="card"><div class="hd"><h2>🏆 <span>อันดับ XP เดือนนี้</span></h2><small class="note" style="margin:0">${me>=0?'คุณอยู่อันดับ '+(me+1):''}</small></div>
@@ -5130,6 +5130,9 @@ async function buildXlsx(m){
 /* ================= word game leaderboard ================= */
 // leaderboards run per calendar month; the key is the month's first day (fits the same field and doc ids as before)
 const weekKey = () => { const d=new Date(); return ymd(new Date(d.getFullYear(),d.getMonth(),1)); };
+// keys that belong to this month's board: the month key plus weekly keys (Mondays) from this month, saved before boards went monthly
+const lbKeys = () => { const d=new Date(),y=d.getFullYear(),m=d.getMonth(),k=new Set([ymd(new Date(y,m,1))]); for(let i=1;i<=31;i++){ const x=new Date(y,m,i); if(x.getMonth()!==m) break; if(x.getDay()===1) k.add(ymd(x)); } return [...k]; };
+const inMonth = k => lbKeys().includes(k);
 let scoreT=null;
 function myWeekScore(){ const s=T.scores.find(x=>x.uid===T.me.uid&&x.week===weekKey()); return s?{score:num(s.score),words:num(s.words)}:{score:0,words:0}; }
 function pushScore(add){
@@ -5145,8 +5148,10 @@ function rPush(add){
 function board(kind){
   const R=kind==='riddle',src=R?T.rscores:T.scores,wkS=R?RG.wk:G.wk;
   const w=weekKey(),mine=wkS&&wkS.week===w?wkS:null;
-  let L=src.filter(s=>s.week===w).map(s=>s.uid===T.me.uid&&mine?{...s,score:mine.score,words:mine.words}:s);
-  if(mine&&!L.find(s=>s.uid===T.me.uid)) L.push({uid:T.me.uid,name:T.me.name,team:T.me.team,score:mine.score,words:mine.words});
+  let L0=src.filter(s=>inMonth(s.week)).map(s=>s.uid===T.me.uid&&s.week===w&&mine?{...s,score:mine.score,words:mine.words}:s);
+  if(mine&&!L0.find(s=>s.uid===T.me.uid&&s.week===w)) L0.push({uid:T.me.uid,name:T.me.name,team:T.me.team,week:w,score:mine.score,words:mine.words});
+  const by={}; for(const s of L0){ const o=by[s.uid]||(by[s.uid]={uid:s.uid,name:s.name,team:s.team,score:0,words:0}); o.score+=num(s.score); o.words+=num(s.words); if(s.week===w){ o.name=s.name; o.team=s.team; } }
+  let L=Object.values(by);
   L.sort((a,b)=>num(b.score)-num(a.score)); const me=L.findIndex(s=>s.uid===T.me.uid);
   const medal=i=>i<3?`<span class="rk r${i+1}">${i+1}</span>`:`<span class="rk">${i+1}</span>`;
   return `<section class="card"><div class="hd"><h2>🏆 <span>อันดับเดือนนี้</span></h2><small class="note" style="margin:0">${me>=0?'คุณอยู่อันดับ '+(me+1):''}</small></div>
