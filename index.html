@@ -1655,6 +1655,12 @@ const D = {
 'เกมใหม่':['New game','新游戏'],
 'ปัดรวมตัวเลขให้ถึง 2048 เกมฝึกสมองสุดฮิต':['Swipe to merge numbers up to 2048','滑动合并数字到 2048'],
 'เลเวลอัป!':['Level up!','升级了！'],
+'ยังไม่มีใครเก็บ XP เดือนนี้':['No XP earned this month yet','本月还没有人获得 XP'],
+'อันดับ XP เดือนนี้':['XP ranking this month','本月 XP 排行'],
+'อันดับเดือนนี้':["This month's ranking",'本月排行'],
+'ยังไม่มีใครเล่นเดือนนี้ ทายถูกข้อแรกขึ้นอันดับ 1 เลย':['Nobody has played this month. Get one right to take #1!','本月还没人玩，答对一题就是第一！'],
+'แสดงเฉพาะ 3 อันดับแรก (ท็อป 3) · รีเซ็ตทุกวันที่ 1 ของเดือน':['Top 3 only · resets on the 1st of each month','仅显示前三名 · 每月 1 日重置'],
+'แสดงเฉพาะ 3 อันดับแรก (ท็อป 3) · รีเซ็ตทุกวันที่ 1 ของเดือน · คะแนนรวมทุกทีม':['Top 3 only · resets on the 1st of each month · all teams','仅显示前三名 · 每月 1 日重置 · 所有团队'],
 'ยังไม่มีใครเก็บ XP สัปดาห์นี้':['No XP earned this week yet','本周还没有人获得 XP'],
 'อันดับ XP สัปดาห์นี้':['XP ranking this week','本周 XP 排行'],
 'ได้ XP จากทุกเกม ข้อสอบ นิทาน และฝึกพูด · เล่นทุกวันเพื่อรักษาไฟ 🔥':['Earn XP from every game, exam, story and speaking lesson · play daily to keep your 🔥','玩游戏、做测验、读故事、练口语都能得 XP · 每天玩保持 🔥'],
@@ -4384,9 +4390,9 @@ function xpBoard(){
   if(XP.wk===w&&XP.wkxp>0){ if(mine) mine.wkxp=Math.max(num(mine.wkxp),XP.wkxp); else L.push({uid:T.me.uid,name:T.me.name,team:T.me.team,wkxp:XP.wkxp,xp:XP.xp}); }
   L=L.filter(x=>num(x.wkxp)>0).sort((a,b)=>num(b.wkxp)-num(a.wkxp)); const me=L.findIndex(x=>x.uid===T.me.uid);
   const medal=i=>`<span class="rk ${i<3?'r'+(i+1):''}">${i+1}</span>`;
-  return `<section class="card"><div class="hd"><h2>🏆 อันดับ XP สัปดาห์นี้</h2><small class="note" style="margin:0">${me>=0?'คุณอยู่อันดับ '+(me+1):''}</small></div>
-  ${L.length?L.slice(0,3).map((x,i)=>`<div class="row lb ${x.uid===T.me.uid?'me':''}">${medal(i)}${av(userOf(x.uid)||x,'sm')}<span class="t"><b>${esc(nm(x.uid,x.name))}</b><small>Lv.${lvOf(num(x.xp))}${x.team?' · '+esc(x.team):''}</small></span><b class="num">${num(x.wkxp)}</b></div>`).join(''):'<div class="empty">ยังไม่มีใครเก็บ XP สัปดาห์นี้</div>'}
-  <p class="note">แสดงเฉพาะ 3 อันดับแรก (ท็อป 3) · รีเซ็ตทุกวันจันทร์</p></section>`;
+  return `<section class="card"><div class="hd"><h2>🏆 <span>อันดับ XP เดือนนี้</span></h2><small class="note" style="margin:0">${me>=0?'คุณอยู่อันดับ '+(me+1):''}</small></div>
+  ${L.length?L.slice(0,3).map((x,i)=>`<div class="row lb ${x.uid===T.me.uid?'me':''}">${medal(i)}${av(userOf(x.uid)||x,'sm')}<span class="t"><b>${esc(nm(x.uid,x.name))}</b><small>Lv.${lvOf(num(x.xp))}${x.team?' · '+esc(x.team):''}</small></span><b class="num">${num(x.wkxp)}</b></div>`).join(''):'<div class="empty">ยังไม่มีใครเก็บ XP เดือนนี้</div>'}
+  <p class="note">แสดงเฉพาะ 3 อันดับแรก (ท็อป 3) · รีเซ็ตทุกวันที่ 1 ของเดือน</p></section>`;
 }
 
 /* 2048 */
@@ -5122,7 +5128,8 @@ async function buildXlsx(m){
 }
 
 /* ================= word game leaderboard ================= */
-const weekKey = () => wk(new Date());
+// leaderboards run per calendar month; the key is the month's first day (fits the same field and doc ids as before)
+const weekKey = () => { const d=new Date(); return ymd(new Date(d.getFullYear(),d.getMonth(),1)); };
 let scoreT=null;
 function myWeekScore(){ const s=T.scores.find(x=>x.uid===T.me.uid&&x.week===weekKey()); return s?{score:num(s.score),words:num(s.words)}:{score:0,words:0}; }
 function pushScore(add){
@@ -5142,9 +5149,9 @@ function board(kind){
   if(mine&&!L.find(s=>s.uid===T.me.uid)) L.push({uid:T.me.uid,name:T.me.name,team:T.me.team,score:mine.score,words:mine.words});
   L.sort((a,b)=>num(b.score)-num(a.score)); const me=L.findIndex(s=>s.uid===T.me.uid);
   const medal=i=>i<3?`<span class="rk r${i+1}">${i+1}</span>`:`<span class="rk">${i+1}</span>`;
-  return `<section class="card"><div class="hd"><h2>🏆 อันดับสัปดาห์นี้</h2><small class="note" style="margin:0">${me>=0?'คุณอยู่อันดับ '+(me+1):''}</small></div>
-  ${L.length?L.slice(0,3).map((s,i)=>`<div class="row lb ${s.uid===T.me.uid?'me':''}">${medal(i)}<span class="t"><b>${esc(nm(s.uid,s.name))}</b><small>${esc(s.team||'')} · ${num(s.words)} ${R?'ข้อ':'คำ'}</small></span><b class="num">${num(s.score)}</b></div>`).join(''):'<div class="empty">ยังไม่มีใครเล่นสัปดาห์นี้ ทายถูกข้อแรกขึ้นอันดับ 1 เลย</div>'}
-  <p class="note">แสดงเฉพาะ 3 อันดับแรก (ท็อป 3) · รีเซ็ตทุกวันจันทร์ · คะแนนรวมทุกทีม</p></section>`;
+  return `<section class="card"><div class="hd"><h2>🏆 <span>อันดับเดือนนี้</span></h2><small class="note" style="margin:0">${me>=0?'คุณอยู่อันดับ '+(me+1):''}</small></div>
+  ${L.length?L.slice(0,3).map((s,i)=>`<div class="row lb ${s.uid===T.me.uid?'me':''}">${medal(i)}<span class="t"><b>${esc(nm(s.uid,s.name))}</b><small>${esc(s.team||'')} · ${num(s.words)} ${R?'ข้อ':'คำ'}</small></span><b class="num">${num(s.score)}</b></div>`).join(''):'<div class="empty">ยังไม่มีใครเล่นเดือนนี้ ทายถูกข้อแรกขึ้นอันดับ 1 เลย</div>'}
+  <p class="note">แสดงเฉพาะ 3 อันดับแรก (ท็อป 3) · รีเซ็ตทุกวันที่ 1 ของเดือน · คะแนนรวมทุกทีม</p></section>`;
 }
 
 /* ================= chat photos and reactions ================= */
