@@ -4384,9 +4384,9 @@ function xpBoard(){
   if(XP.wk===w&&XP.wkxp>0){ if(mine) mine.wkxp=Math.max(num(mine.wkxp),XP.wkxp); else L.push({uid:T.me.uid,name:T.me.name,team:T.me.team,wkxp:XP.wkxp,xp:XP.xp}); }
   L=L.filter(x=>num(x.wkxp)>0).sort((a,b)=>num(b.wkxp)-num(a.wkxp)); const me=L.findIndex(x=>x.uid===T.me.uid);
   const medal=i=>`<span class="rk ${i<3?'r'+(i+1):''}">${i+1}</span>`;
-  return `<section class="card"><div class="hd"><h2>อันดับ XP สัปดาห์นี้</h2><small class="note" style="margin:0">${me>=0?'คุณอยู่อันดับ '+(me+1):''}</small></div>
-  ${L.length?L.slice(0,10).map((x,i)=>`<div class="row lb ${x.uid===T.me.uid?'me':''}">${medal(i)}${av(userOf(x.uid)||x,'sm')}<span class="t"><b>${esc(nm(x.uid,x.name))}</b><small>Lv.${lvOf(num(x.xp))}${x.team?' · '+esc(x.team):''}</small></span><b class="num">${num(x.wkxp)}</b></div>`).join(''):'<div class="empty">ยังไม่มีใครเก็บ XP สัปดาห์นี้</div>'}
-  <p class="note">รีเซ็ตทุกวันจันทร์</p></section>`;
+  return `<section class="card"><div class="hd"><h2>🏆 อันดับ XP สัปดาห์นี้</h2><small class="note" style="margin:0">${me>=0?'คุณอยู่อันดับ '+(me+1):''}</small></div>
+  ${L.length?L.slice(0,3).map((x,i)=>`<div class="row lb ${x.uid===T.me.uid?'me':''}">${medal(i)}${av(userOf(x.uid)||x,'sm')}<span class="t"><b>${esc(nm(x.uid,x.name))}</b><small>Lv.${lvOf(num(x.xp))}${x.team?' · '+esc(x.team):''}</small></span><b class="num">${num(x.wkxp)}</b></div>`).join(''):'<div class="empty">ยังไม่มีใครเก็บ XP สัปดาห์นี้</div>'}
+  <p class="note">แสดงเฉพาะ 3 อันดับแรก (ท็อป 3) · รีเซ็ตทุกวันจันทร์</p></section>`;
 }
 
 /* 2048 */
@@ -5142,9 +5142,9 @@ function board(kind){
   if(mine&&!L.find(s=>s.uid===T.me.uid)) L.push({uid:T.me.uid,name:T.me.name,team:T.me.team,score:mine.score,words:mine.words});
   L.sort((a,b)=>num(b.score)-num(a.score)); const me=L.findIndex(s=>s.uid===T.me.uid);
   const medal=i=>i<3?`<span class="rk r${i+1}">${i+1}</span>`:`<span class="rk">${i+1}</span>`;
-  return `<section class="card"><div class="hd"><h2>อันดับสัปดาห์นี้</h2><small class="note" style="margin:0">${me>=0?'คุณอยู่อันดับ '+(me+1):''}</small></div>
-  ${L.length?L.slice(0,10).map((s,i)=>`<div class="row lb ${s.uid===T.me.uid?'me':''}">${medal(i)}<span class="t"><b>${esc(nm(s.uid,s.name))}</b><small>${esc(s.team||'')} · ${num(s.words)} ${R?'ข้อ':'คำ'}</small></span><b class="num">${num(s.score)}</b></div>`).join(''):'<div class="empty">ยังไม่มีใครเล่นสัปดาห์นี้ ทายถูกข้อแรกขึ้นอันดับ 1 เลย</div>'}
-  <p class="note">รีเซ็ตทุกวันจันทร์ · คะแนนรวมทุกทีม</p></section>`;
+  return `<section class="card"><div class="hd"><h2>🏆 อันดับสัปดาห์นี้</h2><small class="note" style="margin:0">${me>=0?'คุณอยู่อันดับ '+(me+1):''}</small></div>
+  ${L.length?L.slice(0,3).map((s,i)=>`<div class="row lb ${s.uid===T.me.uid?'me':''}">${medal(i)}<span class="t"><b>${esc(nm(s.uid,s.name))}</b><small>${esc(s.team||'')} · ${num(s.words)} ${R?'ข้อ':'คำ'}</small></span><b class="num">${num(s.score)}</b></div>`).join(''):'<div class="empty">ยังไม่มีใครเล่นสัปดาห์นี้ ทายถูกข้อแรกขึ้นอันดับ 1 เลย</div>'}
+  <p class="note">แสดงเฉพาะ 3 อันดับแรก (ท็อป 3) · รีเซ็ตทุกวันจันทร์ · คะแนนรวมทุกทีม</p></section>`;
 }
 
 /* ================= chat photos and reactions ================= */
