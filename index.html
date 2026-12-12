@@ -498,13 +498,16 @@ input:focus,select:focus,textarea:focus{border-color:var(--n2);box-shadow:0 0 0 
 /* login & splash */
 .login{background:#07060f}
 .login .hero{padding-top:calc(30px + env(safe-area-inset-top));padding-bottom:120px}
-.login .logo.gl{width:132px;height:132px;border-radius:26%;box-shadow:0 0 0 3px rgba(34,211,238,.6),0 0 40px rgba(168,85,247,.8);animation:spIn .7s cubic-bezier(.2,1.4,.4,1) both,float 4s 1s ease-in-out infinite}
+.login .logo.gl{width:132px;height:132px;border-radius:26%;box-shadow:0 0 0 3px rgba(34,211,238,.6),0 0 40px rgba(168,85,247,.8);}
 @keyframes float{50%{transform:translateY(-6px)}}
 h1.xd{font-size:36px;letter-spacing:1px}
-h1.xd span,.sp-name span{background:linear-gradient(90deg,var(--n1),var(--n2),var(--n3));-webkit-background-clip:text;background-clip:text;color:transparent;position:relative;display:inline-block;animation:glitch 3.5s infinite}
+h1.xd span,.sp-name span{background:linear-gradient(90deg,var(--n1),var(--n2),var(--n3));-webkit-background-clip:text;background-clip:text;color:transparent;position:relative;display:inline-block}
 @keyframes glitch{0%,92%,100%{transform:none;text-shadow:none}93%{transform:translate(-2px,1px);text-shadow:2px 0 var(--n3),-2px 0 var(--n1)}95%{transform:translate(2px,-1px);text-shadow:-2px 0 var(--n3),2px 0 var(--n1)}97%{transform:translate(-1px,0)}}
 .login .card{border:1px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(135deg,rgba(34,211,238,.7),rgba(168,85,247,.7),rgba(236,72,153,.6)) border-box}
-#splash{background:#07060f;transition:opacity .22s ease,visibility .22s}
+#splash{background:#07060f;transition:opacity .3s ease,visibility .3s}
+#splash .sp-logo{width:min(34vw,140px);filter:none;animation:none;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+#splash .sp-name{animation:none;font:700 26px/1 Prompt,sans-serif;letter-spacing:.5px;margin-top:14px;color:#fff}
+#splash .sp-name b{font-weight:700;color:#a5b4fc}
 .sp-logo{filter:drop-shadow(0 0 28px rgba(168,85,247,.8)) drop-shadow(0 0 12px rgba(34,211,238,.6))}
 .sp-name{font-family:"Chakra Petch",Prompt,sans-serif;letter-spacing:1px}
 .sp-bar{background:rgba(255,255,255,.1);box-shadow:0 0 12px -2px var(--n2)}
@@ -929,9 +932,7 @@ i.d1{background:radial-gradient(circle at 35% 30%,#fca5a5,#ef4444 55%,#991b1b);b
 <div id="splash" role="status" aria-label="กำลังโหลด XD Learn">
   <img class="sp-logo" src="learn-icon.svg" alt="" style="border-radius:26%">
 
-  <div class="sp-name">XD<span>Learn</span></div>
-  <div class="sp-sub">อังกฤษ · จีน · HSK · เกมคำศัพท์</div>
-  <div class="sp-bar"><i></i></div>
+  <div class="sp-name">XD <b>Learn</b></div>
 </div>
 <div class="wrap" id="main"></div>
 <div class="composer" id="composer"><label class="cpic" aria-label="ส่งรูป"><svg class="i"><use href="#i-img"/></svg><input type="file" accept="image/*" id="msgPic"></label><input id="msgIn" maxlength="1000" placeholder="พิมพ์ข้อความ…" aria-label="ข้อความ" autocomplete="off"><button id="msgSend" aria-label="ส่ง"><svg class="i"><use href="#i-send"/></svg></button></div>
@@ -2260,7 +2261,7 @@ const nm = (id,f) => { const u=T.users.find(x=>x.id===id); return u?u.name:(f||'
 const teams = () => [...new Set(T.users.map(u=>u.team).filter(Boolean))];
 
 function onMe(me){
-  T.booted=true; T.me=me;
+  if(!T.booted) T.bootAt=Date.now(); T.booted=true; T.me=me;
   if(!me){ subs.forEach(u=>u()); subs=[]; subKey=''; rr(); return; }
   const k=me.uid+'|'+me.role+'|'+me.team;
   if(me.uid!==mUid){ mUid=me.uid; PIN.ok=false; moneyLoaded=false; moneyReady=false;
@@ -2280,11 +2281,11 @@ function startSubs(){
   if(T.me&&T.me.uid&&T.me.uid!==LSU){ try{ localStorage.setItem('xl:last-uid',T.me.uid); }catch(e){} location.reload(); return; }
   subs.forEach(u=>u()); subs=[]; seenTasks=null; SEEN={}; RG.wk=null; PL.uid=''; if(MN.un){ MN.un(); MN.un=null; } MN.mid=null; T.loaded={}; Object.values(SH.subs).forEach(u=>u()); SH.subs={}; SH.docs={}; G.wk=null;
   const me=T.me,adm=isAdmin(),lead=me.role==='lead';
-  if(LEARN){ subs.push(api.watchDoc('pro',me.uid,d=>{ const was=isPro(); T.pro=d; if(!was&&isPro()&&T.slip) toast(L3('สลิปผ่านแล้ว ปลดล็อก Pro เรียบร้อย 🎉','Slip approved: Pro unlocked 🎉','付款已确认，Pro 已解锁 🎉'),'ok'); rr(); })); subs.push(api.watchDoc('slips',me.uid,d=>{ const was=T.slip&&T.slip.status; T.slip=d; if(was==='wait'&&d&&d.status==='no') toast(L3('สลิปไม่ผ่าน: ','Slip not approved: ','付款截图未通过：')+(whyTxt(d.why)||L3('ดูรายละเอียดในหน้าปลดล็อก Pro','see Unlock Pro','请查看解锁 Pro')),'err'); rr(); })); if(adm) subs.push(api.watch('slips',[['status','==','wait']],r=>{ T.slips=r; rr(); })); subs.push(api.watchDoc('lconf','main',d=>{ T.lconf=d||{}; rr(); })); if(adm) subs.push(api.watch('codes',[],r=>{ T.codes=r; rr(); })); }
+  if(LEARN){ subs.push(api.watchDoc('pro',me.uid,d=>{ const was=isPro(); T.pro=d; T.loaded.pro=true; if(!was&&isPro()&&T.slip) toast(L3('สลิปผ่านแล้ว ปลดล็อก Pro เรียบร้อย 🎉','Slip approved: Pro unlocked 🎉','付款已确认，Pro 已解锁 🎉'),'ok'); rr(); })); subs.push(api.watchDoc('slips',me.uid,d=>{ const was=T.slip&&T.slip.status; T.slip=d; if(was==='wait'&&d&&d.status==='no') toast(L3('สลิปไม่ผ่าน: ','Slip not approved: ','付款截图未通过：')+(whyTxt(d.why)||L3('ดูรายละเอียดในหน้าปลดล็อก Pro','see Unlock Pro','请查看解锁 Pro')),'err'); rr(); })); if(adm) subs.push(api.watch('slips',[['status','==','wait']],r=>{ T.slips=r; rr(); })); subs.push(api.watchDoc('lconf','main',d=>{ T.lconf=d||{}; rr(); })); if(adm) subs.push(api.watch('codes',[],r=>{ T.codes=r; rr(); })); }
   if(me.role==='pending'||LEARN){ T.users=[]; T.tasks=[]; T.leaves=[]; T.ots=[]; T.away=[]; T.swaps=[]; T.posts={}; T.chat={}; T.loaded={tasks:1,leaves:1,ots:1,posts:1,chat:1};
     subs.push(api.watch('scores',[['week','in',lbKeys()]],r=>{ T.scores=r; rr(); }));
     subs.push(api.watch('rscores',[['week','in',lbKeys()]],r=>{ T.rscores=r; rr(); }));
-    subs.push(api.watch('xp',[['wk','in',lbKeys()]],r=>{ T.xps=r; rr(); })); xpLoad(); return; }
+    subs.push(api.watch('xp',[['wk','in',lbKeys()]],r=>{ T.xps=r; T.loaded.xp=true; rr(); })); xpLoad(); return; }
   const teamF=adm?[]:[['team','==',me.team]];
   const ownF=adm?[]:lead?[['team','==',me.team]]:[['uid','==',me.uid]];
   T.posts={}; T.chat={};
@@ -2375,8 +2376,10 @@ const posts = () => flat(T.posts).sort(byNew);
 /* ---------- render ---------- */
 let rq=0; render.badges={};
 function rr(){ if(rq) return; rq=requestAnimationFrame(()=>{ rq=0; render(); }); }
+function bootReady(){ if(!T.me) return true; if(!LEARN) return true; return !!(T.loaded.pro&&T.loaded.xp)||Date.now()-(T.bootAt||0)>2500; }
 function hideSplash(){
   if(hideSplash.done) return; const el=$('#splash'); if(!el) return;
+  if(!bootReady()){ clearTimeout(hideSplash.t); hideSplash.t=setTimeout(rr,300); return; }
   // no forced wait: the splash goes as soon as the first screen is drawn, in one short fade
   hideSplash.done=true; requestAnimationFrame(()=>{ el.classList.add('gone'); setTimeout(()=>el.remove(),260); });
 }
@@ -2426,7 +2429,7 @@ function render(){
   const keepBottom = view==='chat' && (innerHeight+scrollY >= document.body.scrollHeight-120 || render.lastView!=='chat');
   if(view==='chat'&&room) ls.set('seen-'+room,String(Date.now()));
   let html; try{ html=(V[view]||vHome)(); }catch(e){ console.error('view',view,e); html=`<section class="card" style="margin-top:24px"><p>${L3('หน้านี้แสดงไม่ได้ชั่วคราว ลองกลับหน้าแรกแล้วเปิดใหม่','This screen could not be shown. Go home and try again','此页面暂时无法显示')}</p><button class="btn full" data-act="go" data-v="home">${L3('กลับหน้าแรก','Home','首页')}</button></section>`; } { const vl=vxLangOf(view); if(vl&&html.includes('</header>')) html=html.replace('</header>','</header>'+vxBar(vl,view==='toeic')); } if(render.lastView===view&&main.firstChild&&!render.full) morph(main,html); else main.innerHTML=html; render.full=false; main.classList.toggle('anim',render.lastView!==view); try{ if(view==='draw'||view==='room') drawAfter(); if(view==='otdash') odFilter(OD.q); if(view==='codes') codesAfter(); if(LEARN&&!isPro()) main.querySelectorAll('[data-act]').forEach(el=>{ if(locked(el.dataset.act,el.dataset)) el.classList.add('lk'); }); }catch(e){}
-  if(render.lastView!==view){ main.classList.remove('enter'); void main.offsetWidth; main.classList.add('enter'); }
+  if(render.lastView!==view){ main.classList.remove('enter'); if(hideSplash.done&&render.shown){ void main.offsetWidth; main.classList.add('enter'); } } if(T.me&&hideSplash.done) render.shown=true;
   const qi=$('#qIn'); if(qi&&qv){ qi.value=qv; } if(qi&&qf) qi.focus();
   nav.hidden=false;
   if(view==='spell') bindSpell();
